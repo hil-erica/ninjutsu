@@ -1,0 +1,9 @@
+* text=auto
+*.mjs text eol=lf
+*.json text eol=lf
+*.bat text eol=crlf
+public/pics/** -text
+public/sounds/** -text
+public/videos/** -text
+# Keep the test-only copies byte-identical to the corresponding Git blobs.
+tests/fixtures/ninjutsu2/**/*.txt -text -whitespace

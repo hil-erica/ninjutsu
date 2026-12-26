@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>影分身 | Ninjutsu</title>
+  <link rel="icon" href="./pics/ninja.ico">
+  <script type="module" src="./src/main.ts"></script>
+</head>
+<body>
+  <header id="navbar">
+    <button id="lock" aria-label="画面ロック" title="画面ロック"><img src="./pics/kurima-folder.png" width="32" alt=""></button>
+    <strong>影分身</strong>
+    <nav aria-label="操作">
+      <button data-panel="contact">Contact / Chat</button>
+      <button id="edit">Device</button>
+      <button data-panel="option">Option</button>
+      <button data-panel="share">Screen</button>
+      <button id="settings">Settings</button>
+      <button data-panel="information" id="infoicon">Information</button>
+    </nav>
+    <span class="local" id="mode-label">ローカル確認</span>
+  </header>
+
+  <main id="workspace">
+    <div id="main">
+      <img src="./pics/kagebunshin-in.svg" width="142" alt="">
+      <h1 id="identity">影分身</h1>
+      <p id="status" role="status">Setup で利用する端末を設定してください。</p>
+      <button class="btn btn-primary" data-panel="contact">Contact を開く</button>
+      <button id="leave" class="btn btn-outline-secondary">退出</button>
+      <div id="bridge" class="tools" hidden>
+        <button id="websocketbutton" class="btn btn-outline-primary"></button>
+        <span id="socket-status"></span>
+        <span id="relay-status" role="status"></span>
+        <span id="relay-counts" title="入室後に受理した相手からの本文と、制御 WebSocket に送信した件数です。実機での受理は確認できません。"></span>
+      </div>
+      <p class="mt-2" role="status" id="activity"></p>
+      <div class="tools" id="media-tools">
+        <label class="check"><input id="teleop" type="checkbox"> 映像操作</label>
+        <select id="hand" class="form-select" aria-label="手形">
+          <option value="palmup">palm up</option><option value="pointing">pointing</option>
+          <option value="palmside">palm side</option><option value="raisehand">raise hand</option>
+        </select>
+        <select id="face" class="form-select" aria-label="表情">
+          <option value="">表情</option><option value="auto">自動</option>
+          <option value="positive">ポジティブ</option><option value="negative">ネガティブ</option>
+        </select>
+        <button class="btn btn-outline-primary" id="share-screen">画面共有</button>
+      </div>
+      <div id="capture" class="tools" hidden>
+        <button id="record" class="btn btn-outline-primary">録画開始</button>
+        <button id="stream" class="btn btn-outline-primary" hidden>Start Streaming</button>
+        <div id="stream-options" class="tools"></div>
+        <span role="status" id="capture-status"></span>
+      </div>
+      <div class="tools" id="downloads"></div>
+      <div id="tracks"></div>
+      <section id="operation" hidden>
+        <div class="switches">
+          <label for="target">映像の対象</label>
+          <select id="target" class="form-select" aria-label="対象映像"></select>
+          <button id="call" class="btn btn-outline-primary" type="button">Call</button>
+          <button id="simulate-request" class="btn btn-outline-secondary" disabled>模擬要求</button>
+        </div>
+        <canvas id="preview" width="640" height="360" aria-label="模擬映像"></canvas>
+        <div id="count" aria-live="polite"></div>
+      </section>
+      <div id="connected-tools" hidden>
+        <label class="d-block text-start my-2">発話・運転モード・Option の送信先
+          <select id="recipient" class="form-select"></select>
+        </label>
+        <form id="speech" class="input-group">
+          <input id="saytext" class="form-control" placeholder="Speech Text" aria-label="Speech Text">
+          <button class="btn btn-primary">Say</button>
+        </form>
+        <div class="tools">
+          <button class="btn btn-outline-primary" data-mode="manual">手動</button>
+          <button class="btn btn-outline-primary" data-mode="auto">自律</button>
+          <span id="sent" role="status"></span>
+        </div>
+      </div>
+    </div>
+    <div id="sub"></div>
+  </main>
+
+  <dialog id="setupModal" aria-labelledby="setupModalLabel" open>
+    <form id="setup" autocomplete="off">
+      <div class="sheet-head">
+        <img src="./pics/ninja.ico" width="38" height="38" alt="">
+        <div><div class="overline">影分身 &nbsp; / &nbsp; NINJUTSU</div>
+        <h1 id="setupModalLabel">Setup</h1></div>
+        <select id="connection-mode" aria-label="接続方法" class="form-select">
+          <option value="local">ローカル確認</option>
+          <option value="skyway">SkyWay 接続</option>
+        </select>
+      </div>
+      <div class="sheet-body">
+        <p class="notice" role="status" id="notice">Remote user ID を指定して模擬端末と接続できます。外部には送信しません。</p>
+        <section>
+          <h2>ユーザー設定</h2>
+          <div class="fields">
+            <label>User ID<input class="form-control" id="myuserid" placeholder="操作者またはロボットの ID" required></label>
+            <label>Room ID<input class="form-control" id="myroomid" placeholder="ルーム ID" required></label>
+            <label>Remote user ID<input class="form-control" id="remoteuserid" placeholder="複数の場合は ; 区切り"></label>
+            <label>WebRTC
+              <select class="form-select" id="webrtc_topology"><option value="p2p">P2P</option><option value="sfu">SFU</option></select>
+            </label>
+            <label>Application ID<input class="form-control" id="appId" type="password" autocomplete="off"></label>
+            <label>API Key<input class="form-control" id="apiKey" type="password" autocomplete="off"></label>
+          </div>
+          <label class="check"><input type="checkbox" id="show-key"> 認証情報を表示</label>
+        </section>
+        <section>
+          <div class="section-head">
+            <h2>機器設定</h2>
+            <button type="button" class="btn btn-outline-primary btn-sm" id="devices_button">get devices</button>
+          </div>
+          <div id="device-status" role="status">機器一覧はボタンを押すと取得します。</div>
+          <label class="check"><input type="checkbox" id="use-devices"> 選択したカメラとマイクを使う</label>
+          <button type="button" class="btn btn-link btn-sm" id="permissions">カメラ・マイクの許可を求めて機器名を取得</button>
+          <div class="fields">
+            <label>Microphone<select class="form-select" id="mic_list"></select></label>
+            <label>Speaker<select class="form-select" id="speaker_list"></select></label>
+            <label>Mic delay（秒）<input class="form-control" type="number" id="micdelayinput" step="any" min="0" max="1" required></label>
+            <label>Camera resolution<select class="form-select" id="camera_resolution"><option>1080</option><option>720</option><option>360</option></select></label>
+          </div>
+          <div class="tools">
+            <button type="button" class="btn btn-outline-secondary btn-sm" id="mic_test">マイクテスト</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" id="speaker_test">スピーカーテスト</button>
+            <meter id="mic_bar" aria-label="マイク入力" min="0" max="1" hidden></meter>
+            <span id="mic_db"></span><strong id="mic_clip" class="text-danger" hidden>CLIP</strong>
+          </div>
+          <div id="local_cameras"></div>
+          <details>
+            <summary>マイクの音声処理</summary>
+            <label class="my-2">録画用の音量<input class="form-range" type="range" min="0" max="3.4" step="0.01" value="1" id="micvolumeslider"></label>
+            <div class="switches">
+              <label class="check"><input id="echocancelselector" type="checkbox">エコー抑制</label>
+              <label class="check"><input id="noisesuppressionchkbox" type="checkbox">ノイズ抑制</label>
+              <label class="check"><input id="autogainchkbox" type="checkbox">自動ゲイン</label>
+            </div>
+          </details>
+          <div class="switches">
+            <label class="check"><input type="checkbox" id="mutecheckbox"> マイク ON</label>
+            <label class="check"><input type="checkbox" id="teleopemodecheckbox"> 映像操作</label>
+            <label class="check"><input type="checkbox" id="answerRequestBehavorSelect"> 要求を表示</label>
+            <label class="check"><input type="checkbox" id="streaming2local"> ローカル配信を有効にする</label>
+          </div>
+        </section>
+        <details id="settingModal">
+          <summary>Settings ｜ WebSocket・外部画面</summary>
+          <div class="fields">
+            <label>制御 WebSocket<input id="socket_url" class="form-control" required></label>
+            <label class="check"><input type="checkbox" id="wsockautoconnect"> 自動接続</label>
+            <label class="wide">配信 WebSocket<input id="mediastream_socket_url" class="form-control" required></label>
+            <label class="check wide"><input id="stream-vp9" type="checkbox"> 配信のみ WebM / VP9 を指定する（旧 VP9 受信器用）</label>
+            <label>ローカル開始ポート<input type="number" id="local_mediastream_socket_port" class="form-control" min="1" max="65535" value="8100" required></label>
+            <label>相手側開始ポート<input type="number" id="remote_mediastream_socket_port" class="form-control" min="1" max="65535" value="8200" required></label>
+            <label class="wide">外部画面 URL<input class="form-control" id="externalweb_url"></label>
+          </div>
+          <div class="tools">
+            <button id="open_externalweb" type="button" class="btn btn-outline-primary btn-sm">外部画面を開く</button>
+            <a href="./utils/kagebunshin2launcher_robot.bat" download>ロボット用 BAT</a>
+            <a href="./utils/kagebunshin2launcher.bat" download>汎用 BAT</a>
+            <a href="https://hil-erica.github.io/Ninjutsu2/utils/WebsocketSSLTools.zip">WebsocketSSLTools</a>
+            <a href="https://hil-erica.github.io/Ninjutsu2/utils/MediaTools.zip">WebM Tools</a>
+            <a href="https://hil-erica.github.io/Ninjutsu2/utils/SSLWebSocketUDPStreamer.zip">SSLWebSocketUDPStreamer</a>
+            <a href="https://hil-erica.github.io/Ninjutsu2/utils/UDPStreamingReceiver.zip">UDPStreamingReceiver</a>
+          </div>
+        </details>
+      </div>
+      <footer>
+        <span id="feedback" role="alert"></span>
+        <button id="resume" type="button" class="btn btn-outline-secondary" hidden>戻る</button>
+        <button id="step_button" type="submit" class="btn btn-primary">Ready</button>
+      </footer>
+    </form>
+  </dialog>
+  <dialog id="request" aria-labelledby="request-title">
+    <h2 id="request-title"></h2>
+    <form id="response"></form>
+  </dialog>
+  <dialog id="screen-lock" aria-label="画面ロック">
+    <button id="unlock" aria-label="ロック解除"><video id="lockscreenvideo" src="./videos/teleoperation.mp4" muted playsinline loop preload="none"></video><span>タップして解除</span></button>
+  </dialog>
+</body>
+</html>

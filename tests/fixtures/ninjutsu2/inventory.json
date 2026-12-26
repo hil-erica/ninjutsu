@@ -1,0 +1,601 @@
+{
+  "repository": "hil-erica/hil-erica.github.io",
+  "revision": "8be35133c8da162b84dd8341180b3b80a2ed9683",
+  "directory": "Ninjutsu2",
+  "pages": {
+    "gamecontroller.html": [],
+    "information.html": [
+      "https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta1/dist/css/bootstrap.min.css",
+      "https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta1/dist/js/bootstrap.bundle.min.js",
+      "https://ajax.googleapis.com/ajax/libs/jquery/1.12.4/jquery.min.js",
+      "css/information.css"
+    ],
+    "kagebunshin.html": [
+      "pics/ninja.ico",
+      "https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css",
+      "https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js",
+      "https://ajax.googleapis.com/ajax/libs/jquery/1.12.4/jquery.min.js",
+      "https://unpkg.com/bootstrap-show-password@1.2.1/dist/bootstrap-show-password.min.js",
+      "https://use.fontawesome.com/releases/v5.8.2/css/all.css",
+      "https://cdn.jsdelivr.net/npm/jsframe.js/lib/jsframe.min.js",
+      "https://cdn.jsdelivr.net/npm/@skyway-sdk/room/dist/skyway_room-latest.js",
+      "https://cdn.jsdelivr.net/npm/howler@2.2.4/dist/howler.min.js",
+      "css/video.css",
+      "css/device.css",
+      "css/ui.css",
+      "css/setting.css",
+      "css/optiononpage.css",
+      "https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js",
+      "js/deSVG.js",
+      "js/device2.js",
+      "js/ui.js",
+      "js/communication.js",
+      "js/skyway2.js",
+      "js/control.js",
+      "js/chat.js",
+      "js/gamecontroller.js",
+      "js/option.js",
+      "js/selectbehavior.js",
+      "js/sharescreen.js",
+      "js/information.js",
+      "js/externalwebsite.js",
+      "js/globals.js",
+      "js/setting.js",
+      "js/mediastreamer.js",
+      "js/ros.js",
+      "https://unpkg.com/split.js/dist/split.min.js"
+    ],
+    "option.html": [
+      "https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta1/dist/css/bootstrap.min.css",
+      "https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta1/dist/js/bootstrap.bundle.min.js",
+      "https://ajax.googleapis.com/ajax/libs/jquery/1.12.4/jquery.min.js",
+      "css/option.css",
+      "https://cdn.jsdelivr.net/npm/round-slider@1.6.1/dist/roundslider.min.js",
+      "https://cdn.jsdelivr.net/npm/round-slider@1.6.1/dist/roundslider.min.css"
+    ],
+    "selectbehavior.html": [
+      "https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta1/dist/css/bootstrap.min.css",
+      "https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta1/dist/js/bootstrap.bundle.min.js",
+      "https://ajax.googleapis.com/ajax/libs/jquery/1.12.4/jquery.min.js",
+      "css/selectbehavior.css"
+    ],
+    "sharedscreen.html": [
+      "pics/ninja.ico",
+      "https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta1/dist/css/bootstrap.min.css",
+      "https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta1/dist/js/bootstrap.bundle.min.js",
+      "https://ajax.googleapis.com/ajax/libs/jquery/1.12.4/jquery.min.js",
+      "css/video.css",
+      "css/ui.css",
+      "js/sharescreen.js"
+    ],
+    "sharingscreen.html": [
+      "pics/ninja.ico",
+      "https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta1/dist/css/bootstrap.min.css",
+      "https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta1/dist/js/bootstrap.bundle.min.js",
+      "https://ajax.googleapis.com/ajax/libs/jquery/1.12.4/jquery.min.js",
+      "css/video.css",
+      "css/ui.css",
+      "js/sharescreen.js"
+    ],
+    "usercontact.html": [
+      "https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta1/dist/css/bootstrap.min.css",
+      "https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta1/dist/js/bootstrap.bundle.min.js",
+      "https://ajax.googleapis.com/ajax/libs/jquery/1.12.4/jquery.min.js",
+      "css/chat.css"
+    ]
+  },
+  "fixtures": [
+    "kagebunshin.html",
+    "js/deSVG.js",
+    "js/device2.js",
+    "js/ui.js",
+    "js/communication.js",
+    "js/skyway2.js",
+    "js/control.js",
+    "js/chat.js",
+    "js/gamecontroller.js",
+    "js/option.js",
+    "js/selectbehavior.js",
+    "js/sharescreen.js",
+    "js/information.js",
+    "js/externalwebsite.js",
+    "js/globals.js",
+    "js/setting.js",
+    "js/mediastreamer.js",
+    "js/ros.js",
+    "docs/kagebunshin_optionbuttons.json",
+    "docs/kagebunshin_optionbuttons_gaze.json"
+  ],
+  "entries": [
+    {
+      "path": "README.md",
+      "bytes": 17303,
+      "blob": "2d776038730aa4735bfa4eff43c2b7c850de49b6"
+    },
+    {
+      "path": "css/chat.css",
+      "bytes": 2680,
+      "blob": "1888a8390a599fc48ac39825320806aae1f38611"
+    },
+    {
+      "path": "css/device.css",
+      "bytes": 3504,
+      "blob": "a028a48ee37c0df6dfe0212ef08f26a4bf182862"
+    },
+    {
+      "path": "css/information.css",
+      "bytes": 1090,
+      "blob": "850bb06cee932f716042e687d6b3f25b97104a2b"
+    },
+    {
+      "path": "css/option.css",
+      "bytes": 3105,
+      "blob": "892ad412b05173f6f6a70e75586457f0f94f111e"
+    },
+    {
+      "path": "css/optiononpage.css",
+      "bytes": 3081,
+      "blob": "1936b5b39eea4fefbfb0e8af0f220e6c6a5de96e"
+    },
+    {
+      "path": "css/selectbehavior.css",
+      "bytes": 2929,
+      "blob": "975c0927f26006baf3b07098d501fd6fad072ecf"
+    },
+    {
+      "path": "css/setting.css",
+      "bytes": 2547,
+      "blob": "7a16f5ef86c2df2ee4c6ff6e1ead5db2027001b7"
+    },
+    {
+      "path": "css/ui.css",
+      "bytes": 3356,
+      "blob": "92e8cc78983b6188402c8133704983fb9da84b2f"
+    },
+    {
+      "path": "css/video.css",
+      "bytes": 2655,
+      "blob": "20da74159dafef58322ad99ca620aeba3f3249f6"
+    },
+    {
+      "path": "docs/kagebunshin_optionbuttons.json",
+      "bytes": 1739,
+      "blob": "1831bf1340b997ea6f15dafb8837370d65f3d11b"
+    },
+    {
+      "path": "docs/kagebunshin_optionbuttons_gaze.json",
+      "bytes": 999,
+      "blob": "e5d6cb85ba4279f6e45ff9cca69a4cfe4f7a1cbe"
+    },
+    {
+      "path": "gamecontroller.html",
+      "bytes": 1729,
+      "blob": "03c7eecc7d4c76108552fef6ec6c1aaffbe63ef9"
+    },
+    {
+      "path": "information.html",
+      "bytes": 1109,
+      "blob": "b310bae40f9fe7f9595c252c3d8d287896c2eb25"
+    },
+    {
+      "path": "js/InsightFaceManager.py",
+      "bytes": 8042,
+      "blob": "d519f08afcfdc5b04dabf18687d07fea3f53ae6f"
+    },
+    {
+      "path": "js/chat.js",
+      "bytes": 17037,
+      "blob": "b169519dd5f978f321af735eb5b41191e3a65762"
+    },
+    {
+      "path": "js/communication.js",
+      "bytes": 9457,
+      "blob": "ca908968e5ba5b8c84ace09c8be73b93cd3739d0"
+    },
+    {
+      "path": "js/control.js",
+      "bytes": 33907,
+      "blob": "a7597d30b6b8c8c4f891e5d62b5c431f43d7ef86"
+    },
+    {
+      "path": "js/deSVG.js",
+      "bytes": 3703,
+      "blob": "edb637612601a86e77811c5006120b7b79218b1d"
+    },
+    {
+      "path": "js/device.js",
+      "bytes": 34327,
+      "blob": "1b45c4ec2070769101413f434e1c996a10de404e"
+    },
+    {
+      "path": "js/device2.js",
+      "bytes": 36491,
+      "blob": "ea6fb36f79216726b547182231d0e5d03ce178a7"
+    },
+    {
+      "path": "js/externalwebsite.js",
+      "bytes": 1797,
+      "blob": "933ff3dc3a1dfb8f4f0d184618502f958b295b40"
+    },
+    {
+      "path": "js/gamecontroller.js",
+      "bytes": 15131,
+      "blob": "72151f316f1eb98e7dc694ba349644a68841234b"
+    },
+    {
+      "path": "js/globals.js",
+      "bytes": 6154,
+      "blob": "cbbcb6fce3ea55f377bcce6a5d4fcdfe110c1965"
+    },
+    {
+      "path": "js/information.js",
+      "bytes": 3980,
+      "blob": "f5b0e6ab41d94a9a13cfb409add3eec21aae585f"
+    },
+    {
+      "path": "js/mediastreamer.js",
+      "bytes": 29740,
+      "blob": "77aabedfcc6837dc83c80d20b249d24213dfd8b2"
+    },
+    {
+      "path": "js/option.js",
+      "bytes": 9775,
+      "blob": "edacd7bbf871b193faf9be3a541e0ac59cc440c4"
+    },
+    {
+      "path": "js/optiononpage.js",
+      "bytes": 4065,
+      "blob": "dcc74a49f05d1eb19d0d47fafd9c89333a228a7a"
+    },
+    {
+      "path": "js/recorder.js",
+      "bytes": 10387,
+      "blob": "a4ff7ac8ae1fbb1d33ee419d62aa29bcac5d8676"
+    },
+    {
+      "path": "js/ros.js",
+      "bytes": 16249,
+      "blob": "daf6169b2003f3fdf46e1ed9d60a7846f911ffc4"
+    },
+    {
+      "path": "js/selectbehavior.js",
+      "bytes": 3688,
+      "blob": "8c4fdb163a67ee32b662745e42e62ee97c4973b0"
+    },
+    {
+      "path": "js/setting.js",
+      "bytes": 7247,
+      "blob": "e638d7004fc20c62831fde9da68da1983f266f79"
+    },
+    {
+      "path": "js/sharescreen.js",
+      "bytes": 22250,
+      "blob": "eafd8af2ac10070f0231932d9e7e936c3215ac48"
+    },
+    {
+      "path": "js/skyway.js",
+      "bytes": 13880,
+      "blob": "3a65b69b18aed66b98348c53c91dd337d74c78d6"
+    },
+    {
+      "path": "js/skyway2.js",
+      "bytes": 32787,
+      "blob": "754c91e07b4837199da569d7edbb571b1d507cd4"
+    },
+    {
+      "path": "js/ui.js",
+      "bytes": 83792,
+      "blob": "93a6a2e1c9a9eb68f71c39d447acd2214d617bd4"
+    },
+    {
+      "path": "kagebunshin.html",
+      "bytes": 50398,
+      "blob": "a09bb233781447e19a210968c8f358f708cad027"
+    },
+    {
+      "path": "keifont.ttf",
+      "bytes": 4348192,
+      "blob": "2d4b3c85b1b3b2f5f1aeedc375fa4187b8233f60"
+    },
+    {
+      "path": "option.html",
+      "bytes": 4541,
+      "blob": "4d29ee2bc5ac4bd3c4e10346eb873fa1257310e4"
+    },
+    {
+      "path": "pics/ArousalValenceColor.png",
+      "bytes": 62272,
+      "blob": "a62eb237f968479673c416631bb611134e717b65"
+    },
+    {
+      "path": "pics/ArousalValenceColor.psd",
+      "bytes": 457525,
+      "blob": "6678a7117f6503610f3d6386e250b63d8c357bfe"
+    },
+    {
+      "path": "pics/attention.svg",
+      "bytes": 3883,
+      "blob": "4f46703a4f9218bff426ddb86c13878303f6e03f"
+    },
+    {
+      "path": "pics/erica.svg",
+      "bytes": 14307,
+      "blob": "ac201e3cb606bd349f17b1223867b8e0414127af"
+    },
+    {
+      "path": "pics/gestures/greeting-g.gif",
+      "bytes": 15414,
+      "blob": "e58197e7b47599414d05c514406765d1f15e79c1"
+    },
+    {
+      "path": "pics/gestures/greeting-r.gif",
+      "bytes": 15537,
+      "blob": "b8e68e415dc623797524513e29a4214073394fee"
+    },
+    {
+      "path": "pics/gestures/nodding-g.gif",
+      "bytes": 8574,
+      "blob": "fde47dde41a089fd7b4870f15b9b7269be60b2ff"
+    },
+    {
+      "path": "pics/gestures/nodding-r.gif",
+      "bytes": 8418,
+      "blob": "d6c86c158864ee3497833eeddca2778b61628dcb"
+    },
+    {
+      "path": "pics/gestures/palmside-left.svg",
+      "bytes": 3850,
+      "blob": "a6b55184ed89658a44087f4a7f35f9523d949392"
+    },
+    {
+      "path": "pics/gestures/palmside-oncanvas.svg",
+      "bytes": 3963,
+      "blob": "8b4b054324c5081545c1e7552f8b47014b12f8bb"
+    },
+    {
+      "path": "pics/gestures/palmside-right.svg",
+      "bytes": 3905,
+      "blob": "61204cdecb1d5ec7085120af6859b9b474d5398f"
+    },
+    {
+      "path": "pics/gestures/palmup-left.svg",
+      "bytes": 3607,
+      "blob": "e6e977634435ccff04083c29913938cc6cae713f"
+    },
+    {
+      "path": "pics/gestures/palmup-oncanvas.svg",
+      "bytes": 3919,
+      "blob": "38963f8651013de0fd853276066fbfc4d46f9f00"
+    },
+    {
+      "path": "pics/gestures/palmup-right.svg",
+      "bytes": 3859,
+      "blob": "13f70b6a2df0224080f368122420beb4875e911d"
+    },
+    {
+      "path": "pics/gestures/pointing-left.svg",
+      "bytes": 4158,
+      "blob": "ef01646d277d09d60e9bd3a815adc955c06e8cb4"
+    },
+    {
+      "path": "pics/gestures/pointing-oncanvas.svg",
+      "bytes": 4212,
+      "blob": "d7bd988781f16e24b5d9d8c669d1b1feb829aefd"
+    },
+    {
+      "path": "pics/gestures/pointing-right.svg",
+      "bytes": 4153,
+      "blob": "9cf209888601b7ae829d2275a5acc043db745715"
+    },
+    {
+      "path": "pics/gestures/raisehand-left.svg",
+      "bytes": 4090,
+      "blob": "b0abe68f8c45ec68687f6000c78bc8d4bfae0ef6"
+    },
+    {
+      "path": "pics/gestures/raisehand-oncanvas.svg",
+      "bytes": 4169,
+      "blob": "62eebaef5a48229bc48cbb631fb9cb3ad5a95d76"
+    },
+    {
+      "path": "pics/gestures/raisehand-right.svg",
+      "bytes": 4110,
+      "blob": "08e38de331f05eaa3d4b286e10f85f02a5607e2e"
+    },
+    {
+      "path": "pics/grid-2x2.svg",
+      "bytes": 880,
+      "blob": "bc505957ffe4b2d52bf1244565c751670a8183f8"
+    },
+    {
+      "path": "pics/grid-3x2-gap.svg",
+      "bytes": 649,
+      "blob": "a9e8689d385e19408d738bce11760fc1256e60fd"
+    },
+    {
+      "path": "pics/grid-nx1-gap.svg",
+      "bytes": 3355,
+      "blob": "c96630435b10272e60728362e8ca61729e39a2c9"
+    },
+    {
+      "path": "pics/kagebunshin-in.svg",
+      "bytes": 5673,
+      "blob": "19ab4739f01a60f859ee32b814c22e84bcd6a750"
+    },
+    {
+      "path": "pics/kurima-folder.png",
+      "bytes": 62223,
+      "blob": "8dd06f8ecf092c7bfb19f62fc270cf893b1dbb15"
+    },
+    {
+      "path": "pics/kurima-folder.svg",
+      "bytes": 48367,
+      "blob": "3351470804ba7b95a4cffd2f12546559ead9e784"
+    },
+    {
+      "path": "pics/ninja.ico",
+      "bytes": 131761,
+      "blob": "fdb6778e65f8eb677128d949970a590bd9b7241c"
+    },
+    {
+      "path": "pics/soundonly.png",
+      "bytes": 166450,
+      "blob": "5491d449700055f33b4fe9e692d08ef200c49847"
+    },
+    {
+      "path": "pics/soundonly.svg",
+      "bytes": 210614,
+      "blob": "ad6560bf09846ded338febf02d4296c38b49e001"
+    },
+    {
+      "path": "pics/splash-kurima.png",
+      "bytes": 85689,
+      "blob": "34b38c66f6db630c74507f4da057ddc3b5892b27"
+    },
+    {
+      "path": "pics/teleoperation-akari-raw.png",
+      "bytes": 755730,
+      "blob": "8d1d7c27453534c6e2b2a51df9fce1d75bf31dbb"
+    },
+    {
+      "path": "pics/teleoperation-akari.png",
+      "bytes": 63821,
+      "blob": "e3ce58d91bc628f4389e29c54a0e9df1c9f7d69b"
+    },
+    {
+      "path": "pics/teleoperation.mp4",
+      "bytes": 624535,
+      "blob": "1300a28f2751858214e886a60c9cf18500a19d53"
+    },
+    {
+      "path": "pics/xboxcontroller.png",
+      "bytes": 151448,
+      "blob": "16d3f64559357069b9d6e9cd81ccc93cfb4dc8ac"
+    },
+    {
+      "path": "selectbehavior.html",
+      "bytes": 4799,
+      "blob": "29f9dacd4175df9253061fd9cd9738e47b95081d"
+    },
+    {
+      "path": "sharedscreen.html",
+      "bytes": 1680,
+      "blob": "6e2a6de812bc4ab7eb9c4076879384bbf03b6605"
+    },
+    {
+      "path": "sharingscreen.html",
+      "bytes": 1554,
+      "blob": "48925d07bfeacbfadef24752fc61e6f4b6894b05"
+    },
+    {
+      "path": "sounds/VSQSE_0601_cafe_01.mp3",
+      "bytes": 1953691,
+      "blob": "041218d70dd55f1630194bfc90e11ab7a297c88f"
+    },
+    {
+      "path": "sounds/ひらめく1.mp3",
+      "bytes": 33853,
+      "blob": "9b5e22319faa3c0a9069de846399bf36bafd4b6c"
+    },
+    {
+      "path": "sounds/キャンセル4.mp3",
+      "bytes": 7522,
+      "blob": "17ee69137c17f2a64db00788ea3de40b7992cad2"
+    },
+    {
+      "path": "sounds/チリン.mp3",
+      "bytes": 75858,
+      "blob": "daebec866939f9679dc2769b6551b1cf61eeeb20"
+    },
+    {
+      "path": "sounds/ピアノの単音.mp3",
+      "bytes": 42004,
+      "blob": "a2de56ca27de3d28dee2530694a8646012e00387"
+    },
+    {
+      "path": "sounds/不安（ピアノ演奏）.mp3",
+      "bytes": 48384,
+      "blob": "387dc51629c23d179ec5958013ff31800d4e0f1f"
+    },
+    {
+      "path": "sounds/決定、ボタン押下22.mp3",
+      "bytes": 23195,
+      "blob": "8da50bb52aaa9661841e795a03f642839e75f934"
+    },
+    {
+      "path": "sounds/決定、ボタン押下39.mp3",
+      "bytes": 27584,
+      "blob": "365e5d586137d792dd3d9f5784bd21017b6d1c2a"
+    },
+    {
+      "path": "sounds/決定ボタンを押す33.mp3",
+      "bytes": 43257,
+      "blob": "9f84959d4695c646885af8c6a3a5c120a46f65c4"
+    },
+    {
+      "path": "sounds/警告音1.mp3",
+      "bytes": 35734,
+      "blob": "8731d85e608468fb5110e1ec3930d7d0c4562ab7"
+    },
+    {
+      "path": "sounds/警告音2.mp3",
+      "bytes": 28211,
+      "blob": "a056d827f72d940de5644afbcd6623a874a87078"
+    },
+    {
+      "path": "sounds/鈴を鳴らす.mp3",
+      "bytes": 38592,
+      "blob": "810895e9632acad785b2db565ac5632cc68dcc3e"
+    },
+    {
+      "path": "sounds/間抜け1.mp3",
+      "bytes": 28838,
+      "blob": "00682a0628c42be41dc08e22180e688d665b3cf6"
+    },
+    {
+      "path": "usercontact.html",
+      "bytes": 2744,
+      "blob": "202a50fa07ebba4960e138221cc67f7f68462c3d"
+    },
+    {
+      "path": "utils/MediaTools.zip",
+      "bytes": 2017,
+      "blob": "0590e5130627f51caf7aa1c71df3a10dbe05516e"
+    },
+    {
+      "path": "utils/SSLWebSocketUDPStreamer.zip",
+      "bytes": 188758,
+      "blob": "954c60cdd215b66f1a6e5ccf361e57671d7991da"
+    },
+    {
+      "path": "utils/UDPStreamingReceiver.zip",
+      "bytes": 1165,
+      "blob": "3fa44cab39641104b40f0540cb939d59a46e4451"
+    },
+    {
+      "path": "utils/WebsocketSSLTools.zip",
+      "bytes": 589660,
+      "blob": "dc7de71aeae0f020c99da1e0b905701988d4e3ac"
+    },
+    {
+      "path": "utils/kagebunshin2launcher.bat",
+      "bytes": 1023,
+      "blob": "3c819753a068f513ecf665e4098ec8b70062ed9b"
+    },
+    {
+      "path": "utils/kagebunshin2launcher_ope.bat",
+      "bytes": 1041,
+      "blob": "c288e58a24241590bd01fafccbcb9d196902321f"
+    },
+    {
+      "path": "utils/kagebunshin2launcher_robot.bat",
+      "bytes": 1068,
+      "blob": "310d896fa098e2ae244852caf7a91dc6f35c1e7a"
+    },
+    {
+      "path": "videos/teleoperation.mp4",
+      "bytes": 56479,
+      "blob": "c72c76b628ad1bf4087d5160715d2ba84495a39e"
+    }
+  ]
+}

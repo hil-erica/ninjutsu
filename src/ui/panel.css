@@ -1,0 +1,6 @@
+body { color: #152e43; font-size: .93rem; }
+h1 { font-size: 1rem; font-weight: 600; }
+video { width: 100%; background: #152e43; }
+#state { display: flex; gap: 1rem; align-items: center; }
+#optionalbuttons { display: flex; flex-wrap: wrap; gap: .4rem; }
+#chatresult { margin-top: .8rem; }

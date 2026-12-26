@@ -1,0 +1,42 @@
+{
+  "name": "ninjutsu",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "dev": "vite --open /kagebunshin.html",
+    "build": "npm run typecheck && vite build",
+    "typecheck": "tsc --noEmit",
+    "preview": "vite preview",
+    "pages:check": "npm run build && node scripts/pages.mjs",
+    "pages:stage": "npm run build && node scripts/pages.mjs --stage",
+    "test": "npm run test:p0 && npm run test:unit",
+    "test:unit": "node --import tsx --test \"tests/**/*.test.ts\" \"tests/*.test.mjs\"",
+    "test:e2e": "npm run build && playwright test",
+    "test:p8": "npm run build && playwright test robot.spec.mjs",
+    "test:p8:media": "npm run build && playwright test robot.spec.mjs -g T12 && node scripts/p8/decode.mjs",
+    "p8:receiver": "npm run build && node scripts/p8/stand.mjs",
+    "p8:pack": "npm run build && pwsh -NoProfile -File scripts/p8/pack.ps1",
+    "test:p0": "node --test \"tests/p0/*.test.mjs\"",
+    "p0:capture": "node scripts/capture-v1.mjs",
+    "p0:snapshot": "node scripts/snapshot-legacy.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@types/bootstrap": "5.2.11",
+    "@types/node": "24.19.5",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3",
+    "vite": "8.4.6",
+    "ws": "8.23.4"
+  },
+  "dependencies": {
+    "@skyway-sdk/room": "2.5.2",
+    "@skyway-sdk/token": "2.1.6",
+    "bootstrap": "5.0.2",
+    "jsframe.js": "1.6.8"
+  }
+}

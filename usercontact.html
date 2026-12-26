@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Contact / Chat | 影分身</title>
+  <link rel="icon" href="./pics/ninja.ico">
+  <script type="module" src="./src/ui/panel.ts"></script>
+</head>
+<body class="p-3">
+<nav class="nav nav-tabs mb-3" id="myTab">
+  <button class="nav-link active" id="contacttab-tab" data-bs-toggle="tab" data-bs-target="#contacttab">Contact</button>
+  <button class="nav-link" id="chattab-tab" data-bs-toggle="tab" data-bs-target="#chattab">Chat</button>
+</nav>
+<div class="tab-content">
+  <section class="tab-pane active" id="contacttab">
+    <h1 id="myuserid">User ID</h1>
+    <div id="accessible_list"></div>
+    <button id="adduser" class="btn btn-outline-primary btn-sm">Add user</button>
+  </section>
+  <section class="tab-pane" id="chattab">
+    <label>宛先<select id="tochatselect" class="form-select"><option value="all">All</option></select></label>
+    <div class="input-group mt-2"><input class="form-control" id="chatinputtext" aria-label="メッセージ">
+      <button class="btn btn-primary" id="chatinputbutton">Send</button></div>
+    <div id="chatresult" aria-live="polite"></div>
+  </section>
+</div>
+</body>
+</html>

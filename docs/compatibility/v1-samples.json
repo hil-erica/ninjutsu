@@ -1,0 +1,1071 @@
+{
+  "source": "hil-erica/hil-erica.github.io@8be35133c8da162b84dd8341180b3b80a2ed9683/Ninjutsu2",
+  "room": "demo",
+  "omittedEnvelopeFields": [
+    "id",
+    "ts"
+  ],
+  "cases": [
+    {
+      "id": "click",
+      "as": "operator",
+      "action": "click",
+      "input": {
+        "remotepeerid": "robot",
+        "trackid": 1,
+        "width": 640,
+        "height": 360,
+        "x": 320,
+        "y": 90
+      },
+      "skyway": [
+        {
+          "v": 1,
+          "type": "broadcast",
+          "to": "*",
+          "from": "operator",
+          "room": "demo",
+          "body": "{\"peerid\": \"operator\", \"clickevent\": {\"remotepeerid\":\"robot\", \"trackid\":1, \"x\":320, \"y\": 90,\"xratio\":0.5, \"yratio\": 0.25}}"
+        }
+      ],
+      "ws": []
+    },
+    {
+      "id": "double",
+      "as": "operator",
+      "action": "doubleClick",
+      "input": {
+        "remotepeerid": "robot",
+        "trackid": 1,
+        "width": 640,
+        "height": 360,
+        "x": 320,
+        "y": 90,
+        "hand": "palmup"
+      },
+      "skyway": [
+        {
+          "v": 1,
+          "type": "broadcast",
+          "to": "*",
+          "from": "operator",
+          "room": "demo",
+          "body": "{\"peerid\": \"operator\", \"dblclickevent\": {\"remotepeerid\":\"robot\", \"trackid\":1,\"x\":320, \"y\": 90,\"xratio\":0.5, \"yratio\": 0.25, \"hand\": \"palmup\"}}"
+        }
+      ],
+      "ws": []
+    },
+    {
+      "id": "drag",
+      "as": "operator",
+      "action": "dragFromPreviousDoubleClick",
+      "input": {
+        "remotepeerid": "robot",
+        "trackid": 1,
+        "width": 640,
+        "height": 360,
+        "x": 320,
+        "y": 90,
+        "hand": "palmup",
+        "holdMs": 200,
+        "to": [
+          400,
+          180
+        ]
+      },
+      "skyway": [
+        {
+          "v": 1,
+          "type": "broadcast",
+          "to": "*",
+          "from": "operator",
+          "room": "demo",
+          "body": "{\"peerid\": \"operator\", \"dragevent\": {\"remotepeerid\":\"robot\", \"trackid\":1,\"x\":320, \"y\": 90,\"xratio\":0.5, \"yratio\": 0.25, \"hand\": \"palmup\"}}"
+        },
+        {
+          "v": 1,
+          "type": "broadcast",
+          "to": "*",
+          "from": "operator",
+          "room": "demo",
+          "body": "{\"peerid\": \"operator\", \"dragevent\": {\"remotepeerid\":\"robot\", \"trackid\":1,\"x\":400, \"y\": 180,\"xratio\":0.625, \"yratio\": 0.5, \"hand\": \"palmup\"}}"
+        },
+        {
+          "v": 1,
+          "type": "broadcast",
+          "to": "*",
+          "from": "operator",
+          "room": "demo",
+          "body": "{\"peerid\": \"operator\", \"dragendevent\": {\"remotepeerid\":\"robot\", \"trackid\":1,\"x\":400, \"y\": 180,\"xratio\":0.625, \"yratio\": 0.5, \"hand\": \"palmup\"}}"
+        }
+      ],
+      "ws": []
+    },
+    {
+      "id": "behavior-point",
+      "as": "operator",
+      "action": "chooseBehavior",
+      "input": {
+        "remotepeerid": "robot",
+        "trackid": 1,
+        "pointid": "person1",
+        "behaviordata": "hello.seq"
+      },
+      "skyway": [
+        {
+          "v": 1,
+          "type": "broadcast",
+          "to": "*",
+          "from": "operator",
+          "room": "demo",
+          "body": "{\"peerid\": \"operator\", \"selectbehaivorevent\": {\"remotepeerid\":\"robot\", \"trackid\":1, \"pointid\":\"person1\", \"behaviordata\":\"hello.seq\"}}"
+        }
+      ],
+      "ws": []
+    },
+    {
+      "id": "behavior-track",
+      "as": "operator",
+      "action": "chooseBehavior",
+      "input": {
+        "remotepeerid": "robot",
+        "trackid": 1,
+        "pointid": "",
+        "behaviordata": "hello.seq"
+      },
+      "skyway": [
+        {
+          "v": 1,
+          "type": "broadcast",
+          "to": "*",
+          "from": "operator",
+          "room": "demo",
+          "body": "{\"peerid\": \"operator\", \"selectbehaivorevent\": {\"remotepeerid\":\"robot\", \"trackid\":1, \"pointid\":\"\", \"behaviordata\":\"hello.seq\"}}"
+        }
+      ],
+      "ws": []
+    },
+    {
+      "id": "gesture-nodding",
+      "as": "operator",
+      "action": "playGesture",
+      "input": {
+        "gesture": "nodding"
+      },
+      "skyway": [
+        {
+          "v": 1,
+          "type": "broadcast",
+          "to": "*",
+          "from": "operator",
+          "room": "demo",
+          "body": "{\"peerid\": \"operator\", \"playgesture\": {\"gesture\": \"nodding\"}}"
+        }
+      ],
+      "ws": []
+    },
+    {
+      "id": "gesture-greeting",
+      "as": "operator",
+      "action": "playGesture",
+      "input": {
+        "gesture": "greeting"
+      },
+      "skyway": [
+        {
+          "v": 1,
+          "type": "broadcast",
+          "to": "*",
+          "from": "operator",
+          "room": "demo",
+          "body": "{\"peerid\": \"operator\", \"playgesture\": {\"gesture\": \"greeting\"}}"
+        }
+      ],
+      "ws": []
+    },
+    {
+      "id": "analog-left",
+      "as": "operator",
+      "action": "analogGesture",
+      "input": {
+        "side": "left",
+        "hand": "palmup",
+        "start": [
+          0.5,
+          0.5
+        ],
+        "move": [
+          0.4,
+          0.7
+        ]
+      },
+      "skyway": [
+        {
+          "v": 1,
+          "type": "broadcast",
+          "to": "*",
+          "from": "operator",
+          "room": "demo",
+          "body": "{\"peerid\": \"operator\", \"leftHandAnalogGestureStart\": {\"xratio\":0.5, \"yratio\": 0.5, \"hand\": \"palmup\"}}"
+        },
+        {
+          "v": 1,
+          "type": "broadcast",
+          "to": "*",
+          "from": "operator",
+          "room": "demo",
+          "body": "{\"peerid\": \"operator\", \"leftHandAnalogGestureMove\": {\"xratio\":0.4, \"yratio\": 0.7, \"hand\": \"palmup\"}}"
+        },
+        {
+          "v": 1,
+          "type": "broadcast",
+          "to": "*",
+          "from": "operator",
+          "room": "demo",
+          "body": "{\"peerid\": \"operator\", \"leftHandAnalogGestureEnd\": {\"hand\": \"palmup\"}}"
+        }
+      ],
+      "ws": []
+    },
+    {
+      "id": "analog-right",
+      "as": "operator",
+      "action": "analogGesture",
+      "input": {
+        "side": "right",
+        "hand": "palmup",
+        "start": [
+          0.5,
+          0.5
+        ],
+        "move": [
+          0.4,
+          0.7
+        ]
+      },
+      "skyway": [
+        {
+          "v": 1,
+          "type": "broadcast",
+          "to": "*",
+          "from": "operator",
+          "room": "demo",
+          "body": "{\"peerid\": \"operator\", \"rightHandAnalogGestureStart\": {\"xratio\":0.5, \"yratio\": 0.5, \"hand\": \"palmup\"}}"
+        },
+        {
+          "v": 1,
+          "type": "broadcast",
+          "to": "*",
+          "from": "operator",
+          "room": "demo",
+          "body": "{\"peerid\": \"operator\", \"rightHandAnalogGestureMove\": {\"xratio\":0.4, \"yratio\": 0.7, \"hand\": \"palmup\"}}"
+        },
+        {
+          "v": 1,
+          "type": "broadcast",
+          "to": "*",
+          "from": "operator",
+          "room": "demo",
+          "body": "{\"peerid\": \"operator\", \"rightHandAnalogGestureEnd\": {\"hand\": \"palmup\"}}"
+        }
+      ],
+      "ws": []
+    },
+    {
+      "id": "mode-manual",
+      "as": "operator",
+      "action": "teleopeModeSelected",
+      "input": "manual",
+      "skyway": [
+        {
+          "v": 1,
+          "type": "broadcast",
+          "to": "*",
+          "from": "operator",
+          "room": "demo",
+          "body": "optionalcommand={\"id\":\"teleoperation_start\",\"label\":\"teleoperation_start\",\"type\":\"workingmemory\",\"scope\":\"interaction\",\"name\":\"teleoperation_start\",\"string\":\"start\"}"
+        },
+        {
+          "v": 1,
+          "type": "broadcast",
+          "to": "*",
+          "from": "operator",
+          "room": "demo",
+          "body": "optionalcommand={\"id\":\"teleopemode\",\"label\":\"teleopemode\",\"type\":\"workingmemory\",\"scope\":\"interaction\",\"name\":\"teleopemode\",\"string\":\"manual\"}"
+        }
+      ],
+      "ws": []
+    },
+    {
+      "id": "mode-auto",
+      "as": "operator",
+      "action": "teleopeModeSelected",
+      "input": "auto",
+      "skyway": [
+        {
+          "v": 1,
+          "type": "broadcast",
+          "to": "*",
+          "from": "operator",
+          "room": "demo",
+          "body": "optionalcommand={\"id\":\"teleoperation_end\",\"label\":\"teleoperation_end\",\"type\":\"workingmemory\",\"scope\":\"interaction\",\"name\":\"teleoperation_end\",\"string\":\"end\"}"
+        },
+        {
+          "v": 1,
+          "type": "broadcast",
+          "to": "*",
+          "from": "operator",
+          "room": "demo",
+          "body": "optionalcommand={\"id\":\"teleopemode\",\"label\":\"teleopemode\",\"type\":\"workingmemory\",\"scope\":\"interaction\",\"name\":\"teleopemode\",\"string\":\"auto\"}"
+        }
+      ],
+      "ws": []
+    },
+    {
+      "id": "mode-semi-auto",
+      "as": "operator",
+      "action": "teleopeModeSelected",
+      "input": "semi-auto",
+      "skyway": [
+        {
+          "v": 1,
+          "type": "broadcast",
+          "to": "*",
+          "from": "operator",
+          "room": "demo",
+          "body": "optionalcommand={\"id\":\"teleopemode\",\"label\":\"teleopemode\",\"type\":\"workingmemory\",\"scope\":\"interaction\",\"name\":\"teleopemode\",\"string\":\"semi-auto\"}"
+        }
+      ],
+      "ws": []
+    },
+    {
+      "id": "face-positive",
+      "as": "operator",
+      "action": "faceSelected",
+      "input": "positive",
+      "skyway": [
+        {
+          "v": 1,
+          "type": "broadcast",
+          "to": "*",
+          "from": "operator",
+          "room": "demo",
+          "body": "optionalcommand={\"id\":\"emotion_happy\",\"label\":\"emotion_happy\",\"type\":\"internalstate\",\"internalstatetype\":\"emotion\",\"isrelative\":false,\"arousal\":0.5,\"valence\":0.5,\"dominance\":0,\"changeduration\":0}"
+        }
+      ],
+      "ws": []
+    },
+    {
+      "id": "face-negative",
+      "as": "operator",
+      "action": "faceSelected",
+      "input": "negative",
+      "skyway": [
+        {
+          "v": 1,
+          "type": "broadcast",
+          "to": "*",
+          "from": "operator",
+          "room": "demo",
+          "body": "optionalcommand={\"id\":\"emotion_bad\",\"label\":\"emotion_bad\",\"type\":\"internalstate\",\"internalstatetype\":\"emotion\",\"isrelative\":false,\"arousal\":-0.3,\"valence\":-0.2,\"dominance\":0,\"changeduration\":500}"
+        }
+      ],
+      "ws": []
+    },
+    {
+      "id": "face-auto",
+      "as": "operator",
+      "action": "faceSelected",
+      "input": "auto",
+      "skyway": [
+        {
+          "v": 1,
+          "type": "broadcast",
+          "to": "*",
+          "from": "operator",
+          "room": "demo",
+          "body": "optionalcommand={\"id\":\"autoemotion\",\"label\":\"autoemotion\",\"type\":\"internalstate\",\"internalstatetype\":\"emotion\",\"autoemotion\":true}"
+        }
+      ],
+      "ws": []
+    },
+    {
+      "id": "emotion",
+      "as": "operator",
+      "action": "sendEmotion",
+      "input": [
+        0.5,
+        -0.25
+      ],
+      "skyway": [
+        {
+          "v": 1,
+          "type": "broadcast",
+          "to": "*",
+          "from": "operator",
+          "room": "demo",
+          "body": "optionalcommand={\"id\":\"emotion_manual\",\"label\":\"emotion_manual\",\"type\":\"internalstate\",\"internalstatetype\":\"emotion\",\"isrelative\":false,\"arousal\":0.5,\"valence\":-0.25,\"dominance\":0,\"changeduration\":500}"
+        }
+      ],
+      "ws": []
+    },
+    {
+      "id": "interest",
+      "as": "operator",
+      "action": "sendAttractiveness",
+      "input": 0.4,
+      "skyway": [
+        {
+          "v": 1,
+          "type": "broadcast",
+          "to": "*",
+          "from": "operator",
+          "room": "demo",
+          "body": "optionalcommand={\"id\":\"attractiveness_manual\",\"label\":\"attractiveness_manual\",\"type\":\"internalstate\",\"internalstatetype\":\"attractiveness\",\"isrelative\":false,\"attractiveness\":0.4,\"changeduration\":500}"
+        }
+      ],
+      "ws": []
+    },
+    {
+      "id": "option-teleoperation_start",
+      "as": "operator",
+      "action": "optionalButton",
+      "input": {
+        "file": "kagebunshin_optionbuttons.json",
+        "buttonId": "teleoperation_start"
+      },
+      "skyway": [
+        {
+          "v": 1,
+          "type": "broadcast",
+          "to": "*",
+          "from": "operator",
+          "room": "demo",
+          "body": "optionalcommand={\"id\":\"teleoperation_start\",\"label\":\"遠隔操作開始\",\"type\":\"workingmemory\",\"scope\":\"interaction\",\"name\":\"teleoperation_start\",\"string\":\"start\"}"
+        }
+      ],
+      "ws": []
+    },
+    {
+      "id": "option-teleoperation_end",
+      "as": "operator",
+      "action": "optionalButton",
+      "input": {
+        "file": "kagebunshin_optionbuttons.json",
+        "buttonId": "teleoperation_end"
+      },
+      "skyway": [
+        {
+          "v": 1,
+          "type": "broadcast",
+          "to": "*",
+          "from": "operator",
+          "room": "demo",
+          "body": "optionalcommand={\"id\":\"teleoperation_end\",\"label\":\"遠隔操作終了\",\"type\":\"workingmemory\",\"scope\":\"interaction\",\"name\":\"teleoperation_end\",\"string\":\"end\"}"
+        }
+      ],
+      "ws": []
+    },
+    {
+      "id": "option-gesture_byebye",
+      "as": "operator",
+      "action": "optionalButton",
+      "input": {
+        "file": "kagebunshin_optionbuttons.json",
+        "buttonId": "gesture_byebye"
+      },
+      "skyway": [
+        {
+          "v": 1,
+          "type": "broadcast",
+          "to": "*",
+          "from": "operator",
+          "room": "demo",
+          "body": "optionalcommand={\"id\":\"gesture_byebye\",\"label\":\"ばいばい\",\"type\":\"workingmemory\",\"scope\":\"robot\",\"name\":\"miracle_gesture\",\"string\":\"right_hand_byebye\"}"
+        }
+      ],
+      "ws": []
+    },
+    {
+      "id": "option-gesture_byebye_back",
+      "as": "operator",
+      "action": "optionalButton",
+      "input": {
+        "file": "kagebunshin_optionbuttons.json",
+        "buttonId": "gesture_byebye_back"
+      },
+      "skyway": [
+        {
+          "v": 1,
+          "type": "broadcast",
+          "to": "*",
+          "from": "operator",
+          "room": "demo",
+          "body": "optionalcommand={\"id\":\"gesture_byebye_back\",\"label\":\"ばいばいして戻す\",\"type\":\"workingmemory\",\"scope\":\"robot\",\"name\":\"miracle_gesture_option\",\"string\":\"{\\\"id\\\":\\\"right_hand_byebye\\\", \\\"delay\\\":0};{\\\"id\\\":\\\"righthandbaseposition\\\", \\\"delay\\\":3000};\"}"
+        }
+      ],
+      "ws": []
+    },
+    {
+      "id": "option-attractiveness_increase",
+      "as": "operator",
+      "action": "optionalButton",
+      "input": {
+        "file": "kagebunshin_optionbuttons.json",
+        "buttonId": "attractiveness_increase"
+      },
+      "skyway": [
+        {
+          "v": 1,
+          "type": "broadcast",
+          "to": "*",
+          "from": "operator",
+          "room": "demo",
+          "body": "optionalcommand={\"id\":\"attractiveness_increase\",\"label\":\"興味度合い増加\",\"type\":\"internalstate\",\"internalstatetype\":\"attractiveness\",\"isrelative\":true,\"attractiveness\":0.2,\"changeduration\":500}"
+        }
+      ],
+      "ws": []
+    },
+    {
+      "id": "option-attractiveness_decrease",
+      "as": "operator",
+      "action": "optionalButton",
+      "input": {
+        "file": "kagebunshin_optionbuttons.json",
+        "buttonId": "attractiveness_decrease"
+      },
+      "skyway": [
+        {
+          "v": 1,
+          "type": "broadcast",
+          "to": "*",
+          "from": "operator",
+          "room": "demo",
+          "body": "optionalcommand={\"id\":\"attractiveness_decrease\",\"label\":\"興味度合い減少\",\"type\":\"internalstate\",\"internalstatetype\":\"attractiveness\",\"isrelative\":true,\"attractiveness\":-0.2,\"changeduration\":1000}"
+        }
+      ],
+      "ws": []
+    },
+    {
+      "id": "option-gaze_crowd",
+      "as": "operator",
+      "action": "optionalButton",
+      "input": {
+        "file": "kagebunshin_optionbuttons_gaze.json",
+        "buttonId": "gaze_crowd"
+      },
+      "skyway": [
+        {
+          "v": 1,
+          "type": "broadcast",
+          "to": "*",
+          "from": "operator",
+          "room": "demo",
+          "body": "optionalcommand={\"id\":\"gaze_crowd\",\"label\":\"群衆視線\",\"type\":\"workingmemory\",\"scope\":\"interaction\",\"name\":\"miracle_attention_mode\",\"string\":\"CROWD\"}"
+        }
+      ],
+      "ws": []
+    },
+    {
+      "id": "option-tele_existence_autogazecontroll_true",
+      "as": "operator",
+      "action": "optionalButton",
+      "input": {
+        "file": "kagebunshin_optionbuttons_gaze.json",
+        "buttonId": "tele_existence_autogazecontroll_true"
+      },
+      "skyway": [
+        {
+          "v": 1,
+          "type": "broadcast",
+          "to": "*",
+          "from": "operator",
+          "room": "demo",
+          "body": "optionalcommand={\"id\":\"tele_existence_autogazecontroll_true\",\"label\":\"自動視線制御ON\",\"type\":\"workingmemory\",\"scope\":\"interaction\",\"name\":\"tele_existence_autogazecontroll\",\"boolean\":true}"
+        }
+      ],
+      "ws": []
+    },
+    {
+      "id": "option-tele_existence_autogazecontroll_false",
+      "as": "operator",
+      "action": "optionalButton",
+      "input": {
+        "file": "kagebunshin_optionbuttons_gaze.json",
+        "buttonId": "tele_existence_autogazecontroll_false"
+      },
+      "skyway": [
+        {
+          "v": 1,
+          "type": "broadcast",
+          "to": "*",
+          "from": "operator",
+          "room": "demo",
+          "body": "optionalcommand={\"id\":\"tele_existence_autogazecontroll_false\",\"label\":\"自動視線制御OFF\",\"type\":\"workingmemory\",\"scope\":\"interaction\",\"name\":\"tele_existence_autogazecontroll\",\"boolean\":false}"
+        }
+      ],
+      "ws": []
+    },
+    {
+      "id": "say",
+      "as": "operator",
+      "action": "say",
+      "input": "こんにちは、ロボット",
+      "skyway": [
+        {
+          "v": 1,
+          "type": "broadcast",
+          "to": "*",
+          "from": "operator",
+          "room": "demo",
+          "body": "tts={\"tts\": \"こんにちは、ロボット\"}"
+        }
+      ],
+      "ws": []
+    },
+    {
+      "id": "chat-all",
+      "as": "operator",
+      "action": "sendChatMessage",
+      "input": {
+        "to": "all",
+        "text": "A=B"
+      },
+      "skyway": [
+        {
+          "v": 1,
+          "type": "broadcast",
+          "to": "*",
+          "from": "operator",
+          "room": "demo",
+          "body": "chat=A=B"
+        }
+      ],
+      "ws": []
+    },
+    {
+      "id": "chat-robot",
+      "as": "operator",
+      "action": "sendChatMessage",
+      "input": {
+        "to": "robot",
+        "text": "A=B"
+      },
+      "skyway": [
+        {
+          "v": 1,
+          "type": "direct",
+          "to": "robot",
+          "from": "operator",
+          "room": "demo",
+          "body": "chat=A=B"
+        }
+      ],
+      "ws": []
+    },
+    {
+      "id": "select-A",
+      "as": "operator",
+      "action": "selectBehavior",
+      "input": {
+        "from": "robot",
+        "requestid": "A"
+      },
+      "skyway": [
+        {
+          "v": 1,
+          "type": "direct",
+          "to": "robot",
+          "from": "operator",
+          "room": "demo",
+          "body": "answerrequest={\"selectdata\":\"A\"}"
+        }
+      ],
+      "ws": [
+        "answerrequest={\"selectdata\":\"A\"}"
+      ]
+    },
+    {
+      "id": "select-B",
+      "as": "operator",
+      "action": "selectBehavior",
+      "input": {
+        "from": "robot",
+        "requestid": "B",
+        "inputvalue": "東京"
+      },
+      "skyway": [
+        {
+          "v": 1,
+          "type": "direct",
+          "to": "robot",
+          "from": "operator",
+          "room": "demo",
+          "body": "answerrequest={\"selectdata\":\"B\",\"inputvalue\":\"東京\"}"
+        }
+      ],
+      "ws": [
+        "answerrequest={\"selectdata\":\"B\",\"inputvalue\":\"東京\"}"
+      ]
+    },
+    {
+      "id": "cancel",
+      "as": "operator",
+      "action": "cancelRequest",
+      "input": {
+        "from": "robot"
+      },
+      "skyway": [
+        {
+          "v": 1,
+          "type": "direct",
+          "to": "robot",
+          "from": "operator",
+          "room": "demo",
+          "body": "cancelrequest"
+        }
+      ],
+      "ws": [
+        "cancelrequest"
+      ]
+    },
+    {
+      "id": "close",
+      "as": "operator",
+      "action": "closeRemote",
+      "input": "robot",
+      "skyway": [
+        {
+          "v": 1,
+          "type": "direct",
+          "to": "robot",
+          "from": "operator",
+          "room": "demo",
+          "body": "communication=close"
+        }
+      ],
+      "ws": []
+    },
+    {
+      "id": "ws-draw",
+      "as": "robot",
+      "action": "wsReceive",
+      "input": "drawoncanvas={\"user\":\"robot\",\"points\":[{\"id\":\"person1\",\"type\":\"human\",\"xRatio\":0.5,\"yRatio\":0.25,\"radiusRatio\":0.1,\"trackID\":1}],\"tracks\":[]}",
+      "skyway": [
+        {
+          "v": 1,
+          "type": "broadcast",
+          "to": "*",
+          "from": "robot",
+          "room": "demo",
+          "body": "drawoncanvas={\"user\":\"robot\",\"points\":[{\"id\":\"person1\",\"type\":\"human\",\"xRatio\":0.5,\"yRatio\":0.25,\"radiusRatio\":0.1,\"trackID\":1}],\"tracks\":[]}"
+        }
+      ],
+      "ws": []
+    },
+    {
+      "id": "ws-request",
+      "as": "robot",
+      "action": "wsReceive",
+      "input": "request={\"description\":\"選択\",\"timeout\":10,\"selectobjs\":[{\"id\":\"A\",\"label\":\"はい\"}]}",
+      "skyway": [
+        {
+          "v": 1,
+          "type": "broadcast",
+          "to": "*",
+          "from": "robot",
+          "room": "demo",
+          "body": "request={\"description\":\"選択\",\"timeout\":10,\"selectobjs\":[{\"id\":\"A\",\"label\":\"はい\"}]}"
+        }
+      ],
+      "ws": []
+    },
+    {
+      "id": "ws-forward",
+      "as": "robot",
+      "action": "wsReceive",
+      "input": "forwardcmd=sample=a=b\r\n",
+      "skyway": [
+        {
+          "v": 1,
+          "type": "broadcast",
+          "to": "*",
+          "from": "robot",
+          "room": "demo",
+          "body": "forwardcmd=sample=a=b\r\n"
+        }
+      ],
+      "ws": []
+    },
+    {
+      "id": "ws-unknown",
+      "as": "robot",
+      "action": "wsReceive",
+      "input": "extension=  keep=this  ",
+      "skyway": [
+        {
+          "v": 1,
+          "type": "broadcast",
+          "to": "*",
+          "from": "robot",
+          "room": "demo",
+          "body": "extension=  keep=this  "
+        }
+      ],
+      "ws": []
+    },
+    {
+      "id": "data-answer",
+      "as": "operator",
+      "action": "skywayReceive",
+      "input": {
+        "v": 1,
+        "type": "direct",
+        "to": "operator",
+        "from": "robot",
+        "room": "demo",
+        "body": "answerrequest={\"selectdata\":\"A\"}"
+      },
+      "skyway": [
+        {
+          "v": 1,
+          "type": "broadcast",
+          "to": "*",
+          "from": "operator",
+          "room": "demo",
+          "body": "someoneanswered=answerrequest={\"selectdata\":\"A\"}"
+        }
+      ],
+      "ws": [
+        "answerrequest={\"selectdata\":\"A\"}"
+      ]
+    },
+    {
+      "id": "data-cancel",
+      "as": "operator",
+      "action": "skywayReceive",
+      "input": {
+        "v": 1,
+        "type": "direct",
+        "to": "operator",
+        "from": "robot",
+        "room": "demo",
+        "body": "cancelrequest"
+      },
+      "skyway": [
+        {
+          "v": 1,
+          "type": "broadcast",
+          "to": "*",
+          "from": "operator",
+          "room": "demo",
+          "body": "someoneanswered=cancelrequest"
+        }
+      ],
+      "ws": [
+        "cancelrequest"
+      ]
+    },
+    {
+      "id": "data-forward",
+      "as": "operator",
+      "action": "skywayReceive",
+      "input": {
+        "v": 1,
+        "type": "broadcast",
+        "to": "*",
+        "from": "robot",
+        "room": "demo",
+        "body": "forwardcmd=sample=a=b\r\n"
+      },
+      "skyway": [],
+      "ws": [
+        "forwardcmd=sample=a=b\r\n"
+      ]
+    },
+    {
+      "id": "data-unknown",
+      "as": "operator",
+      "action": "skywayReceive",
+      "input": {
+        "v": 1,
+        "type": "broadcast",
+        "to": "*",
+        "from": "robot",
+        "room": "demo",
+        "body": "extension=  keep=this  "
+      },
+      "skyway": [],
+      "ws": [
+        "extension=  keep=this  "
+      ]
+    },
+    {
+      "id": "data-other",
+      "as": "operator",
+      "action": "skywayReceive",
+      "input": {
+        "v": 1,
+        "type": "direct",
+        "to": "other",
+        "from": "robot",
+        "room": "demo",
+        "body": "chat=A=B"
+      },
+      "skyway": [],
+      "ws": []
+    },
+    {
+      "id": "data-close",
+      "as": "operator",
+      "action": "skywayReceive",
+      "input": {
+        "v": 1,
+        "type": "direct",
+        "to": "operator",
+        "from": "robot",
+        "room": "demo",
+        "body": "communication=close"
+      },
+      "skyway": [],
+      "ws": []
+    },
+    {
+      "id": "data-draw",
+      "as": "operator",
+      "action": "skywayReceive",
+      "input": {
+        "v": 1,
+        "type": "broadcast",
+        "to": "*",
+        "from": "robot",
+        "room": "demo",
+        "body": "drawoncanvas={\"user\":\"robot\",\"points\":[{\"id\":\"person1\",\"type\":\"human\",\"xRatio\":0.5,\"yRatio\":0.25,\"radiusRatio\":0.1,\"trackID\":1}],\"tracks\":[]}"
+      },
+      "skyway": [],
+      "ws": [
+        "drawoncanvas={\"user\":\"robot\",\"points\":[{\"id\":\"person1\",\"type\":\"human\",\"xRatio\":0.5,\"yRatio\":0.25,\"radiusRatio\":0.1,\"trackID\":1}],\"tracks\":[]}"
+      ]
+    },
+    {
+      "id": "data-request",
+      "as": "operator",
+      "action": "skywayReceive",
+      "input": {
+        "v": 1,
+        "type": "broadcast",
+        "to": "*",
+        "from": "robot",
+        "room": "demo",
+        "body": "request={\"description\":\"選択\",\"timeout\":10,\"selectobjs\":[{\"id\":\"A\",\"label\":\"はい\"}]}"
+      },
+      "skyway": [],
+      "ws": [
+        "request={\"description\":\"選択\",\"timeout\":10,\"selectobjs\":[{\"id\":\"A\",\"label\":\"はい\"}]}"
+      ]
+    },
+    {
+      "id": "robot-click",
+      "as": "robot",
+      "action": "skywaySequence",
+      "input": [
+        {
+          "v": 1,
+          "type": "broadcast",
+          "to": "*",
+          "from": "operator",
+          "room": "demo",
+          "body": "{\"peerid\": \"operator\", \"clickevent\": {\"remotepeerid\":\"robot\", \"trackid\":1, \"x\":320, \"y\": 90,\"xratio\":0.5, \"yratio\": 0.25}}"
+        }
+      ],
+      "skyway": [],
+      "ws": [
+        "{\"peerid\": \"operator\", \"clickevent\": {\"remotepeerid\":\"robot\", \"trackid\":1, \"x\":320, \"y\": 90,\"xratio\":0.5, \"yratio\": 0.25}}"
+      ]
+    },
+    {
+      "id": "robot-mode-manual",
+      "as": "robot",
+      "action": "skywaySequence",
+      "input": [
+        {
+          "v": 1,
+          "type": "broadcast",
+          "to": "*",
+          "from": "operator",
+          "room": "demo",
+          "body": "optionalcommand={\"id\":\"teleoperation_start\",\"label\":\"teleoperation_start\",\"type\":\"workingmemory\",\"scope\":\"interaction\",\"name\":\"teleoperation_start\",\"string\":\"start\"}"
+        },
+        {
+          "v": 1,
+          "type": "broadcast",
+          "to": "*",
+          "from": "operator",
+          "room": "demo",
+          "body": "optionalcommand={\"id\":\"teleopemode\",\"label\":\"teleopemode\",\"type\":\"workingmemory\",\"scope\":\"interaction\",\"name\":\"teleopemode\",\"string\":\"manual\"}"
+        }
+      ],
+      "skyway": [],
+      "ws": [
+        "optionalcommand={\"id\":\"teleoperation_start\",\"label\":\"teleoperation_start\",\"type\":\"workingmemory\",\"scope\":\"interaction\",\"name\":\"teleoperation_start\",\"string\":\"start\"}",
+        "optionalcommand={\"id\":\"teleopemode\",\"label\":\"teleopemode\",\"type\":\"workingmemory\",\"scope\":\"interaction\",\"name\":\"teleopemode\",\"string\":\"manual\"}"
+      ]
+    },
+    {
+      "id": "robot-select-A",
+      "as": "robot",
+      "action": "skywaySequence",
+      "input": [
+        {
+          "v": 1,
+          "type": "direct",
+          "to": "robot",
+          "from": "operator",
+          "room": "demo",
+          "body": "answerrequest={\"selectdata\":\"A\"}"
+        }
+      ],
+      "skyway": [
+        {
+          "v": 1,
+          "type": "broadcast",
+          "to": "*",
+          "from": "robot",
+          "room": "demo",
+          "body": "someoneanswered=answerrequest={\"selectdata\":\"A\"}"
+        }
+      ],
+      "ws": [
+        "answerrequest={\"selectdata\":\"A\"}"
+      ]
+    },
+    {
+      "id": "robot-cancel",
+      "as": "robot",
+      "action": "skywaySequence",
+      "input": [
+        {
+          "v": 1,
+          "type": "direct",
+          "to": "robot",
+          "from": "operator",
+          "room": "demo",
+          "body": "cancelrequest"
+        }
+      ],
+      "skyway": [
+        {
+          "v": 1,
+          "type": "broadcast",
+          "to": "*",
+          "from": "robot",
+          "room": "demo",
+          "body": "someoneanswered=cancelrequest"
+        }
+      ],
+      "ws": [
+        "cancelrequest"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Option | 影分身</title>
+  <link rel="icon" href="./pics/ninja.ico">
+  <script type="module" src="./src/ui/panel.ts"></script>
+</head>
+<body class="p-3">
+<label class="d-block mb-2">送信先<select id="recipient" class="form-select"></select></label>
+<section id="state">
+  <label>興味度<input type="range" class="form-range" id="attractiveness-input" min="-10" max="10" step="1" value="0"></label>
+  <img id="emotionpics" src="./pics/ArousalValenceColor.png" width="140" alt="感情の選択">
+</section>
+<section id="gesture" class="my-3"><h1>Gesture</h1>
+  <button class="btn btn-outline-primary" data-gesture="nodding">うなずき</button>
+  <button class="btn btn-outline-primary" data-gesture="greeting">挨拶</button>
+</section>
+<section id="optionalcommands"><h1>Optional commands</h1>
+  <input class="form-control" id="optionalcommandfile" type="file" accept=".json" multiple aria-label="ボタンの設定ファイル">
+  <div class="my-2" id="optionalbuttons"></div>
+</section>
+</body>
+</html>
