@@ -1,3 +1,4 @@
+import { bindV2 } from './v2'
 import { bindMessage, t } from '../i18n'
 import type { Workspace } from '../app/workspace'
 import { element, input, select } from './dom'
@@ -7,6 +8,7 @@ import { renderCommandStatus } from './command-status'
 import { bindDrawings } from './drawings'
 
 export function bindOperation(current: () => Workspace | undefined) {
+  const renderV2 = bindV2()
   const target = select('target')
   const teleop = input('teleop')
   teleop.addEventListener('change', () => element('control-toggle').classList.toggle('enabled', teleop.checked))
@@ -110,6 +112,14 @@ export function bindOperation(current: () => Workspace | undefined) {
       field.value = ''
     }
     const recipients = app?.recipients ?? []
+    renderV2(app)
+    const peers = app?.choices.filter(p => app.destination === 'main' || app.destination === String(p.generation))
+    const link = peers?.length === 1 ? app?.v2?.links.get(peers[0]!.generation) : undefined
+    speech.hidden = !!app?.v2 && (!link?.control || !link.commands.includes('speech.say'))
+    face.disabled = !!app?.v2 && (!link?.control || !link.commands.includes('emotion.set'))
+    for (const b of document.querySelectorAll<HTMLButtonElement>('[data-mode]')) {
+      b.disabled = !!app?.v2 && (!link?.control || !link.modes.includes(b.dataset.mode!))
+    }
     renderCommandStatus(app?.commandStatus ?? [])
     element('operation').hidden = !app || app.settings.live || !app.peers.length
     element('control-toggle').classList.toggle('enabled', teleop.checked)

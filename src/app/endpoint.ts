@@ -8,6 +8,7 @@ import type { RoomAdapter, TokenProvider } from '../session/room'
 import type { SubscriptionEvents } from '../session/subscriptions'
 
 export interface EndpointOptions {
+  v2?: (sender: Sender, raw: unknown) => void
   identity: Identity
   room: RoomAdapter
   token?: TokenProvider
@@ -38,6 +39,7 @@ export function createEndpoint(options: EndpointOptions) {
     },
     media: options.media, failure,
     pausedData(sender, raw) {
+      if (options.v2) return
       // Signaling can be interrupted while the P2P data stream is still receiving.
       // Only consume a validated Close. Do not forward, display, acknowledge or queue commands.
       const result = route(raw, identity, sender, false, peer => session.canCloseWhilePaused(peer))
@@ -45,6 +47,7 @@ export function createEndpoint(options: EndpointOptions) {
     },
     data(sender, raw) {
       try {
+        if (options.v2) return options.v2(sender, raw)
         const frame = decodeFrame(raw)
         if (isRecord(frame) && frame.requestLink === 1) {
           if (!options.requestLink || !session.accepts(sender)) return
@@ -88,6 +91,7 @@ export function createEndpoint(options: EndpointOptions) {
   }
 
   function send(operation: Operation, target?: Sender, attempt?: Attempt) {
+    if (options.v2) return false
     const active = session.connections.filter(peer => session.accepts(peer))
     if (!active.length || operation.kind === 'close') return false
     if ('to' in operation && !active.some(p => p.name === operation.to)) return false
@@ -103,7 +107,7 @@ export function createEndpoint(options: EndpointOptions) {
     const notify = peer && session.state === 'ready' && session.members.filter(p => p.name === peer.name).length === 1
     grants.delete(id)
     const cleanup = session.close(id)
-    if (notify) {
+    if (notify && !options.v2) {
       try { channel.send({ kind: 'close', to: peer.name }) } catch { failure('notify') }
     }
     await cleanup
@@ -114,6 +118,7 @@ export function createEndpoint(options: EndpointOptions) {
     allowed: (id: string) => options.relay === 'connected'
       ? session.connections.some(s => s.memberId === id && session.accepts(s)) : grants.has(id),
     fromBridge(text: string) {
+      if (options.v2) return
       if (session.state !== 'ready' || !session.connections.some(s =>
         session.accepts(s) && (options.relay === 'connected' || grants.has(s.memberId)))) return
       try { channel.fromBridge(text) } catch { failure('send') }

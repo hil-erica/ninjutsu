@@ -89,7 +89,57 @@ async function checkFourCameras(page) {
   await expect(bar).toBeHidden()
 }
 
-async function verifyPair(context, page, baseURL, control, devices) {
+test('v2 | separate browser peers, approval, nod once, Close with bridge still open',
+  async ({ context, page, baseURL }) => {
+    const control = await createReceiver(baseURL, '/v2/control')
+    try { await verifyPair(context, page, baseURL, control, false, true) }
+    finally { await control.close() }
+  })
+
+// Optional end-to-end run against the isolated control_v2_probe.py --browser fixture.
+if (process.env.NINJUTSU_V2_LOOPBACK) test.describe('v2 ROS loopback', () => {
+  const args = process.env.NINJUTSU_V2_LOOPBACK
+  if (!/^\d{4,5} \d{4,5} TEST_MH_[0-9a-f]{32} trial_[0-9a-f]{32}$/.test(args)) throw Error('Invalid fixture')
+  const [port,media,robotId,room] = args.split(' ')
+  test.use({ignoreHTTPSErrors:true}) // one temporary localhost certificate
+  test('browser to synthetic Unity and image_raw', async ({context,page,baseURL}) => {
+    const control = {url:'wss://127.0.0.1:'+port+'/v2/control',media,robotId,room}
+    await verifyPair(context,page,baseURL,control,false,true)
+  })
+})
+
+function simulateGateway(control, commands) {
+  const trace = JSON.parse(readFileSync('docs/protocol/v2/examples.json', 'utf8')).trace
+  control.server.on('connection', ws => {
+    expect(ws.protocol).toBe('teleexistence.control.v2')
+    let seq = 0, memberId
+    ws.on('message', body => {
+      const p = JSON.parse(body)
+      commands.push(p.type)
+      const reply = (type, payload, correlated = true) => ws.send(JSON.stringify({
+        v:2, type, from:'MH1', to:'operator', room:p.room, memberId,
+        id:crypto.randomUUID(), seq:++seq, timestamp:Date.now(), ttlMs:3000,
+        sessionId:p.sessionId, replyTo:correlated ? p.id : undefined,
+        payload:payload ?? trace.find(t => t.type === type).payload,
+      }))
+      switch (p.type) {
+        case 'session.open':
+          memberId = p.payload.robotMemberId
+          reply('session.ready')
+          reply('robot.capabilities', undefined, false)
+          break
+        case 'session.heartbeat': reply('session.alive'); break
+        case 'control.acquire': case 'control.renew': reply('control.granted'); break
+        case 'gesture.play':
+          expect(p.payload).toEqual({name:'nod'})
+          for (const r of trace.filter(t => t.type === 'command.result')) reply(r.type,r.payload)
+          break
+      }
+    })
+  })
+}
+
+async function verifyPair(context, page, baseURL, control, devices, v2 = false) {
   test.setTimeout(40000)
   const assets = new URL('../../dist/assets/', import.meta.url)
   const chunks = readdirSync(assets).filter(file => file.endsWith('.js') &&
@@ -100,11 +150,31 @@ async function verifyPair(context, page, baseURL, control, devices) {
     readFileSync(new URL('../p8/debug-sdk.mjs', import.meta.url), 'utf8')
   const errors = []
   const commands = []
-  control.server.on('connection', ws => ws.on('message', body => {
+  if (control.robotId) {
+    await context.addInitScript(urls => {
+      window.WebSocket = class extends WebSocket {
+        constructor(address, protocol) {
+          if (!urls.includes(address)) throw new Error('unexpected destination')
+          super(address, protocol)
+        }
+      }
+    }, [control.url,'wss://127.0.0.1:'+control.media+'/v2/media'])
+  } else if (v2) {
+    simulateGateway(control, commands)
+    // Only replace TLS in this fixture. Use the native subprotocol negotiation and frames.
+    await context.addInitScript(url => {
+      window.WebSocket = class extends WebSocket {
+        constructor(address, protocol) {
+          if (address !== url.replace('ws:', 'wss:')) throw new Error('unexpected v2 URL')
+          super(url, protocol)
+        }
+      }
+    }, control.url)
+  } else control.server.on('connection', ws => ws.on('message', body => {
     commands.push(body.toString())
     if (commands.length === 1) ws.send('chat=bridge-reply')
   }))
-  await context.routeWebSocket(url => url.href !== control.url, socket => { errors.push('socket'); void socket.close() })
+  if (!v2) await context.routeWebSocket(url => url.href !== control.url, socket => { errors.push('socket'); void socket.close() })
   await context.route('**/*', route => {
     const url = route.request().url()
     if (url === sdk) return route.fulfill({ contentType: 'text/javascript', body })
@@ -116,8 +186,12 @@ async function verifyPair(context, page, baseURL, control, devices) {
   const robot = await context.newPage()
   for (const [win, user, other] of [[page, 'operator', 'robot'], [robot, 'robot', 'operator']]) {
     win.on('pageerror', error => errors.push(error.message))
-    const bridge = win === robot ? '&websocketurl=' + encodeURIComponent(control.url) : ''
-    await win.goto('kagebunshin.html#skyway-' + user + '?myroomid=trial&myuserid=' + user + '&remoteuserid=' + other + bridge)
+    const address = v2 ? control.url.replace('ws:', 'wss:') : control.url
+    let bridge = win === robot ? '&websocketurl=' + encodeURIComponent(address) : ''
+    const target = control.robotId ?? 'MH1'
+    if (v2) bridge += '&controlProtocol=v2&' + (win === robot ? 'robotId='+target+'&operators=operator' : 'robots=robot%3D'+target)
+    if (control.robotId && win === robot) bridge += '&mediaProtocol=v2&cameraIds=front&streaming2local=true'
+    await win.goto('kagebunshin.html#skyway-' + user + '?myroomid=' + (control.room ?? 'trial') + '&myuserid=' + user + '&remoteuserid=' + other + bridge)
     await expect(win).toHaveURL(new URL('kagebunshin.html', baseURL).href)
     await expect(win.locator('#connection-mode')).toHaveValue('skyway')
     await expect(win.locator('#webrtc_topology')).toHaveValue('p2p')
@@ -132,6 +206,9 @@ async function verifyPair(context, page, baseURL, control, devices) {
     await expect(win.locator('#feedback')).toContainText('API Key')
     await win.locator('#appId').fill('00000000-0000-4000-8000-000000000001')
     await win.locator('#apiKey').fill('fake-debug-key')
+    if (control.robotId && win === robot) {
+      await win.locator('#local_mediastream_socket_port').evaluate((el,value)=>{ el.value = value }, control.media)
+    }
     if (devices && win === robot) {
       await win.locator('#devices_button').click()
       await expect(win.locator('#local_cameras input').first()).toBeChecked()
@@ -144,7 +221,8 @@ async function verifyPair(context, page, baseURL, control, devices) {
     await expect(win.locator('#debug-peer')).toContainText('入室待ち')
     await expect(win.locator('#idle')).toBeVisible()
     await expect(win.locator('#video-grid article')).toHaveCount(0)
-    await expect(win.locator('#saytext')).toBeVisible()
+    if (v2) await expect(win.locator('#saytext')).toBeHidden()
+    else await expect(win.locator('#saytext')).toBeVisible()
     await expect(win.locator('#debug-monitor')).toBeHidden()
     await expect(win.locator('#audio-panel')).toBeHidden()
     await expect(win.locator('#bridge')).toBeHidden()
@@ -162,6 +240,36 @@ async function verifyPair(context, page, baseURL, control, devices) {
   await page.evaluate(snapshot => window.link.announce(snapshot), info[1])
   await expect(page.locator('#debug-call')).toHaveText('Close')
   await robot.evaluate(() => window.link.incoming())
+
+  if (v2) {
+    await robot.locator('#websocketbutton').click()
+    await expect(robot.locator('#socket-status')).toContainText('open')
+    if (control.robotId) {
+      await robot.locator('#capture-toggle').click()
+      const inputs = robot.locator('#stream-options input')
+      await expect(inputs).toHaveCount(2)
+      await inputs.nth(1).uncheck()
+      await robot.locator('#stream').click()
+      await expect(robot.locator('#stream-badge')).toBeVisible()
+    }
+    const panel = page.locator('.v2-controls')
+    const btn = name => panel.getByRole('button', {name, exact:true})
+    await btn('接続').click({timeout:6000})
+    await btn('操作権を申請').click({timeout:6000})
+    await btn('nod').click({timeout:6000})
+    await expect(panel).toContainText('sent / OK')
+    await robot.locator('#debug-call').click()
+    if (control.robotId) {
+      await expect(robot.locator('#socket-status')).toContainText('open')
+      await expect(robot.locator('.v2-controls')).toBeHidden()
+    } else {
+      await expect.poll(() => commands.includes('bridge.detached')).toBe(true)
+      expect(commands.filter(c => c === 'gesture.play')).toHaveLength(1)
+      expect(control.server.clients.size).toBe(1)
+    }
+    expect(errors).toEqual([])
+    return
+  }
 
   // Check actual audio after turning it back on. The SDK restores a different
   // track than the one exposed during mute, without a new Room publication.

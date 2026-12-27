@@ -81,7 +81,7 @@ Web 公開対象は `dist/` の内容だけ。入口は `kagebunshin.html`。リ
 
 | 資料 | 内容 |
 | --- | --- |
-| [通信プロトコル v2 仕様案](docs/protocol/v2/SPEC.md) ・ [実装計画](docs/protocol/v2/IMPLEMENTATION_PLAN.md) | TeleExistence_ROS2 と共有する操作権、動作結果、映像の識別、v1 からの移行手順。設計段階 |
+| [通信プロトコル v2 仕様案](docs/protocol/v2/SPEC.md) ・ [実装計画](docs/protocol/v2/IMPLEMENTATION_PLAN.md) | TeleExistence_ROS2 と共有する操作権、動作結果、映像の識別、v1 からの移行手順。[v2 の起動と模擬試験](docs/protocol/v2/RUNBOOK.md) |
 | [実装・検証記録](docs/PROGRESS.md) | P1～P8 の変更点、運用上の選択、実環境での未確認事項 |
 | [P8 移行判定](docs/P8.md) | 新旧混在時の問題、受入試験ごとの到達点、試験手順と切り戻し |
 | [P0 比較環境](docs/P0.md) | 試験の仕組み、再採取の手順、旧版での観測値と新版の合格条件、依存と資産の一覧 |

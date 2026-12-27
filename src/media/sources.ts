@@ -26,6 +26,7 @@ export interface InputTrack {
 
 // A provider may swap an audio track without consuming another publication slot.
 export type Release = (() => Promise<void>) & {
+  publicationId?: string
   replaceAudio?: (track: MediaStreamTrack) => void
   setEnabled?: (enabled: boolean) => Promise<void>
 }
@@ -43,6 +44,7 @@ export class MediaSources {
   private gain?: GainNode
   private delay?: DelayNode
   private publisher?: Publisher
+  publicationId(key: string) { return this.releases.get(key)?.publicationId }
   private releases = new Map<string, Release>()
   private queue = Promise.resolve()
   private disposed = false

@@ -84,7 +84,7 @@ function connected(sdk: SDK, context: SkyWayContext, room: Room, me: LocalRoomMe
             const release = async () => {
               try { await me.unpublish(pub.id) } finally { wrapper.release() }
             }
-            if (input.key !== 'mic') return release
+            if (input.key !== 'mic') return Object.assign(release, {publicationId: pub.id})
             return Object.assign(release, {
               async setEnabled(enabled: boolean) {
                 ensureOpen()

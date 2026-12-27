@@ -1,3 +1,4 @@
+import { viewport } from '../protocol/v2/intent'
 import { label as translate, t } from '../i18n'
 import type { Workspace } from '../app/workspace'
 import type { Sender } from '../control/route'
@@ -47,7 +48,8 @@ export function bindDrawings(surface: HTMLVideoElement | HTMLCanvasElement, trac
         const w = number(point.widthRatio) * width
         const h = number(point.heightRatio) * height
         ctx.rect(x - w / 2, y - h / 2, w, h)
-      } else ctx.arc(x, y, Math.max(0, number(point.radiusRatio)) * width / 2, 0, 2 * Math.PI)
+      } else if (point.type === 'ellipse') ctx.ellipse(x,y,number(point.widthRatio)*width/2,number(point.heightRatio)*height/2,0,0,2*Math.PI)
+      else ctx.arc(x, y, Math.max(0, number(point.radiusRatio)) * width / 2, 0, 2 * Math.PI)
       ctx.stroke()
     }
   }
@@ -66,8 +68,25 @@ export function bindDrawings(surface: HTMLVideoElement | HTMLCanvasElement, trac
     if (y > .5) node.style.bottom = (1 - y) * 100 + '%'
     else node.style.top = 'max(var(--label-inset, 0px), ' + y * 100 + '%)'
   }
-  function update(app?: Workspace, sender?: Sender) {
-    const data = sender && app?.drawings.get(sender)
+  function update(app?: Workspace, sender?: Sender, publication?: string) {
+    let data = sender && app?.drawings.get(sender)
+    let identity = ''
+    if (app?.v2 && sender) {
+      const l = app.v2.links.get(sender.generation)
+      const stream = l?.streams.find(s=>s.confirmed && s.publicationId === publication && s.trackId === trackid)
+      const overlay = stream && l?.overlays.get(stream.streamId)
+      const w = surface.clientWidth, h = surface.clientHeight
+      if (stream && overlay && overlay.until > Date.now() && w && h) {
+        identity = JSON.stringify([stream.streamId,overlay.regions.map(r=>r.target)])
+        const box = viewport(w,h,stream.width,stream.height)
+        data = {points:overlay.regions.map(p=>({
+          id:p.id,label:p.label,trackID:trackid,type:p.shape==='rect'?'squareobject':'ellipse',
+          xRatio:(p.x*box.w+box.left)/w,yRatio:(p.y*box.h+box.top)/h,
+          widthRatio:p.width*box.w/w,heightRatio:p.height*box.h/h,
+          behaviorlist:p.actions.map(id=>({id,label:id})),behaviorlistautoclose:true,
+        }))}
+      }
+    }
     const allowed = input('teleop').checked
     const lang = document.documentElement.lang
     if (active === data && allowed === enabled && language === lang) return
@@ -82,7 +101,7 @@ export function bindDrawings(surface: HTMLVideoElement | HTMLCanvasElement, trac
       id(item.id), id(item.label), item.behaviorlistautoclose,
       objects(item.behaviorlist).map(entry => [id(entry.id), id(entry.label)]),
     ]
-    const next = JSON.stringify([lang, allowed, points.map(describe), tracks.map(describe)])
+    const next = JSON.stringify([lang, allowed, identity, points.map(describe), tracks.map(describe)])
     // Position packets can arrive between pointerdown and click. Preserve the
     // exact buttons and their keyboard focus unless the available actions change.
     if (sender && previousSender === sender && next === signature) {
@@ -107,8 +126,8 @@ export function bindDrawings(surface: HTMLVideoElement | HTMLCanvasElement, trac
         const button = document.createElement('button')
         button.textContent = display(entry.label) || behaviordata
         button.onclick = () => {
-          if (!list.isConnected || !input('teleop').checked || !app.endpoint.session.accepts(sender) || app.drawings.get(sender) !== active) return
-          const sent = app.send({ kind: 'behavior', target: { remotepeerid: sender.name, trackid }, pointid, behaviordata })
+          if (!list.isConnected || !input('teleop').checked || !app.endpoint.session.accepts(sender) || (!app.v2 && app.drawings.get(sender) !== active)) return
+          const sent = app.send({ kind: 'behavior', target: { remotepeerid: sender.name, trackid }, pointid, behaviordata },publication)
           if (sent && info.behaviorlistautoclose !== false) list.open = false
         }
         list.append(button)

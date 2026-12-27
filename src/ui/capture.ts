@@ -35,7 +35,17 @@ export function bindCapture(current: () => Workspace | undefined) {
   }
 
   function sources(app: Workspace) {
-    return captureSources(feeds(app), app.settings.user, () => app.media.recordingAudio())
+    const all = feeds(app)
+    const captures = captureSources(all, app.settings.user, () => app.media.recordingAudio())
+    if (app.settings.mediaProtocol === 'v2') {
+      for (const source of captures) {
+        const feed = all.find(f => f.key === source.key)
+        if (feed?.source.kind !== 'camera') continue
+        source.trackId = feed.source.track
+        source.publicationId = source.remote ? source.key : app.media.publicationId(source.key)
+      }
+    }
+    return captures
   }
 
   function renderOptions(app: Workspace) {

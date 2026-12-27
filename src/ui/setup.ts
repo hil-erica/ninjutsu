@@ -213,6 +213,9 @@ export function bindSetup(
     if (run !== generation || !modal.open) return
     const selected = devices.selection()
     const setup: Setup = {
+      controlProtocol: initial.controlProtocol, mediaProtocol: initial.mediaProtocol,
+      robotId: initial.robotId, robots: initial.robots, operators: initial.operators,
+      cameraIds: initial.cameraIds, invalidProtocol: initial.invalidProtocol,
       ...selected, live, paired: mode.value === 'pair', topology, resolution, user, room, contacts,
       debugSide, testMedia: !!debugSide && testMedia.checked && !physical.checked,
       useDevices, allowTurn: input('allow-turn').checked,

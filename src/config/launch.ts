@@ -23,6 +23,9 @@ export function readLaunch(search: string, preferences: Preferences, hash = '', 
   const robot = hash.startsWith('#robot?') || !!debugSide
   if (robot) search = hash.slice(hash.indexOf('?') + 1)
   const setup = {
+    controlProtocol: 'v1' as 'v1'|'v2', mediaProtocol: 'v1' as 'v1'|'v2',
+    robotId: '', robots: new Map<string,string>(), operators: new Set<string>(),
+    cameraIds: [] as string[], invalidProtocol: false,
     ...preferences, user: '', room: '', contacts: [] as string[], appId: '', apiKey: '',
     live: robot || new URLSearchParams(search).get('mode') !== 'local', paired: false, micOn: true, teleop: false, answer: true, delay: 0, autoConnect: false, streaming: false,
     streamVp9: false, debugSide, testMedia: !!debugSide,
@@ -32,6 +35,7 @@ export function readLaunch(search: string, preferences: Preferences, hash = '', 
     externalUrl: 'https://127.0.0.1/erica_database/console/realtime/display_realtime_dialog.php',
   }
   const invalid = new Set<string>()
+  const protocols = new Set<string>()
   const retained: string[] = []
   let hasCredentials = false
   // The old launcher supplies literal '+' in IDs. Split only on the first '='.
@@ -52,6 +56,29 @@ export function readLaunch(search: string, preferences: Preferences, hash = '', 
       return /^true$/i.test(value)
     }
     switch (key) {
+      case 'controlProtocol':
+      case 'mediaProtocol':
+        if (!protocols.has(key) && (value === 'v1' || value === 'v2')) setup[key] = value
+        else { setup.invalidProtocol = true; invalid.add(key) }
+        protocols.add(key)
+        break
+      case 'robotId': setup.robotId = value; break
+      case 'operators': setup.operators = new Set(parseContacts(value)); break
+      case 'cameraIds':
+        setup.cameraIds = value.split(';').map(s => s.trim())
+        if (setup.cameraIds.includes('') || new Set(setup.cameraIds).size !== setup.cameraIds.length) {
+          setup.invalidProtocol = true
+          invalid.add(key)
+        }
+        break
+      case 'robots':
+        for (const pair of parseContacts(value)) {
+          const [name,id,extra] = pair.split('=')
+          if (extra !== undefined || !name || !id || setup.robots.has(name) || [...setup.robots.values()].includes(id)) {
+            setup.invalidProtocol = true; invalid.add(key)
+          } else setup.robots.set(name,id)
+        }
+        break
       case 'myuserid': setup.user = value; break
       case 'myroomid': setup.room = value; break
       case 'remoteuserid': setup.contacts.push(...parseContacts(value)); break

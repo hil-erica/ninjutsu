@@ -200,7 +200,7 @@ function createView(app: Workspace, { key, source, track, sender, previewIndex }
           trackid: source.kind === 'camera' ? source.track : -1,
           hand,
           current: () => teleop.checked && app.endpoint.session.accepts(sender),
-          send: op => { app.send(op) },
+          send: op => { app.send(op,key) },
         }
         if (!teleop.checked || !toggle.checked) return
         const gesture = app.shareGesture(track)
@@ -312,7 +312,7 @@ function createView(app: Workspace, { key, source, track, sender, previewIndex }
         const preview = element('device-panel').hidden ? null : stream
         if (player.srcObject !== preview) player.srcObject = preview
       }
-      drawing?.update(app, sender)
+      drawing?.update(app, sender, key)
       if (receivers) {
         const targets = app.shareTargets
         const names = targets.map(target => target.name).join(', ')

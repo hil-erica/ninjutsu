@@ -1,3 +1,5 @@
+import { V2Client } from '../protocol/v2/client'
+import { controlProtocol } from '../protocol/v2/wire'
 import type { Prepared } from './prepare'
 import { MediaSources } from '../media/sources'
 import { Requests } from '../control/requests'
@@ -47,9 +49,10 @@ export class Workspace {
   received = 0
   forwarded = 0
   socketState = 'closed'
+  readonly v2?: V2Client
   readonly socket = new ControlSocket(
-    raw => this.endpoint.fromBridge(raw),
-    state => { this.socketState = state; this.update() },
+    raw => this.v2 ? this.v2.fromGateway(raw) : this.endpoint.fromBridge(raw),
+    state => { if (state !== 'open') this.v2?.disconnected(); this.socketState = state; this.update() },
   )
 
   constructor({ settings, transport, label, publicationLimit }: Prepared, private render: () => void, renderCounts: () => void) {
@@ -64,7 +67,27 @@ export class Workspace {
     }
     this.media = new MediaSources(settings, () => this.update(), () => this.notify('メディア公開の変更に失敗しました。'), publicationLimit)
     this.room = transport.room(this.media)
+    if (settings.invalidProtocol) throw new Error('Invalid protocol setting')
+    if (settings.controlProtocol === 'v2') {
+      const robot = settings.robotId
+      if (robot ? !settings.operators.size : !settings.robots.size) throw new Error('Missing v2 route')
+      this.socket.protocol = controlProtocol
+      this.v2 = new V2Client(user, room, robot, settings.robots, settings.operators, {
+        id: () => this.endpoint.session.selfId,
+        active: peer => this.endpoint.session.accepts(peer),
+        write: line => this.endpoint.session.write(line),
+        bridge: line => {
+          if (!this.socket.send(line)) return false
+          this.forwarded++
+          return true
+        },
+        change: () => this.update(),
+      })
+    }
     this.endpoint = createEndpoint({
+      v2: this.v2 ? (sender, raw) => {
+        if (this.v2?.receive(sender,raw)) this.received++
+      } : undefined,
       identity: { user, room },
       room: this.room,
       media: (sender, publication, track) => {
@@ -139,7 +162,7 @@ export class Workspace {
   }
 
   debug(body: string) {
-    if (this.disposed || !body) return
+    if (this.v2 || this.disposed || !body) return
     // Only a locally typed Say invokes this path. Never echo it to the Room.
     this.socket.send(body)
     if (this.settings.answer || !body.startsWith('request=')) this.receive(this.localDebug, body)
@@ -161,6 +184,7 @@ export class Workspace {
       this.socket.disconnect()
       return
     }
+    this.v2?.prune()
     this.requests.prune()
     for (const peer of this.drawings.keys()) {
       if (!this.endpoint.session.accepts(peer)) this.drawings.delete(peer)
@@ -270,8 +294,9 @@ export class Workspace {
     else if (this.settings.useDevices) await this.media.open(navigator.mediaDevices, previews)
     if (this.disposed) return
     await session.ready()
+    if (!this.disposed) this.v2?.start()
     if (session.state !== 'ready') throw new Error('Join failed')
-    if (this.settings.live && this.settings.autoConnect) this.socket.schedule(this.settings.controlUrl)
+    if (this.settings.live && this.settings.autoConnect && (!this.v2 || this.v2.robot)) this.socket.schedule(this.settings.controlUrl)
     if (!this.settings.live && !this.settings.paired) {
       for (const user of new Set(this.settings.contacts)) {
         if (user === this.settings.user || this.disposed) continue
@@ -306,6 +331,10 @@ export class Workspace {
     if (!peer || this.disposed) return
     const { session } = this.endpoint
     if (peer.state !== 'closed' && peer.state !== 'failed') {
+      if (this.v2) {
+        const l = [...this.v2.links.values()].find(l => l.peer.memberId === id)
+        if (l) this.v2.detach(l,'close')
+      }
       await this.endpoint.close(id)
       return
     }
@@ -337,12 +366,17 @@ export class Workspace {
     return results.length > 0 && results.every(Boolean)
   }
 
-  send(operation: Operation) {
+  send(operation: Operation, publication?: string) {
     if (this.disposed) return false
     // Pointer and behavior commands always belong to their source, including in Sub.
     // Keep the original target fields in the v1 body for the robot controller.
     const source = 'point' in operation ? operation.point.remotepeerid
       : operation.kind === 'behavior' ? operation.target.remotepeerid : undefined
+    if (this.v2) {
+      const targets = source === undefined ? this.commandTargets : this.recipients.filter(p => p.name === source)
+      if (targets.length !== 1 || (source === undefined && this.destination === '*')) return false
+      return this.v2.operation(targets[0]!, operation, publication)
+    }
     if (source !== undefined) {
       const target = this.recipients.find(peer => peer.name === source)
       return !!target && this.endpoint.send(operation, target)
@@ -374,6 +408,7 @@ export class Workspace {
 
   async dispose() {
     this.disposed = true
+    this.v2?.dispose()
     this.socket.disconnect()
     this.requests.clear()
     this.sounds.dispose()

@@ -10,6 +10,8 @@ export interface Feed {
   previewIndex?: number
 }
 export interface Capture {
+  publicationId?: string
+  trackId?: number
   key: string
   remote: boolean
   file: string

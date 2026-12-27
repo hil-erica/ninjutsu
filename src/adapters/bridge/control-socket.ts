@@ -12,6 +12,7 @@ export class ControlSocket {
   private timer?: ReturnType<typeof setTimeout>
   private address = ''
   private retry = false
+  protocol?: string
   constructor(
     private receive: (text: string) => void,
     private change: (state: State) => void,
@@ -36,7 +37,12 @@ export class ControlSocket {
   private configure(url: string, auto: boolean) {
     this.disconnect()
     if (!validUrl(url, ['ws:', 'wss:'])) throw new Error('Invalid control URL')
-    this.address = url
+    if (this.protocol) {
+      const v2 = new URL(url)
+      if (v2.protocol !== 'wss:') throw new Error('v2 requires WSS')
+      v2.pathname = '/v2/control'
+      this.address = v2.href
+    } else this.address = url
     this.retry = auto
   }
 
@@ -50,9 +56,10 @@ export class ControlSocket {
   private start() {
     this.change('connecting')
     let socket: Socket
-    try { socket = this.open(this.address) } catch { this.onClose(); return }
+    try { socket = this.protocol ? new WebSocket(this.address,this.protocol) : this.open(this.address) } catch { this.onClose(); return }
     this.active = socket
     socket.addEventListener('open', () => {
+      if (this.protocol && (socket as WebSocket).protocol !== this.protocol) { socket.close(); return }
       if (this.active === socket) this.change('open')
     })
     socket.addEventListener('message', event => {
