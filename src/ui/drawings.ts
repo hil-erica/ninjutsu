@@ -1,3 +1,4 @@
+import { label as translate, t } from '../i18n'
 import type { Workspace } from '../app/workspace'
 import type { Sender } from '../control/route'
 import { isRecord } from '../protocol/v1/envelope'
@@ -12,20 +13,31 @@ export function bindDrawings(surface: HTMLVideoElement | HTMLCanvasElement, trac
   frame.className = 'frame'
   const canvas = document.createElement('canvas')
   const actions = document.createElement('div')
-  actions.className = 'behaviors'
+  actions.className = 'behaviors track-actions'
+  const labels = document.createElement('div')
+  labels.className = 'behaviors point-actions'
   surface.replaceWith(frame, actions)
-  frame.append(surface, canvas)
-  const ctx = canvas.getContext('2d')!
+  frame.append(surface, canvas, labels)
+  canvas.width = canvas.height = 0
   let active: Record<string, unknown> | undefined
+  let simulated = false
+  const display = (text: unknown) => simulated ? translate(id(text)) : id(text)
   const key = String(trackid)
   function draw() {
-    const width = canvas.width = surface.clientWidth
-    const height = canvas.height = surface.clientHeight
-    if (!active || !width || !height) return
-    ctx.font = 'bold 15px sans-serif'
+    // Avoid a full-resolution backing store on every idle camera.
+    const points = objects(active?.points).filter(point => id(point.trackID) === key)
+    if (!active || !points.length) {
+      if (canvas.width || canvas.height) canvas.width = canvas.height = 0
+      return
+    }
+    const width = surface.clientWidth, height = surface.clientHeight
+    if (canvas.width !== width) canvas.width = width
+    if (canvas.height !== height) canvas.height = height
+    if (!width || !height) return
+    const ctx = canvas.getContext('2d')!
+    ctx.clearRect(0, 0, width, height)
     ctx.lineWidth = 2
-    for (const point of objects(active.points)) {
-      if (id(point.trackID) !== key) continue
+    for (const point of points) {
       const x = number(point.xRatio) * width
       const y = number(point.yRatio) * height
       const selected = active.selected && active.currentpoint != null && id(active.currentpoint) === id(point.id)
@@ -37,49 +49,86 @@ export function bindDrawings(surface: HTMLVideoElement | HTMLCanvasElement, trac
         ctx.rect(x - w / 2, y - h / 2, w, h)
       } else ctx.arc(x, y, Math.max(0, number(point.radiusRatio)) * width / 2, 0, 2 * Math.PI)
       ctx.stroke()
-      const label = id(point.label) || id(point.id)
-      ctx.strokeStyle = '#000'
-      ctx.strokeText(label, x, y)
-      ctx.fillStyle = '#fff'
-      ctx.fillText(label, x, y)
     }
   }
   const resize = new ResizeObserver(draw)
   resize.observe(surface)
   let enabled = false
+  let language = ''
+  let previousSender: Sender | undefined
+  let signature = ''
+  function position(node: HTMLElement, point: Record<string, unknown>) {
+    const x = Math.min(1, Math.max(0, number(point.xRatio)))
+    const y = Math.min(1, Math.max(0, number(point.yRatio)))
+    // Grow towards the centre and keep the pointing target itself unobstructed.
+    node.style.left = node.style.right = node.style.top = node.style.bottom = ''
+    node.style[x > .5 ? 'right' : 'left'] = 'calc(' + ((x > .5 ? 1 - x : x) * 100) + '% + 4px)'
+    if (y > .5) node.style.bottom = (1 - y) * 100 + '%'
+    else node.style.top = 'max(var(--label-inset, 0px), ' + y * 100 + '%)'
+  }
   function update(app?: Workspace, sender?: Sender) {
     const data = sender && app?.drawings.get(sender)
     const allowed = input('teleop').checked
-    if (active === data && allowed === enabled) return
+    const lang = document.documentElement.lang
+    if (active === data && allowed === enabled && language === lang) return
+    language = lang
+    simulated = !!app && !app.settings.live && !app.settings.paired
     active = data
     enabled = allowed
     draw()
-    const open = new Set([...actions.querySelectorAll('details[open]')].map(el => el.getAttribute('data-point')))
+    const points = objects(data?.points).filter(p => id(p.trackID) === key && (id(p.label) || id(p.id)))
+    const tracks = objects(data?.tracks).filter(track => id(track.track) === key)
+    const describe = (item: Record<string, unknown>) => [
+      id(item.id), id(item.label), item.behaviorlistautoclose,
+      objects(item.behaviorlist).map(entry => [id(entry.id), id(entry.label)]),
+    ]
+    const next = JSON.stringify([lang, allowed, points.map(describe), tracks.map(describe)])
+    // Position packets can arrive between pointerdown and click. Preserve the
+    // exact buttons and their keyboard focus unless the available actions change.
+    if (sender && previousSender === sender && next === signature) {
+      points.forEach((point, index) => position(labels.children[index] as HTMLElement, point))
+      return
+    }
+    previousSender = sender
+    signature = next
     actions.replaceChildren()
-    if (!app || !sender || !data || !allowed) return
+    labels.replaceChildren()
+    if (!app || !sender || !data) return
     const menu = (info: Record<string, unknown>, pointid: string) => {
       const list = document.createElement('details')
       list.dataset.point = pointid
-      list.open = open.has(pointid)
       const title = document.createElement('summary')
-      title.textContent = pointid ? id(info.label) || pointid : '映像全体'
+      title.textContent = pointid ? display(info.label) || pointid : t('映像全体')
       list.append(title)
+      if (!allowed) return
       for (const entry of objects(info.behaviorlist)) {
         const behaviordata = id(entry.id)
         if (!behaviordata) continue
         const button = document.createElement('button')
-        button.textContent = id(entry.label) || behaviordata
+        button.textContent = display(entry.label) || behaviordata
         button.onclick = () => {
-          if (!input('teleop').checked || !app.endpoint.session.accepts(sender) || app.drawings.get(sender) !== data) return
+          if (!list.isConnected || !input('teleop').checked || !app.endpoint.session.accepts(sender) || app.drawings.get(sender) !== active) return
           const sent = app.send({ kind: 'behavior', target: { remotepeerid: sender.name, trackid }, pointid, behaviordata })
           if (sent && info.behaviorlistautoclose !== false) list.open = false
         }
         list.append(button)
       }
-      if (list.childElementCount > 1) actions.append(list)
+      if (list.childElementCount > 1) return list
     }
-    for (const point of objects(data.points)) if (id(point.trackID) === key && id(point.id)) menu(point, id(point.id))
-    for (const track of objects(data.tracks)) if (id(track.track) === key) menu(track, '')
+    for (const point of points) {
+      const pointid = id(point.id)
+      const label = display(point.label) || pointid
+      const list = pointid ? menu(point, pointid) : undefined
+      const node = list ?? document.createElement('span')
+      if (!list) node.textContent = label
+      node.title = label
+      position(node, point)
+      labels.append(node)
+    }
+    if (allowed) for (const track of tracks) {
+      const list = menu(track, '')
+      if (list) actions.append(list)
+    }
   }
   return { update, dispose: () => resize.disconnect() }
 }

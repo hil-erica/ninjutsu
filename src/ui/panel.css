@@ -1,6 +1,20 @@
 body { color: #152e43; font-size: .93rem; }
-h1 { font-size: 1rem; font-weight: 600; }
+h1 { overflow-wrap: anywhere; font-size: 1rem; font-weight: 600; }
 video { width: 100%; background: #152e43; }
+body:has(#sharedscreen) { height: 100dvh; display: flex; flex-direction: column; }
+#sharedscreen { display: flex; flex: 1; flex-direction: column; min-height: 0; gap: .4rem; }
+#sharedscreen video { flex: 1; min-height: 0; object-fit: contain; }
+#sharedscreen p { margin: 0; }
 #state { display: flex; gap: 1rem; align-items: center; }
+#state label { min-width: 0; }
+.emotion-plane { position: relative; flex: 0 0 min(140px, 54%); }
+#emotionpics { width: 100%; display: block; cursor: crosshair; }
+#emotion-point {
+  position: absolute; transform: translate(-50%, -50%); pointer-events: none;
+  width: .85rem; height: .85rem; border: 2px solid white; border-radius: 50%;
+  box-shadow: 0 0 0 2px #132735, inset 0 0 0 1px #132735;
+}
+#gesture .sent { color: white; border-color: #126656; background: #126656; }
 #optionalbuttons { display: flex; flex-wrap: wrap; gap: .4rem; }
+#chatresult, #information-console, #optionalbuttons button { overflow-wrap: anywhere; }
 #chatresult { margin-top: .8rem; }

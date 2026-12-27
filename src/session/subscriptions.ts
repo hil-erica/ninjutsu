@@ -22,6 +22,7 @@ export class Subscriptions {
   private calls = new Map<string, Call>()
   private blocked = new Map<string, Set<string>>()
   private failures = new Set<Subscription>()
+  private retiring = new Map<string, Promise<void>>()
   private enabled = true
   private disposed = false
 
@@ -67,6 +68,13 @@ export class Subscriptions {
 
   private async sync(call: Call) {
     const id = call.sender.memberId
+    // The SDK rejects an overlapping subscribe with alreadySubscribedPublication.
+    // Wait for all tracks of this peer only, including late subscribe completions.
+    const previous = this.retiring.get(id)
+    if (previous) {
+      await previous
+      if (this.calls.get(id) !== call || this.disposed) return
+    }
     const pubs = this.connection.publications().filter(p => p.publisher === id)
     const pending: Promise<void>[] = []
     for (const [key, slot] of call.slots) {
@@ -146,7 +154,17 @@ export class Subscriptions {
     const call = this.calls.get(id)
     if (!call) return
     this.calls.delete(id) // revoke before running any asynchronous cleanup
-    const cleanup = [...call.slots.values()].map(slot => this.release(slot))
+    const prior = this.retiring.get(id)
+    const retired = Promise.withResolvers<void>()
+    this.retiring.set(id, retired.promise)
+    const slots = [...call.slots.values()]
+    const cleanup = slots.map(slot => this.release(slot))
+    // Close revokes delivery immediately. Do not hold it open on a pending
+    // subscribe. The next Call must wait for that late result to be released.
+    void Promise.allSettled([prior, ...cleanup, ...slots.map(slot => slot.ready)]).then(() => {
+      if (this.retiring.get(id) === retired.promise) this.retiring.delete(id)
+      retired.resolve()
+    })
     this.events.change()
     await Promise.all(cleanup)
   }

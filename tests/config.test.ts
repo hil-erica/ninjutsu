@@ -52,7 +52,8 @@ test('T01 | robot fragment is isolated, clears the address and only selects the 
   assert.ok(!setup.autoConnect && !setup.streaming && !setup.useDevices)
   assert.equal(cleanSearch, '')
   assert.equal(cleanHash, '')
-  assert.equal(readLaunch('', defaults, '#other').setup.live, false)
+  assert.equal(readLaunch('', defaults, '#other').setup.live, true)
+  assert.equal(readLaunch('?mode=local', defaults).setup.live, false)
   assert.equal(readLaunch('?appid=abc', defaults, '#other').cleanHash, '#other')
 })
 
@@ -73,16 +74,17 @@ test('T01 | saved preferences, URL, edits and namespaced writes', () => {
     useCameraList: JSON.stringify([{ label: 'cam', index: 0, videoid: 'c' }]),
   })
   const saved = readPreferences(legacy)
-  assert.deepEqual(saved, { topology: 'sfu', resolution: '360', mic: 'mic 2', speaker: 'speaker 3',
+  assert.deepEqual(saved, { topology: 'sfu', allowTurn: true, resolution: '360', mic: 'mic 2', speaker: 'speaker 3',
     cameras: [{ label: 'cam', videoid: 'c' }] })
   const { setup } = readLaunch('?capturesize=720&apikey=secret&myuserid=operator', saved)
   assert.equal(setup.resolution, '720')
   setup.resolution = '1080'
   setup.cameras = []
+  setup.allowTurn = false
   assert.ok(savePreferences(legacy, setup))
   assert.doesNotMatch(legacy.getItem(storageKey)!, /apiKey|secret|operator/)
   assert.equal(legacy.getItem('CameraResolution'), '360')
-  assert.deepEqual(readPreferences(legacy), { ...saved, resolution: '1080', cameras: [] })
+  assert.deepEqual(readPreferences(legacy), { ...saved, allowTurn: false, resolution: '1080', cameras: [] })
 })
 
 test('T01 | damaged preferences fall back to camera_N, storage errors are recoverable', () => {

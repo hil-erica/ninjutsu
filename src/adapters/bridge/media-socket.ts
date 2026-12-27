@@ -59,7 +59,7 @@ function waitForVideo(source: Capture, signal: AbortSignal) {
 export const maxPendingBytes = 4 * 1024 * 1024
 export class MediaSockets {
   private outputs = new Map<string, Output>()
-  constructor(private settings: Settings, private update: (error?: string) => void,
+  constructor(private settings: Settings, private update: (error?: string, port?: number) => void,
     private connect = (url: string) => new WebSocket(url), private create = streamRecorder,
     private prepare = waitForVideo) {}
 
@@ -85,7 +85,7 @@ export class MediaSockets {
       const fail = (message: string) => {
         if (!current()) return
         this.stop(key)
-        this.update(port + ' · ' + message)
+        this.update(message, port)
       }
       socket.onclose = socket.onerror = () => fail('配信接続が切れました。')
       socket.onopen = async () => {

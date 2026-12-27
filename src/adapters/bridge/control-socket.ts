@@ -19,11 +19,32 @@ export class ControlSocket {
   ) {}
 
   connect(url: string, auto = false) {
+    this.configure(url, auto)
+    this.start()
+  }
+
+  // The first automatic attempt uses the same ten-second interval as retries.
+  // Leave the manual Connect action available while waiting for that first tick.
+  schedule(url: string) {
+    this.configure(url, true)
+    this.wait()
+  }
+
+  get pending() { return this.timer !== undefined }
+  get isOpen() { return this.active?.readyState === 1 }
+
+  private configure(url: string, auto: boolean) {
     this.disconnect()
     if (!validUrl(url, ['ws:', 'wss:'])) throw new Error('Invalid control URL')
     this.address = url
     this.retry = auto
-    this.start()
+  }
+
+  private wait() {
+    this.timer = setTimeout(() => {
+      this.timer = undefined
+      this.start()
+    }, 10_000)
   }
 
   private start() {
@@ -47,7 +68,7 @@ export class ControlSocket {
 
   private onClose() {
     if (!this.retry) { this.change('closed'); return }
-    this.timer = setTimeout(() => this.start(), 10_000)
+    this.wait()
     this.change('retrying')
   }
 
@@ -56,11 +77,21 @@ export class ControlSocket {
     try { this.active.send(body); return true } catch { return false }
   }
 
+  setRetry(auto: boolean) {
+    this.retry = auto
+    if (!auto && this.timer !== undefined) {
+      clearTimeout(this.timer)
+      this.timer = undefined
+      if (!this.active) this.change('closed')
+    }
+  }
+
   disconnect() {
     const socket = this.active
     this.active = undefined
     this.retry = false
     clearTimeout(this.timer)
+    this.timer = undefined
     socket?.close()
     this.change('closed')
   }

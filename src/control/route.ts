@@ -24,12 +24,12 @@ export function route(raw: unknown, self: Identity, sender: Sender, showRequests
   if (!permit(sender, packet)) return { kind: 'drop', reason: 'permission' }
   const { body } = packet
   if (body === 'communication=close') return { kind: 'close' }
-  if (body.startsWith('debug=') || body.startsWith('chat=forcelogout=')) return { kind: 'drop', reason: 'permission' }
-  if ((structured.test(body) && !jsonObject(body.slice(body.indexOf('=') + 1))) ||
-      (body.trimStart().startsWith('{') && !jsonObject(body))) return { kind: 'drop', reason: 'body' }
+  // v1 forwards the accepted text before interpreting UI-specific JSON.
+  const malformed = (structured.test(body) && !jsonObject(body.slice(body.indexOf('=') + 1))) ||
+    (body.trimStart().startsWith('{') && !jsonObject(body))
   return {
     kind: 'deliver', packet,
-    notify: body.startsWith('answerrequest=') || body === 'cancelrequest',
-    show: showRequests || !body.startsWith('request='),
+    notify: !malformed && (body.startsWith('answerrequest=') || body === 'cancelrequest'),
+    show: !malformed && (showRequests || !body.startsWith('request=')),
   }
 }

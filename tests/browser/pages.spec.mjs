@@ -50,7 +50,7 @@ test('T01/T15 | robot BAT, Pages path, blank credentials and URL cleanup', async
   })
   await page.goto(base)
   await expect(page).toHaveURL(entry)
-  await expect(page.locator('#connection-mode')).toHaveValue('local')
+  await expect(page.locator('#connection-mode')).toHaveValue('skyway')
   await expect(page.locator('a[download][href$="_robot.bat"]')).toHaveAttribute('href', './' + robotBat)
   // A BAT opens a fresh page. Navigating just the hash of an existing document would not reload it.
   await page.goto('about:blank')
@@ -73,6 +73,6 @@ test('T01/T15 | robot BAT, Pages path, blank credentials and URL cleanup', async
   await page.reload()
   await expect(page.locator('#apiKey')).toHaveValue('')
   await expect(page.locator('#appId')).toHaveValue('')
-  await expect(page.locator('#connection-mode')).toHaveValue('local')
+  await expect(page.locator('#connection-mode')).toHaveValue('skyway')
   expect(unexpected).toEqual([])
 })

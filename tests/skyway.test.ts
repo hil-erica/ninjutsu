@@ -70,3 +70,29 @@ test('T03/T05 | SDK adapter uses nested subscription ID, removes listeners and d
   await connection.leave()
   assert.deepEqual(cleanup, ['inner', 'leave', 'room', 'context'])
 })
+
+test('Leaving while the last data publication is pending detaches media and disposes once', async () => {
+  const pending = Promise.withResolvers<void>()
+  const started = Promise.withResolvers<void>()
+  const actions: string[] = []
+  const sdk = {
+    SkyWayContext: { Create: async () => ({ dispose() { actions.push('context') } }) },
+    SkyWayRoom: { FindOrCreate: async () => ({
+      join: async () => ({ id: 'me', async publish() { started.resolve(); await pending.promise } }),
+      async leave() { actions.push('leave') },
+      async dispose() { actions.push('room') },
+    }) },
+    SkyWayStreamFactory: { createDataStream: async () => ({}) },
+  }
+  const adapter = createSkyWayAdapter(async () => sdk as unknown as typeof import('@skyway-sdk/room'), {
+    async attach() { actions.push('attach') }, async detach() { actions.push('detach') },
+  })
+  const connection = await adapter.join({ user: 'op', room: 'trial' }, 'fake')
+  const publication = connection.publish()
+  await started.promise
+  await Promise.all([connection.leave(), connection.leave()])
+  pending.resolve()
+  await assert.rejects(publication, /closed/)
+  assert.throws(() => connection.write('stale'))
+  assert.deepEqual(actions, ['attach', 'detach', 'leave', 'room', 'context'])
+})

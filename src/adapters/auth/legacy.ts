@@ -1,7 +1,7 @@
 import type { TokenProvider } from '../../session/room'
 
 // Compatibility for the existing launcher. Obtain a new token for each join or renewal.
-export function legacyTokens(appId: string, secret: string): TokenProvider {
+export function legacyTokens(appId: string, secret: string, allowTurn = true): TokenProvider {
   if (!appId.trim() || !secret.trim()) throw new Error('Missing SkyWay credentials')
   return async () => {
     const { SkyWayAuthToken, uuidV4, nowInSec } = await import('@skyway-sdk/token')
@@ -12,7 +12,7 @@ export function legacyTokens(appId: string, secret: string): TokenProvider {
         appId: appId.trim(),
         rooms: [{ name: '*', methods: ['create', 'close', 'updateMetadata'],
           member: { name: '*', methods: ['publish', 'subscribe', 'updateMetadata'] } }],
-        turn: { enabled: true },
+        turn: { enabled: allowTurn },
       },
     })
     return token.encode(secret.trim())

@@ -12,7 +12,10 @@
 <label class="d-block mb-2">送信先<select id="recipient" class="form-select"></select></label>
 <section id="state">
   <label>興味度<input type="range" class="form-range" id="attractiveness-input" min="-10" max="10" step="1" value="0"></label>
-  <img id="emotionpics" src="./pics/ArousalValenceColor.png" width="140" alt="感情の選択">
+  <div class="emotion-plane">
+    <img id="emotionpics" src="./pics/ArousalValenceColor.png" width="140" alt="感情の選択" draggable="false">
+    <span id="emotion-point" hidden></span>
+  </div>
 </section>
 <section id="gesture" class="my-3"><h1>Gesture</h1>
   <button class="btn btn-outline-primary" data-gesture="nodding">うなずき</button>

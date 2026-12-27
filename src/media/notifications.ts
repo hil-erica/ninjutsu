@@ -2,15 +2,16 @@ import { jsonObject } from '../protocol/v1/envelope'
 
 const sounds = new Map([
   ['newtype', 'ひらめく1'], ['info', 'チリン'], ['warning', '間抜け1'],
-  ['request', '決定、ボタン押下39'], ['answer', '決定、ボタン押下22'], ['cancel', 'キャンセル4'],
+  ['queued', '警告音2'], ['request', '決定、ボタン押下39'], ['answer', '決定、ボタン押下22'], ['cancel', 'キャンセル4'],
 ])
 
 export class Notifications {
   private active = new Map<string, HTMLAudioElement>()
   private fade?: ReturnType<typeof setInterval>
 
+  constructor(private speakerId = 'default') {}
+
   receive(body: string) {
-    if (body.startsWith('request=')) { this.play('request'); return }
     if (!/^(?:sound|bgm)=/.test(body)) return
     const data = jsonObject(body.slice(body.indexOf('=') + 1))
     if (!data) return
@@ -44,7 +45,12 @@ export class Notifications {
     this.active.set(kind, audio)
     audio.volume = volume
     audio.currentTime = 0
-    void audio.play().catch(() => {})
+    const start = () => {
+      if (this.active.get(kind) === audio) void audio.play().catch(() => {})
+    }
+    if (this.speakerId && this.speakerId !== 'default' && typeof audio.setSinkId === 'function' && audio.sinkId !== this.speakerId) {
+      void audio.setSinkId(this.speakerId).then(start, start)
+    } else start()
   }
 
   dispose() {

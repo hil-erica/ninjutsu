@@ -110,7 +110,16 @@ export const SkyWayRoom = {
       async publish(stream, options) {
         const contentType = stream.track?.kind ?? 'data'
         const pub = { id: 'local-' + ++sequence, contentType, metadata: options.metadata, publisher: me }
-        if (stream.track) outbound.set(pub.id, await link.addTrack(stream.track))
+        if (stream.track) {
+          const sender = await link.addTrack(stream.track)
+          outbound.set(pub.id, sender)
+          pub.disable = async () => { sender.track.enabled = false }
+          pub.enable = async () => { sender.track.enabled = true }
+          pub.replaceStream = next => {
+            if (window.p8.failMic) throw new Error('Mock replacement failure')
+            void sender.replaceTrack(next.track)
+          }
+        }
         room.publications.push(pub)
         published.push({ ...JSON.parse(options.metadata), type: options.type })
         room.onStreamPublished.fire({ publication: pub })
@@ -125,11 +134,12 @@ export const SkyWayRoom = {
         room.onStreamUnpublished.fire({ publication: pub })
       },
       async subscribe(id) {
-        if (id !== publication.id) throw new Error('Unexpected publication')
-        const sub = { id: 'sub-' + ++sequence, subscriber: me, publication, contentType: 'data' }
+        const peerData = room.publications.find(item => item.id === id && item.publisher !== me && item.contentType === 'data')
+        if (!peerData) throw new Error('Unexpected publication')
+        const sub = { id: 'sub-' + ++sequence, subscriber: me, publication: peerData, contentType: 'data' }
         room.subscriptions.push(sub)
         inbound.push(sub.id)
-        return { subscription: sub, stream: { contentType: 'data', onData: link.data } }
+        return { subscription: sub, stream: { contentType: 'data', onData: peerData === publication ? link.data : event() } }
       },
       async unsubscribe(id) {
         const sub = room.subscriptions.find(item => item.subscriber === me && item.id === id)
@@ -150,6 +160,8 @@ export const SkyWayRoom = {
     const snapshots = new Map()
     window.p8 = {
       published, inbound, releases, received: link.received, deliver: link.deliver,
+      tracks: () => [...outbound.values()].map(s => [s.track.kind, s.track.id]),
+      micEnabled: () => [...outbound.values()].find(s => s.track.kind === 'audio')?.track.enabled,
       async stats() {
         const counters = []
         for (const sender of outbound.values()) {
@@ -172,6 +184,18 @@ export const SkyWayRoom = {
         video.pause()
         video.srcObject = null
         return pixel
+      },
+      secondPeer() {
+        const member = { id: 'second', metadata: JSON.stringify({ userName: 'second' }) }
+        room.members.push(member)
+        room.onMemberListChanged.fire()
+        const data = { id: 'second-data', publisher: member, contentType: 'data' }
+        room.publications.push(data)
+        room.onStreamPublished.fire({ publication: data })
+        const pub = room.publications.find(p => p.publisher === me && p.contentType === 'data')
+        const sub = { id: 'second-call', subscriber: member, publication: pub, contentType: 'data' }
+        room.subscriptions.push(sub)
+        room.onPublicationSubscribed.fire({ subscription: sub })
       },
       incoming(id) {
         if (!snapshots.has(id)) {

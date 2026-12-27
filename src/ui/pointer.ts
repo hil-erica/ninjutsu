@@ -35,9 +35,19 @@ export function bindPointer(surface: HTMLElement, target: () => PointerTarget | 
     const gesture = hand && ['pointing', 'palmup', 'palmside', 'raisehand'].includes(hand) ? hand : ''
     const path = gesture ? './pics/gestures/' + gesture + '-oncanvas.svg' : './pics/attention.svg'
     if (icon.getAttribute('src') !== path) icon.src = path
+    icon.classList.toggle('hand-mark', !!gesture)
+    if (gesture) {
+      // Match Ninjutsu2's canvas transform in displayed pixels. The left edge
+      // of the hand is anchored at the pointer, with its wrist toward the centre.
+      const dx = point.x - point.width / 2
+      const dy = point.y - point.height / 2
+      const angle = dx === 0 && dy === 0 ? Math.PI / 2 : Math.atan2(dy, dx)
+      icon.style.transform = `translateY(-50%) rotate(${angle + Math.PI}rad) scaleY(${dx >= 0 ? -1 : 1})`
+    } else icon.style.removeProperty('transform')
     icon.style.left = 100 * point.x / point.width + '%'
     icon.style.top = 100 * point.y / point.height + '%'
     icon.hidden = false
+    if (dragging) return
     marked = setTimeout(() => {
       icon.hidden = true
       if (!down && !single) last = undefined
@@ -112,6 +122,7 @@ export function bindPointer(surface: HTMLElement, target: () => PointerTarget | 
     if (dragging) {
       peer.send({ kind: 'dragEnd', point, hand: peer.hand })
       reset()
+      if (peer.current()) show(point, peer.hand)
       return
     }
     if (second && last && near(last.point, point)) {

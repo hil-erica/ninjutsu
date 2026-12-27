@@ -132,16 +132,23 @@ test('T02 | preserve special characters in Say, free text and event fields', () 
 
 const packet: Envelope = { v: 1, id: 'in', ts: epoch, type: 'broadcast', from: 'robot', room: 'demo', to: '*', body: 'request={}' }
 
-test('T07 | reject malformed, spoofed, cross-room and privileged messages without side effects', () => {
+test('T07 | reject malformed envelopes, spoofed and cross-room messages without side effects', () => {
   const { channel, skyway, ws, display, closed } = capture()
   for (const raw of ['{', null, {}, new Uint8Array([255]), ...[
     { v: 2 }, { ts: null }, { id: '' }, { to: 'operator' }, { type: 'direct' }, { room: 'elsewhere' },
-    { from: 'other' }, { body: null }, { body: 'request={' }, { body: 'chat=forcelogout=operator' }, { body: 'debug=abc' },
+    { from: 'other' }, { body: null }, { from: 'other', body: 'chat=forcelogout=operator' },
   ].map(value => ({ ...packet, ...value }))]) {
     assert.equal(channel.fromPeer(sender, raw).kind, 'drop')
   }
   assert.deepEqual([skyway, ws, display, closed], [[], [], [], []])
   assert.deepEqual(decodeIncoming(new TextEncoder().encode(JSON.stringify(packet))), packet)
+})
+
+test('T07 | deliver legacy command text intact and do not render malformed JSON', () => {
+  const { channel, ws, display } = capture()
+  for (const body of ['request={', 'chat=forcelogout=operator']) channel.fromPeer(sender, { ...packet, body })
+  assert.deepEqual(ws, ['request={', 'chat=forcelogout=operator'])
+  assert.equal(display.length, 1)
 })
 
 test('P4 | directing a mode operation changes only destination and type on both frames', () => {
@@ -200,7 +207,17 @@ test('T06 | socket retries once after ten seconds, manual stop and old events ca
     sockets.push(socket)
     return socket
   })
-  bridge.connect('wss://control.invalid', true)
+  bridge.schedule('wss://control.invalid')
+  t.mock.timers.tick(9999)
+  assert.equal(sockets.length, 0)
+  bridge.setRetry(false)
+  t.mock.timers.tick(10000)
+  assert.equal(sockets.length, 0)
+  bridge.schedule('wss://control.invalid')
+  t.mock.timers.tick(9999)
+  assert.equal(sockets.length, 0)
+  t.mock.timers.tick(1)
+  assert.equal(sockets.length, 1)
   sockets[0]!.message('extension= =\r\n')
   assert.equal(bridge.send('a=b'), true)
   assert.deepEqual(sockets[0]!.sent, ['a=b'])
@@ -219,4 +236,10 @@ test('T06 | socket retries once after ten seconds, manual stop and old events ca
   bridge.disconnect()
   t.mock.timers.tick(20_000)
   assert.equal(sockets.length, 2)
+  bridge.schedule('wss://control.invalid')
+  bridge.connect('wss://control.invalid', true)
+  assert.equal(sockets.length, 3)
+  t.mock.timers.tick(20_000)
+  assert.equal(sockets.length, 3)
+  bridge.disconnect()
 })

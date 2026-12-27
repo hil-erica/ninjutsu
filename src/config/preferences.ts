@@ -3,6 +3,7 @@ export type Resolution = '1080' | '720' | '360'
 export interface Camera { label: string; videoid: string; previewIndex?: number }
 export interface Preferences {
   topology: Topology
+  allowTurn: boolean
   resolution: Resolution
   mic: string
   speaker: string
@@ -52,31 +53,39 @@ function legacyCameras(storage: Storage) {
   return rows.length ? readCameras(rows) : null
 }
 
-export function readPreferences(storage?: Storage): Preferences {
-  const defaults: Preferences = { topology: 'p2p', resolution: '1080', mic: '', speaker: '', cameras: null }
+export type DebugRole = 'operator' | 'robot'
+
+function deviceKey(role?: DebugRole) {
+  return role ? storageKey + ':skyway-debug:' + role : storageKey
+}
+
+export function readPreferences(storage?: Storage, role?: DebugRole): Preferences {
+  const defaults: Preferences = { topology: 'p2p', allowTurn: true, resolution: '1080', mic: '', speaker: '', cameras: null }
   if (!storage) return defaults
   try {
-    const saved = parse(storage.getItem(storageKey))
+    const saved = parse(storage.getItem(deviceKey(role)))
     const prefs = record(saved) ? saved : {}
+    const legacy = (key: string) => role ? null : storage.getItem(key)
     const topology = prefs.topology === 'p2p' || prefs.topology === 'sfu'
-      ? prefs.topology : storage.getItem('webrtc_topology')
-    const resolution = isResolution(prefs.resolution) ? prefs.resolution : storage.getItem('CameraResolution')
+      ? prefs.topology : legacy('webrtc_topology')
+    const resolution = isResolution(prefs.resolution) ? prefs.resolution : legacy('CameraResolution')
     return {
       topology: topology === 'sfu' ? 'sfu' : 'p2p',
+      allowTurn: prefs.allowTurn !== false,
       resolution: isResolution(resolution) ? resolution : '1080',
-      mic: typeof prefs.mic === 'string' ? prefs.mic : storage.getItem('useMic') ?? '',
-      speaker: typeof prefs.speaker === 'string' ? prefs.speaker : storage.getItem('useSpeaker') ?? '',
-      cameras: readCameras(prefs.cameras) ?? legacyCameras(storage),
+      mic: typeof prefs.mic === 'string' ? prefs.mic : legacy('useMic') ?? '',
+      speaker: typeof prefs.speaker === 'string' ? prefs.speaker : legacy('useSpeaker') ?? '',
+      cameras: readCameras(prefs.cameras) ?? (role ? null : legacyCameras(storage)),
     }
   } catch { return defaults }
 }
 
-export function savePreferences(storage: Storage | undefined, prefs: Preferences): boolean {
+export function savePreferences(storage: Storage | undefined, prefs: Preferences, role?: DebugRole): boolean {
   if (!storage) return false
   try {
     // Allowlist even when the caller passes the complete setup object.
-    const { topology, resolution, mic, speaker, cameras } = prefs
-    storage.setItem(storageKey, JSON.stringify({ topology, resolution, mic, speaker,
+    const { topology, allowTurn, resolution, mic, speaker, cameras } = prefs
+    storage.setItem(deviceKey(role), JSON.stringify({ topology, allowTurn, resolution, mic, speaker,
       cameras: cameras?.map(({ label, videoid, previewIndex }) => ({ label, videoid, previewIndex })) ?? null }))
     return true
   } catch { return false }

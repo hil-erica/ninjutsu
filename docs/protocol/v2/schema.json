@@ -1,0 +1,876 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ninjutsu / TeleExistence_ROS2 2.0-draft.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["v","id","type","from","to","sessionId","seq","timestamp","ttlMs","payload"],
+  "properties": {
+    "v": {"const":2},
+    "id": {"$ref":"#/definitions/uuid"},
+    "type": {"$ref":"#/definitions/token"},
+    "from": {"$ref":"#/definitions/token"},
+    "to": {"$ref":"#/definitions/token"},
+    "room": {"$ref":"#/definitions/token"},
+    "memberId": {"$ref":"#/definitions/token"},
+    "sessionId": {"$ref":"#/definitions/uuid"},
+    "seq": {"type":"integer","minimum":1,"maximum":9007199254740991},
+    "timestamp": {"type":"integer","minimum":1,"maximum":9007199254740991},
+    "ttlMs": {"type":"integer","minimum":1,"maximum":30000},
+    "controlId": {"$ref":"#/definitions/uuid"},
+    "replyTo": {"$ref":"#/definitions/uuid"},
+    "payload": {"type":"object"}
+  },
+  "oneOf": [
+    {
+      "type": "object",
+      "required": ["type","payload","room","memberId"],
+      "properties": {
+        "type": {"const":"session.open"},
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["robotMemberId"],
+          "properties": {"robotMemberId":{"$ref":"#/definitions/token"},"resumeOf":{"$ref":"#/definitions/uuid"}}
+        },
+        "room": {"$ref":"#/definitions/token"},
+        "memberId": {"$ref":"#/definitions/token"},
+        "controlId": false,
+        "replyTo": false
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type","payload","room","memberId","replyTo"],
+      "properties": {
+        "type": {"const":"session.ready"},
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["heartbeatMs","timeoutMs","dryRun"],
+          "properties": {
+            "heartbeatMs": {"type":"integer","minimum":100,"maximum":10000},
+            "timeoutMs": {"type":"integer","minimum":300,"maximum":30000},
+            "dryRun": {"type":"boolean"}
+          }
+        },
+        "room": {"$ref":"#/definitions/token"},
+        "memberId": {"$ref":"#/definitions/token"},
+        "replyTo": {"$ref":"#/definitions/uuid"},
+        "controlId": false
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type","payload","room","memberId"],
+      "properties": {
+        "type": {"const":"session.heartbeat"},
+        "payload": {"type":"object","additionalProperties":false,"properties":{}},
+        "room": {"$ref":"#/definitions/token"},
+        "memberId": {"$ref":"#/definitions/token"},
+        "controlId": false,
+        "replyTo": false
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type","payload","room","memberId","replyTo"],
+      "properties": {
+        "type": {"const":"session.alive"},
+        "payload": {"type":"object","additionalProperties":false,"properties":{}},
+        "room": {"$ref":"#/definitions/token"},
+        "memberId": {"$ref":"#/definitions/token"},
+        "replyTo": {"$ref":"#/definitions/uuid"},
+        "controlId": false
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type","payload","room","memberId"],
+      "properties": {
+        "type": {"const":"session.close"},
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["code"],
+          "properties": {"code":{"$ref":"#/definitions/code"}}
+        },
+        "room": {"$ref":"#/definitions/token"},
+        "memberId": {"$ref":"#/definitions/token"},
+        "controlId": false,
+        "replyTo": false
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type","payload","room","memberId"],
+      "properties": {
+        "type": {"const":"bridge.detached"},
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["operatorMemberId","reason"],
+          "properties": {
+            "operatorMemberId": {"$ref":"#/definitions/token"},
+            "reason": {"type":"string","enum":["close","left","suspended","ended","replaced"]}
+          }
+        },
+        "room": {"$ref":"#/definitions/token"},
+        "memberId": {"$ref":"#/definitions/token"},
+        "controlId": false,
+        "replyTo": false
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type","payload","room","memberId"],
+      "properties": {
+        "type": {"const":"control.acquire"},
+        "payload": {"type":"object","additionalProperties":false,"properties":{}},
+        "room": {"$ref":"#/definitions/token"},
+        "memberId": {"$ref":"#/definitions/token"},
+        "controlId": false,
+        "replyTo": false
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type","payload","room","memberId","replyTo"],
+      "properties": {
+        "type": {"const":"control.granted"},
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["controlId","leaseMs"],
+          "properties": {"controlId":{"$ref":"#/definitions/uuid"},"leaseMs":{"type":"integer","minimum":1,"maximum":30000}}
+        },
+        "room": {"$ref":"#/definitions/token"},
+        "memberId": {"$ref":"#/definitions/token"},
+        "replyTo": {"$ref":"#/definitions/uuid"},
+        "controlId": false
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type","payload","room","memberId","replyTo"],
+      "properties": {
+        "type": {"const":"control.denied"},
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["code"],
+          "properties": {"code":{"$ref":"#/definitions/code"}}
+        },
+        "room": {"$ref":"#/definitions/token"},
+        "memberId": {"$ref":"#/definitions/token"},
+        "replyTo": {"$ref":"#/definitions/uuid"},
+        "controlId": false
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type","payload","room","memberId","controlId"],
+      "properties": {
+        "type": {"const":"control.renew"},
+        "payload": {"type":"object","additionalProperties":false,"properties":{}},
+        "room": {"$ref":"#/definitions/token"},
+        "memberId": {"$ref":"#/definitions/token"},
+        "controlId": {"$ref":"#/definitions/uuid"},
+        "replyTo": false
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type","payload","room","memberId","controlId"],
+      "properties": {
+        "type": {"const":"control.release"},
+        "payload": {"type":"object","additionalProperties":false,"properties":{}},
+        "room": {"$ref":"#/definitions/token"},
+        "memberId": {"$ref":"#/definitions/token"},
+        "controlId": {"$ref":"#/definitions/uuid"},
+        "replyTo": false
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type","payload","room","memberId"],
+      "properties": {
+        "type": {"const":"control.revoked"},
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["code","controlId"],
+          "properties": {"code":{"$ref":"#/definitions/code"},"controlId":{"$ref":"#/definitions/uuid"}}
+        },
+        "room": {"$ref":"#/definitions/token"},
+        "memberId": {"$ref":"#/definitions/token"},
+        "replyTo": {"$ref":"#/definitions/uuid"},
+        "controlId": false
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type","payload","room","memberId"],
+      "properties": {
+        "type": {"const":"state.get"},
+        "payload": {"type":"object","additionalProperties":false,"properties":{}},
+        "room": {"$ref":"#/definitions/token"},
+        "memberId": {"$ref":"#/definitions/token"},
+        "controlId": false,
+        "replyTo": false
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type","payload","room","memberId"],
+      "properties": {
+        "type": {"const":"state.snapshot"},
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["revision","mode","authority","dryRun","streams","selected"],
+          "properties": {
+            "revision": {"type":"integer","minimum":1,"maximum":9007199254740991},
+            "mode": {"$ref":"#/definitions/mode"},
+            "authority": {"type":"string","enum":["free","pending","mine","busy"]},
+            "dryRun": {"type":"boolean"},
+            "streams": {"type":"array","items":{"$ref":"#/definitions/stream"},"minItems":0,"maxItems":16,"uniqueItems":true},
+            "selected": {"anyOf":[{"$ref":"#/definitions/target"},{"type":"null"}]}
+          }
+        },
+        "room": {"$ref":"#/definitions/token"},
+        "memberId": {"$ref":"#/definitions/token"},
+        "replyTo": {"$ref":"#/definitions/uuid"},
+        "controlId": false
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type","payload","room","memberId"],
+      "properties": {
+        "type": {"const":"robot.capabilities"},
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["revision","commands","gestures","hands","modes","cameras","speech","completion"],
+          "properties": {
+            "revision": {"type":"integer","minimum":1,"maximum":9007199254740991},
+            "commands": {"type":"array","items":{"$ref":"#/definitions/token"},"minItems":0,"maxItems":64,"uniqueItems":true},
+            "gestures": {"type":"array","items":{"$ref":"#/definitions/token"},"minItems":0,"maxItems":64,"uniqueItems":true},
+            "hands": {
+              "type": "array",
+              "items": {"type":"string","enum":["left","right"]},
+              "minItems": 0,
+              "maxItems": 2,
+              "uniqueItems": true
+            },
+            "modes": {"type":"array","items":{"$ref":"#/definitions/mode"},"minItems":0,"maxItems":3,"uniqueItems":true},
+            "cameras": {"type":"array","items":{"$ref":"#/definitions/camera"},"minItems":0,"maxItems":16,"uniqueItems":true},
+            "speech": {"type":"boolean"},
+            "completion": {"type":"boolean"}
+          }
+        },
+        "room": {"$ref":"#/definitions/token"},
+        "memberId": {"$ref":"#/definitions/token"},
+        "controlId": false,
+        "replyTo": false
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type","payload","room","memberId"],
+      "properties": {
+        "type": {"const":"overlay.update"},
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["cameraId","streamId","revision","regions"],
+          "properties": {
+            "cameraId": {"$ref":"#/definitions/token"},
+            "streamId": {"$ref":"#/definitions/uuid"},
+            "revision": {"type":"integer","minimum":1,"maximum":9007199254740991},
+            "regions": {"type":"array","items":{"$ref":"#/definitions/region"},"minItems":0,"maxItems":64,"uniqueItems":true}
+          }
+        },
+        "room": {"$ref":"#/definitions/token"},
+        "memberId": {"$ref":"#/definitions/token"},
+        "controlId": false,
+        "replyTo": false
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type","payload","room","memberId","controlId"],
+      "properties": {
+        "type": {"const":"gaze.select"},
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["target"],
+          "properties": {"target":{"$ref":"#/definitions/target"}}
+        },
+        "room": {"$ref":"#/definitions/token"},
+        "memberId": {"$ref":"#/definitions/token"},
+        "controlId": {"$ref":"#/definitions/uuid"},
+        "replyTo": false
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type","payload","room","memberId","controlId"],
+      "properties": {
+        "type": {"const":"gaze.clear"},
+        "payload": {"type":"object","additionalProperties":false,"properties":{}},
+        "room": {"$ref":"#/definitions/token"},
+        "memberId": {"$ref":"#/definitions/token"},
+        "controlId": {"$ref":"#/definitions/uuid"},
+        "replyTo": false
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type","payload","room","memberId","controlId"],
+      "properties": {
+        "type": {"const":"gesture.play"},
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name"],
+          "properties": {"name":{"$ref":"#/definitions/token"}}
+        },
+        "room": {"$ref":"#/definitions/token"},
+        "memberId": {"$ref":"#/definitions/token"},
+        "controlId": {"$ref":"#/definitions/uuid"},
+        "replyTo": false
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type","payload","room","memberId","controlId"],
+      "properties": {
+        "type": {"const":"hand.point"},
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["target","hand"],
+          "properties": {"target":{"$ref":"#/definitions/target"},"hand":{"$ref":"#/definitions/hand"}}
+        },
+        "room": {"$ref":"#/definitions/token"},
+        "memberId": {"$ref":"#/definitions/token"},
+        "controlId": {"$ref":"#/definitions/uuid"},
+        "replyTo": false
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type","payload","room","memberId","controlId"],
+      "properties": {
+        "type": {"const":"hand.drag.start"},
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["dragId","target","hand"],
+          "properties": {
+            "dragId": {"$ref":"#/definitions/uuid"},
+            "target": {"$ref":"#/definitions/target"},
+            "hand": {"$ref":"#/definitions/hand"}
+          }
+        },
+        "room": {"$ref":"#/definitions/token"},
+        "memberId": {"$ref":"#/definitions/token"},
+        "controlId": {"$ref":"#/definitions/uuid"},
+        "replyTo": false
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type","payload","room","memberId","controlId"],
+      "properties": {
+        "type": {"const":"hand.drag.update"},
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["dragId","target"],
+          "properties": {"dragId":{"$ref":"#/definitions/uuid"},"target":{"$ref":"#/definitions/target"}}
+        },
+        "room": {"$ref":"#/definitions/token"},
+        "memberId": {"$ref":"#/definitions/token"},
+        "controlId": {"$ref":"#/definitions/uuid"},
+        "replyTo": false
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type","payload","room","memberId","controlId"],
+      "properties": {
+        "type": {"const":"hand.drag.end"},
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["dragId"],
+          "properties": {"dragId":{"$ref":"#/definitions/uuid"}}
+        },
+        "room": {"$ref":"#/definitions/token"},
+        "memberId": {"$ref":"#/definitions/token"},
+        "controlId": {"$ref":"#/definitions/uuid"},
+        "replyTo": false
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type","payload","room","memberId","controlId"],
+      "properties": {
+        "type": {"const":"hand.analog.start"},
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["dragId","side","hand","x","y"],
+          "properties": {
+            "dragId": {"$ref":"#/definitions/uuid"},
+            "side": {"type":"string","enum":["left","right"]},
+            "hand": {"$ref":"#/definitions/hand"},
+            "x": {"$ref":"#/definitions/ratio"},
+            "y": {"$ref":"#/definitions/ratio"}
+          }
+        },
+        "room": {"$ref":"#/definitions/token"},
+        "memberId": {"$ref":"#/definitions/token"},
+        "controlId": {"$ref":"#/definitions/uuid"},
+        "replyTo": false
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type","payload","room","memberId","controlId"],
+      "properties": {
+        "type": {"const":"hand.analog.update"},
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["dragId","x","y"],
+          "properties": {
+            "dragId": {"$ref":"#/definitions/uuid"},
+            "x": {"$ref":"#/definitions/ratio"},
+            "y": {"$ref":"#/definitions/ratio"}
+          }
+        },
+        "room": {"$ref":"#/definitions/token"},
+        "memberId": {"$ref":"#/definitions/token"},
+        "controlId": {"$ref":"#/definitions/uuid"},
+        "replyTo": false
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type","payload","room","memberId","controlId"],
+      "properties": {
+        "type": {"const":"hand.analog.end"},
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["dragId"],
+          "properties": {"dragId":{"$ref":"#/definitions/uuid"}}
+        },
+        "room": {"$ref":"#/definitions/token"},
+        "memberId": {"$ref":"#/definitions/token"},
+        "controlId": {"$ref":"#/definitions/uuid"},
+        "replyTo": false
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type","payload","room","memberId","controlId"],
+      "properties": {
+        "type": {"const":"operation.mode.set"},
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["mode"],
+          "properties": {"mode":{"$ref":"#/definitions/mode"}}
+        },
+        "room": {"$ref":"#/definitions/token"},
+        "memberId": {"$ref":"#/definitions/token"},
+        "controlId": {"$ref":"#/definitions/uuid"},
+        "replyTo": false
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type","payload","room","memberId","controlId"],
+      "properties": {
+        "type": {"const":"behavior.execute"},
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["actionId"],
+          "properties": {"actionId":{"$ref":"#/definitions/token"},"target":{"$ref":"#/definitions/target"}}
+        },
+        "room": {"$ref":"#/definitions/token"},
+        "memberId": {"$ref":"#/definitions/token"},
+        "controlId": {"$ref":"#/definitions/uuid"},
+        "replyTo": false
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type","payload","room","memberId","controlId"],
+      "properties": {
+        "type": {"const":"speech.say"},
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["text"],
+          "properties": {"text":{"type":"string","minLength":1,"maxLength":512}}
+        },
+        "room": {"$ref":"#/definitions/token"},
+        "memberId": {"$ref":"#/definitions/token"},
+        "controlId": {"$ref":"#/definitions/uuid"},
+        "replyTo": false
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type","payload","room","memberId","controlId"],
+      "properties": {
+        "type": {"const":"emotion.set"},
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["valence","arousal","dominance","durationMs"],
+          "properties": {
+            "valence": {"type":"number","minimum":-1,"maximum":1},
+            "arousal": {"type":"number","minimum":-1,"maximum":1},
+            "dominance": {"type":"number","minimum":-1,"maximum":1},
+            "durationMs": {"type":"integer","minimum":0,"maximum":30000}
+          }
+        },
+        "room": {"$ref":"#/definitions/token"},
+        "memberId": {"$ref":"#/definitions/token"},
+        "controlId": {"$ref":"#/definitions/uuid"},
+        "replyTo": false
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type","payload","room","memberId","controlId"],
+      "properties": {
+        "type": {"const":"interest.set"},
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["value","durationMs"],
+          "properties": {
+            "value": {"type":"number","minimum":-1,"maximum":1},
+            "durationMs": {"type":"integer","minimum":0,"maximum":30000}
+          }
+        },
+        "room": {"$ref":"#/definitions/token"},
+        "memberId": {"$ref":"#/definitions/token"},
+        "controlId": {"$ref":"#/definitions/uuid"},
+        "replyTo": false
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type","payload","room","memberId"],
+      "properties": {
+        "type": {"const":"dialog.request"},
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["description","options","timeoutMs"],
+          "properties": {
+            "description": {"type":"string","minLength":1,"maxLength":512},
+            "options": {"type":"array","items":{"$ref":"#/definitions/option"},"minItems":1,"maxItems":12,"uniqueItems":true},
+            "timeoutMs": {"type":"integer","minimum":1000,"maximum":300000}
+          }
+        },
+        "room": {"$ref":"#/definitions/token"},
+        "memberId": {"$ref":"#/definitions/token"},
+        "controlId": false,
+        "replyTo": false
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type","payload","room","memberId","controlId","replyTo"],
+      "properties": {
+        "type": {"const":"dialog.answer"},
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["choice"],
+          "properties": {"choice":{"$ref":"#/definitions/token"},"text":{"type":"string","minLength":0,"maxLength":512}}
+        },
+        "room": {"$ref":"#/definitions/token"},
+        "memberId": {"$ref":"#/definitions/token"},
+        "controlId": {"$ref":"#/definitions/uuid"},
+        "replyTo": {"$ref":"#/definitions/uuid"}
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type","payload","room","memberId","controlId","replyTo"],
+      "properties": {
+        "type": {"const":"dialog.cancel"},
+        "payload": {"type":"object","additionalProperties":false,"properties":{}},
+        "room": {"$ref":"#/definitions/token"},
+        "memberId": {"$ref":"#/definitions/token"},
+        "controlId": {"$ref":"#/definitions/uuid"},
+        "replyTo": {"$ref":"#/definitions/uuid"}
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type","payload","room","memberId","replyTo"],
+      "properties": {
+        "type": {"const":"dialog.closed"},
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["reason"],
+          "properties": {"reason":{"type":"string","enum":["answered","cancelled","timeout","disconnected"]}}
+        },
+        "room": {"$ref":"#/definitions/token"},
+        "memberId": {"$ref":"#/definitions/token"},
+        "replyTo": {"$ref":"#/definitions/uuid"},
+        "controlId": false
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type","payload","room","memberId","replyTo"],
+      "properties": {
+        "type": {"const":"command.result"},
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status","code","sentCount","failedIndex"],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": ["accepted","rejected","applied","sent","completed","failed","expired","unknown"]
+            },
+            "code": {"$ref":"#/definitions/code"},
+            "sentCount": {"type":"integer","minimum":0,"maximum":65535},
+            "failedIndex": {"type":"integer","minimum":-1,"maximum":65535}
+          }
+        },
+        "room": {"$ref":"#/definitions/token"},
+        "memberId": {"$ref":"#/definitions/token"},
+        "replyTo": {"$ref":"#/definitions/uuid"},
+        "controlId": false
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type","payload","room","memberId","replyTo"],
+      "properties": {
+        "type": {"const":"error"},
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["code"],
+          "properties": {"code":{"$ref":"#/definitions/code"}}
+        },
+        "room": {"$ref":"#/definitions/token"},
+        "memberId": {"$ref":"#/definitions/token"},
+        "replyTo": {"$ref":"#/definitions/uuid"},
+        "controlId": false
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type","payload"],
+      "properties": {
+        "type": {"const":"media.open"},
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "streamId",
+            "cameraId",
+            "role",
+            "trackId",
+            "publicationId",
+            "container",
+            "codec",
+            "audio",
+            "width",
+            "height",
+            "fps"
+          ],
+          "properties": {
+            "streamId": {"$ref":"#/definitions/uuid"},
+            "cameraId": {"$ref":"#/definitions/token"},
+            "role": {"type":"string","enum":["robot_camera","operator_camera","shared_screen"]},
+            "trackId": {"type":"integer","minimum":-1,"maximum":99},
+            "publicationId": {"$ref":"#/definitions/token"},
+            "container": {"const":"webm"},
+            "codec": {"type":"string","enum":["vp8","vp9"]},
+            "audio": {"type":"string","enum":["none","opus"]},
+            "width": {"type":"integer","minimum":1,"maximum":8192},
+            "height": {"type":"integer","minimum":1,"maximum":8192},
+            "fps": {"type":"number","minimum":0.1,"maximum":240}
+          }
+        },
+        "controlId": false,
+        "replyTo": false,
+        "room": false,
+        "memberId": false
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type","payload","replyTo"],
+      "properties": {
+        "type": {"const":"media.ready"},
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["streamId","maxChunkBytes"],
+          "properties": {
+            "streamId": {"$ref":"#/definitions/uuid"},
+            "maxChunkBytes": {"type":"integer","minimum":1,"maximum":16777216}
+          }
+        },
+        "replyTo": {"$ref":"#/definitions/uuid"},
+        "controlId": false,
+        "room": false,
+        "memberId": false
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type","payload"],
+      "properties": {
+        "type": {"const":"media.error"},
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["streamId","code"],
+          "properties": {"streamId":{"$ref":"#/definitions/uuid"},"code":{"$ref":"#/definitions/code"}}
+        },
+        "replyTo": {"$ref":"#/definitions/uuid"},
+        "controlId": false,
+        "room": false,
+        "memberId": false
+      }
+    }
+  ],
+  "definitions": {
+    "token": {"type":"string","minLength":1,"maxLength":96,"pattern":"^[a-zA-Z0-9_][a-zA-Z0-9_.:-]*$"},
+    "uuid": {"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"},
+    "ratio": {"type":"number","minimum":0,"maximum":1},
+    "mode": {"type":"string","enum":["manual","semi-auto","auto"]},
+    "hand": {"type":"string","enum":["pointing","palmup","palmside","raisehand"]},
+    "code": {
+      "type": "string",
+      "enum": [
+        "OK",
+        "DRY_RUN",
+        "UNSUPPORTED",
+        "INVALID",
+        "UNAUTHORIZED",
+        "BUSY",
+        "NO_CONTROL",
+        "STALE_SESSION",
+        "EXPIRED",
+        "CLOCK_UNCERTAIN",
+        "REPLAY",
+        "ID_CONFLICT",
+        "STALE_TARGET",
+        "NO_CAMERA",
+        "CONFLICT",
+        "SUPERSEDED",
+        "OVERLOAD",
+        "UNAVAILABLE",
+        "TRANSPORT",
+        "TIMEOUT",
+        "PARTIAL",
+        "DISCONNECTED",
+        "RELEASED",
+        "OPERATOR_REVOKED",
+        "ROBOT_ERROR",
+        "BAD_STREAM",
+        "CANCELLED"
+      ]
+    },
+    "camera": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cameraId","role"],
+      "properties": {
+        "cameraId": {"$ref":"#/definitions/token"},
+        "role": {"type":"string","enum":["robot_camera","operator_camera","shared_screen"]}
+      }
+    },
+    "stream": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cameraId","streamId","publicationId","trackId","confirmed","width","height"],
+      "properties": {
+        "cameraId": {"$ref":"#/definitions/token"},
+        "streamId": {"$ref":"#/definitions/uuid"},
+        "publicationId": {"$ref":"#/definitions/token"},
+        "trackId": {"type":"integer","minimum":-1,"maximum":99},
+        "confirmed": {"type":"boolean"},
+        "width": {"type":"integer","minimum":1,"maximum":8192},
+        "height": {"type":"integer","minimum":1,"maximum":8192}
+      }
+    },
+    "target": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind","id","trackEpoch"],
+          "properties": {
+            "kind": {"const":"human"},
+            "id": {"type":"integer","minimum":2,"maximum":2147483647},
+            "trackEpoch": {"$ref":"#/definitions/uuid"}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind","id"],
+          "properties": {"kind":{"const":"object"},"id":{"$ref":"#/definitions/token"}}
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind","cameraId","streamId","x","y"],
+          "properties": {
+            "kind": {"const":"image"},
+            "cameraId": {"$ref":"#/definitions/token"},
+            "streamId": {"$ref":"#/definitions/uuid"},
+            "x": {"$ref":"#/definitions/ratio"},
+            "y": {"$ref":"#/definitions/ratio"}
+          }
+        }
+      ]
+    },
+    "region": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id","label","target","x","y","width","height","shape","actions"],
+      "properties": {
+        "id": {"$ref":"#/definitions/token"},
+        "label": {"type":"string","minLength":0,"maxLength":128},
+        "target": {"$ref":"#/definitions/target"},
+        "x": {"$ref":"#/definitions/ratio"},
+        "y": {"$ref":"#/definitions/ratio"},
+        "width": {"$ref":"#/definitions/ratio"},
+        "height": {"$ref":"#/definitions/ratio"},
+        "shape": {"type":"string","enum":["rect","ellipse"]},
+        "actions": {"type":"array","items":{"$ref":"#/definitions/token"},"minItems":0,"maxItems":32,"uniqueItems":true}
+      }
+    },
+    "option": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id","label"],
+      "properties": {"id":{"$ref":"#/definitions/token"},"label":{"type":"string","minLength":1,"maxLength":128}}
+    }
+  }
+}

@@ -13,10 +13,31 @@ function fixture() {
   const online = new Set([a, b])
   const sent: Operation[] = []
   const warnings: string[] = []
+  const sounds: string[] = []
   const requests = new Requests(peer => online.has(peer), op => { sent.push(op); return true },
-    () => {}, message => warnings.push(message))
-  return { requests, online, sent, warnings }
+    () => {}, message => warnings.push(message), sound => sounds.push(sound))
+  return { requests, online, sent, warnings, sounds }
 }
+
+test('T11 | blank choice supplements never consume a request or send a packet', () => {
+  const { requests, sent, sounds } = fixture()
+  requests.receive(a, choice)
+  const first = requests.current!
+  requests.receive(b, 'request={"selectobjs":[{"id":"x","infolevel":"danger"},{"id":"y","infolevel":"danger hidden"}]}')
+  assert.deepEqual(sounds, ['request', 'queued'])
+  assert.equal(requests.waiting.length, 1)
+  for (const extra of [undefined, '', ' 　']) {
+    assert.equal(requests.submit(first, { choice: 'stop', extra }), false)
+    assert.equal(requests.current, first)
+    assert.equal(sent.length, 0)
+  }
+  assert.equal(requests.submit(first, { choice: 'stop', extra: ' ok ' }), true)
+  assert.equal(requests.waiting.length, 0)
+  assert.deepEqual(sounds, ['request', 'queued', 'request'])
+  assert.deepEqual(requests.current!.fields.map(f => f.level), ['danger', 'primary'])
+  assert.equal(requests.submit(requests.current!, { choice: 'x' }), true)
+  assert.equal(sent.length, 2)
+})
 
 test('T11 | a free-text answer is escaped, directed and submitted once', () => {
   const { requests, sent } = fixture()

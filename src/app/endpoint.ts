@@ -1,6 +1,7 @@
 import { createChannel } from '../control/channel'
 import { route, type Sender } from '../control/route'
-import type { Envelope, Identity } from '../protocol/v1/envelope'
+import { decodeFrame, isRecord, type Envelope, type Identity } from '../protocol/v1/envelope'
+import { encodeSignal, readSignal, type Attempt, type Signal } from '../control/request-link'
 import type { Operation } from '../protocol/v1/operations'
 import { Session } from '../session/session'
 import type { RoomAdapter, TokenProvider } from '../session/room'
@@ -9,9 +10,11 @@ import type { SubscriptionEvents } from '../session/subscriptions'
 export interface EndpointOptions {
   identity: Identity
   room: RoomAdapter
-  token: TokenProvider
+  token?: TokenProvider
   bridge: (body: string, sender?: Sender) => boolean
-  display: (sender: Sender, body: string) => void
+  sent?: (line: string) => void
+  display: (sender: Sender, body: string, requestId?: string) => void
+  requestLink?: { open: () => boolean; receive: (sender: Sender, signal: Signal) => void }
   change: () => void
   failure: (reason: string) => void
   media?: SubscriptionEvents['media']
@@ -22,7 +25,7 @@ export interface EndpointOptions {
 
 export function createEndpoint(options: EndpointOptions) {
   const grants = new Map<string, number>()
-  const { identity, room, token, change, display, failure } = options
+  const { identity, room, token = async () => '', change, display, failure } = options
   const session: Session = new Session(identity, room, token, {
     change() {
       if (session.state !== 'ready') grants.clear()
@@ -42,13 +45,32 @@ export function createEndpoint(options: EndpointOptions) {
     },
     data(sender, raw) {
       try {
-        const result = channel.fromPeer(sender, raw, options.showRequests)
+        const frame = decodeFrame(raw)
+        if (isRecord(frame) && frame.requestLink === 1) {
+          if (!options.requestLink || !session.accepts(sender)) return
+          const message = readSignal(identity, sender, frame)
+          if (message?.kind === 'probe') {
+            signal(sender, { kind: 'status', id: message.id, open: options.requestLink.open() })
+          } else if (message) options.requestLink.receive(sender, message)
+          return
+        }
+        const result = channel.fromPeer(sender, frame, options.showRequests)
         if (result.kind === 'drop' && result.reason !== 'recipient') failure(result.reason)
       } catch { failure('receive') }
     },
   })
+  function signal(sender: Sender, message: Signal) {
+    if (!session.accepts(sender)) return
+    try { session.write(encodeSignal(identity, sender, message)) }
+    catch { /* An unanswered probe expires without replaying the previous command. */ }
+  }
   const channel = createChannel(identity, {
-    write: line => session.write(line),
+    signal: options.requestLink ? signal : undefined,
+    bridgeOpen: options.requestLink?.open,
+    write(line) {
+      session.write(line)
+      options.sent?.(line)
+    },
     permit: sender => session.accepts(sender),
     bridge: options.bridge,
     forward: (sender, packet) => session.accepts(sender) &&
@@ -65,14 +87,14 @@ export function createEndpoint(options: EndpointOptions) {
     change()
   }
 
-  function send(operation: Operation, target?: Sender) {
+  function send(operation: Operation, target?: Sender, attempt?: Attempt) {
     const active = session.connections.filter(peer => session.accepts(peer))
     if (!active.length || operation.kind === 'close') return false
     if ('to' in operation && !active.some(p => p.name === operation.to)) return false
     if (operation.kind === 'chat' && operation.recipient && !active.some(p => p.name === operation.recipient)) return false
     if (target && !session.accepts(target)) return false
     if (operation.kind === 'say' && (!operation.text || operation.text.startsWith('debug='))) return false
-    try { channel.send(operation, target?.name); return true }
+    try { channel.send(operation, target?.name, attempt); return true }
     catch { failure('send'); return false }
   }
 
@@ -88,7 +110,7 @@ export function createEndpoint(options: EndpointOptions) {
   }
 
   return {
-    session, allow, send, close,
+    session, allow, send, close, signal,
     allowed: (id: string) => options.relay === 'connected'
       ? session.connections.some(s => s.memberId === id && session.accepts(s)) : grants.has(id),
     fromBridge(text: string) {

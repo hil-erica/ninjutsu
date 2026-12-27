@@ -1,13 +1,15 @@
 # 影分身 P8　ロボット側 PC からの実機検証
 
+**現在は [Windows ローカル版](LOCAL.md) を優先する。** ZIP 展開後に `start-robot-local.bat` を起動し、下記「1. 起動」の手順 3 以降で照合できる。ホストは `http://127.0.0.1:4173`。次の Pages 用 BAT とローカル用 BAT は別ファイルである。
+
 ロボット側 PC では Windows 標準の PowerShell、Chrome、[ロボット用 BAT](../public/utils/kagebunshin2launcher_robot.bat) を使用する。Node.js、npm、ローカル Web サーバーのインストールは不要。ロボットを制御する段階では現場で使っている制御ブリッジが必要になる。
 
 ## 1. 起動
 
 1. [公開設定](PAGES.md) が完了したら [GitHub Pages の Setup](https://hil-erica.github.io/ninjutsu/kagebunshin.html) を開く。Settings にある「ロボット用 BAT」からダウンロードする。ファイル名は `kagebunshin2launcher_robot.bat`。旧版の BAT は切り戻し用に残す。
-2. BAT を実行し、アドレスが `https://hil-erica.github.io/ninjutsu/kagebunshin.html`、接続方法が「SkyWay 接続」になっていることを確認する。直接ページを開いた場合は「ローカル確認」が初期値。BAT 起動だけでは入室しない。
+2. BAT を実行し、アドレスが `https://hil-erica.github.io/ninjutsu/kagebunshin.html`、接続方法が「SkyWay 接続」になっていることを確認する。直接ページを開いた場合も「SkyWay 接続」が初期値。BAT 起動だけでは入室しない。
 3. 試験用の Room ID、Application ID と API Key を Setup に入力する。初期値は自分 `robot`、相手 `operator`。操作者 PC は旧 Ninjutsu2 を使い、同じ SkyWay アプリ、同じ試験用 Room、自分 `operator`、相手 `robot` を指定する。実運用の Room や旧版ロボットの別タブは混ぜない。
-4. 両端で制御 WebSocket 自動接続、配信、機器使用を OFF にする。Ready 後、ロボット側の制御 WebSocket が `closed` であることを確認する。最初の受信試験では Connect を押さない。
+4. 両端で制御 WebSocket の自動接続と配信を OFF にする。新版は「機器一覧を取得」後、最初のデータ試験ではすべてのカメラの選択を外し、マイク欄で「音声を送らない」を選ぶ。Ready 後、ロボット側で「通信モニター」を開き、制御 WebSocket が `closed` であることを確認する。最初の受信試験では Connect を押さない。
 
 ## 2. 制御ブリッジをつなぐ前の確認
 
@@ -25,7 +27,7 @@
 
 ## 3. 現場の機器・制御ブリッジとの照合
 
-1. Device で機器を列挙し、カメラとマイクの選択・番号を確認する。「選択したカメラとマイクを使う」を ON にして再接続する。WebSocket は閉じたまま P2P、SFU の順で映像、音声、クリック対象を照合する。再入室で件数はリセットされる。
+1. 「機器」内の「接続設定を変更」からカメラとマイクを選び、番号を確認して再接続する。WebSocket は閉じたまま P2P、SFU の順で映像、音声、クリック対象を照合する。再入室で件数はリセットされる。
 2. 制御側の試験手順、停止条件、操作権、復帰方法を確認する。初回は駆動を切り離した状態で既存ブリッジを起動する。旧版と新版から同じ実機へ同時に中継しない。
 3. Settings で現場の制御先を確認する。既定は `wss://127.0.0.1:8000`。異なる場合は証明書の名前に合うホスト、ポート、パスを指定する。Chrome からローカル接続の許可を求められた場合はサイトと接続先を照合する。接続できない場合はブリッジの待受、証明書の信頼・期限・名前、ブラウザの権限を確認する。BAT は証明書エラーを無視しない。
 4. 自動接続 OFF のまま Ready、Connect の順に操作する。`open` と「中継対象」に表示される相手を確認する。Connect だけで過去の指示が流れないことを確かめる。試験用指示 1 回の受信・送信増分とブリッジ側の実測値を突き合わせる。Close 後は増分 0 件、再接続後は 1 回分だけになることを確認する。
@@ -42,7 +44,7 @@
 | `MYID` / `MYROOMID` / `REMOTEID` | 自分、試験用 Room、相手。複数の相手は `;` 区切り |
 | `APPID` / `APIKEY` | 既存の認証情報。配布版は空欄。BAT では文字 `%` を `%%` と書く |
 | `CAPTURESIZE` | 初期値 720 |
-| `WEBSOCKETURL` / `AUTOWEBSOCKCONNECT` | 制御先。初期値 false。true なら Ready 後に制御接続を開始し、予期しない切断後は 10 秒ごとに再試行。手動 Disconnect で停止 |
+| `WEBSOCKETURL` / `AUTOWEBSOCKCONNECT` | 制御先。初期値 false。true なら Ready 完了から 10 秒後に初回接続。予期しない切断後は 10 秒ごとに再試行。手動 Connect は即時、Disconnect で再試行を停止 |
 | `STREAMING2LOCAL` / `STREAMINGWEBSOCKETURL` | 配信機能の表示と接続先。初期値 false。配信開始は別操作 |
 
 設定は URL の `#robot?` 以降で渡し、読取後にアドレス欄から取り除く。GitHub Pages への HTTP リクエストには含めない。BAT ファイルや端末の起動引数には情報が残り得るため、鍵を残したくない場合は Setup で入力する。再読み込みした場合は BAT から起動し直す。

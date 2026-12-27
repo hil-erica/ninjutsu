@@ -41,12 +41,16 @@ function syntheticDevices() {
   Object.defineProperty(devices, 'enumerateDevices', { value: async () => [
     { kind: 'videoinput', label: 'green', deviceId: 'v0' },
     { kind: 'audioinput', label: 'oscillator', deviceId: 'a0' },
+    { kind: 'audioinput', label: 'second oscillator', deviceId: 'a1' },
+    { kind: 'audiooutput', label: 'test speaker', deviceId: 'speaker1' },
   ] })
   Object.defineProperty(devices, 'getUserMedia', { value: async constraints => {
     if (constraints.audio) {
+      window.lastAudioRequest = constraints.audio
       const ctx = new AudioContext()
       const dst = ctx.createMediaStreamDestination()
       const audio = ctx.createOscillator()
+      audio.frequency.value = constraints.audio.deviceId?.exact === 'a1' ? 880 : 440
       audio.connect(dst)
       audio.start()
       return dst.stream
@@ -122,7 +126,11 @@ export async function openRobot(page, baseURL, name = 'robot', {
     if (media) {
       await page.locator('#webrtc_topology').selectOption(topology)
       await page.locator('#devices_button').click()
-      await page.locator('#use-devices').check()
+    } else {
+      await page.evaluate(() => Object.defineProperty(navigator.mediaDevices, 'enumerateDevices',
+        { value: async () => [], configurable: true }) && true)
+      await page.locator('#devices_button').click()
+      await page.locator('#mic_list').selectOption('none')
     }
     if (streamURL) {
       await page.locator('#streaming2local').check()
@@ -138,9 +146,14 @@ export async function openRobot(page, baseURL, name = 'robot', {
     expect(page.url()).not.toContain('p8-test-key')
     if (!auto) {
       expect(sockets).toHaveLength(0)
-      if (!manualTrial) await page.locator('#websocketbutton').click()
+      if (!manualTrial) {
+        await page.locator('#debug-toggle').click()
+        await page.locator('#websocketbutton').click()
+        await page.locator('#debug-toggle').click()
+      }
     }
-    await expect(page.locator('#socket-status')).toContainText(manualTrial ? 'closed' : 'open')
+    if (auto) expect(sockets).toHaveLength(0)
+    await expect(page.locator('#socket-status')).toContainText(manualTrial ? 'closed' : 'open', { timeout: auto ? 15000 : 5000 })
     return {
       page, sockets, frames, errors,
       incoming: id => page.evaluate(id => window.p8.incoming(id), id),

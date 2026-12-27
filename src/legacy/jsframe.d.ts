@@ -1,5 +1,6 @@
 declare module 'jsframe.js' {
   interface Frame {
+    setTitle(title: string): void
     show(): void
     hide(): void
     closeFrame(): void

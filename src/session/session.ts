@@ -13,6 +13,8 @@ interface Active {
   stop: () => void
   renewal?: Promise<void>
   interruption: number
+  initialized: boolean
+  resumed?: ReturnType<typeof Promise.withResolvers<void>>
 }
 
 export class Session {
@@ -26,6 +28,7 @@ export class Session {
     private events: SessionEvents) {}
 
   get state() { return this.phase }
+  get metrics() { return this.phase === 'ready' ? this.active?.room.metrics : undefined }
   get selfId() { return this.active?.room.selfId }
   get connections() { return this.active?.subs.peers() ?? [] }
   get members() { return this.active?.room.peers() ?? [] }
@@ -59,7 +62,7 @@ export class Session {
       const room = await this.adapter.join(this.identity, token)
       if (this.epoch !== generation) { await room.leave(); return }
       const subs = new Subscriptions(room, this.events, () => ++this.next)
-      const active: Active = { room, subs, stop: () => {}, interruption: 0 }
+      const active: Active = { room, subs, stop: () => {}, interruption: 0, initialized: false }
       this.active = active
       active.stop = room.observe(event => {
         if (active === this.active) void this.onEvent(active, event)
@@ -67,7 +70,11 @@ export class Session {
       stage = 'publish'
       this.transition('publishing')
       await room.publish()
-      if (this.active !== active || this.phase === 'recovering') return
+      // Recovery and initial publication are independent. Neither on its own
+      // makes a connection ready to send commands.
+      while (this.active === active && active.resumed) await active.resumed.promise
+      if (this.active !== active) return
+      active.initialized = true
       this.transition('ready')
       for (const sender of wanted) {
         const peer = room.peers().find(p => p.id === sender.memberId && p.name === sender.name)
@@ -108,16 +115,19 @@ export class Session {
       }
       case 'interrupted':
         active.interruption++
+        active.resumed ??= Promise.withResolvers<void>()
         subs.pause()
         this.transition('recovering')
         return
       case 'resumed': {
-        if (this.phase !== 'recovering') return
+        if (!active.resumed) return
         const interruption = active.interruption
         await subs.reconcile()
-        if (active === this.active && active.interruption === interruption && this.phase === 'recovering') {
+        if (active === this.active && active.interruption === interruption && active.resumed) {
           subs.resume()
-          this.transition('ready')
+          active.resumed.resolve()
+          active.resumed = undefined
+          this.transition(active.initialized ? 'ready' : 'publishing')
         }
         return
       }
@@ -179,8 +189,9 @@ export class Session {
     const old = this.active
     this.active = undefined
     if (!old) return
-    old.stop()
-    await old.subs.dispose()
+    old.resumed?.resolve()
+    try { old.stop() } catch { this.events.failure('detach') }
+    try { await old.subs.dispose() } catch { this.events.failure('unsubscribe') }
     try { await old.room.leave() } catch { this.events.failure('leave') }
   }
 

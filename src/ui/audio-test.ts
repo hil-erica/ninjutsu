@@ -1,10 +1,10 @@
+import { type bindMessage, onLanguage, t } from '../i18n'
 import { element, select } from './dom'
 
 // These streams are temporary and never enter a Room, recorder or media socket.
-export function bindAudioTest() {
+export function bindAudioTest(status: ReturnType<typeof bindMessage>) {
   const mic = element<HTMLButtonElement>('mic_test')
   const speaker = element<HTMLButtonElement>('speaker_test')
-  const status = element('device-status')
   const meter = element<HTMLMeterElement>('mic_bar')
   const level = element('mic_db')
   const clip = element('mic_clip')
@@ -15,6 +15,8 @@ export function bindAudioTest() {
   let generation = 0
   let testing = false
 
+  onLanguage(() => { mic.textContent = testing ? t('テスト停止') : t('マイクテスト') })
+
   function stop() {
     generation++
     testing = false
@@ -24,7 +26,7 @@ export function bindAudioTest() {
     input = undefined
     void context?.close().catch(() => {})
     context = undefined
-    mic.textContent = 'マイクテスト'
+    mic.textContent = t('マイクテスト')
     meter.hidden = clip.hidden = true
     level.textContent = ''
   }
@@ -32,11 +34,11 @@ export function bindAudioTest() {
   mic.onclick = async () => {
     if (testing) { stop(); return }
     const id = select('mic_list').value
-    if (id === 'none') { status.textContent = 'テストするマイクを選択してください。'; return }
+    if (id === 'none') { status('テストするマイクを選択してください。'); return }
     stop()
     testing = true
     const run = generation
-    mic.textContent = 'テスト停止'
+    mic.textContent = t('テスト停止')
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: {
         deviceId: id === 'default' ? undefined : { exact: id }, echoCancellation: false, noiseSuppression: false,
@@ -67,7 +69,7 @@ export function bindAudioTest() {
     } catch {
       if (run !== generation) return
       stop()
-      status.textContent = 'マイクを取得できません。権限と機器を確認してください。'
+      status('マイクを取得できません。権限と機器を確認してください。')
     }
   }
   speaker.onclick = async () => {
@@ -79,10 +81,11 @@ export function bindAudioTest() {
       if (typeof sound.setSinkId === 'function') await sound.setSinkId(id)
       else if (id !== 'default') throw new Error('Unavailable output')
       if (run === generation) await sound.play()
-    } catch { if (run === generation) status.textContent = 'テスト音を再生できません。出力先を確認してください。' }
+    } catch { if (run === generation) status('テスト音を再生できません。出力先を確認してください。') }
   }
   for (const id of ['mic_list', 'speaker_list']) select(id).addEventListener('change', stop)
   for (const id of ['devices_button', 'permissions', 'resume']) element(id).addEventListener('click', stop)
   element('setup').addEventListener('submit', stop)
+  element('setupModal').addEventListener('close', stop)
   window.addEventListener('pagehide', stop)
 }

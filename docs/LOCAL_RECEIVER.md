@@ -8,7 +8,7 @@
 2. 展開先直下の `start-robot-test.bat` を起動する。ターミナルからは展開先で `node scripts/p8/stand.mjs` でも起動できる。受信器はこの PC の 127.0.0.1 の空きポートだけで待ち受ける。終了するまでターミナルを開いておく。
 3. 表示された HTTP の URL を同じ PC の Chrome で開く。初期設定はローカル確認、自分は `robot`、相手は `operator`。Room ID と受信ポートは起動ごとに変わる。別の PC ではこの URL を開かない。`dist` 内の汎用 BAT は使用しない。
 4. Settings の制御 WebSocket がターミナル表示と完全に一致し、自動接続・ローカル配信が OFF であることを確認する。最初はカメラとマイクも OFF にする。
-5. 隔離した試験用 SkyWay アプリを使える段階で、接続方法を SkyWay に切り替え、Application ID と API Key を手元の Setup で入力する。認証情報をチャット、試験票、画面写真に残さない。Ready 後に Connect し、ターミナルで接続を確認する。
+5. 隔離した試験用 SkyWay アプリを使える段階で、接続方法を SkyWay に切り替え、Application ID と API Key を手元の Setup で入力する。認証情報をチャット、試験票、画面写真に残さない。Ready 後に「通信モニター」を開いて Connect し、ターミナルで接続を確認する。
 6. 旧操作者 PC で Ninjutsu2 を開き、同じ試験用アプリ、ターミナルの Room ID、自分 `operator`、相手 `robot` を指定する。旧操作者側の制御 WebSocket 自動接続も OFF にし、実機用の Room やランチャー設定を混ぜない。旧版の別タブは同じ Room に残さない。
 
 ## 合否の確認

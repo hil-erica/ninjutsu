@@ -1,3 +1,4 @@
+import type { Traffic } from './metrics'
 import type { Identity } from '../protocol/v1/envelope'
 import type { Source } from '../protocol/v1/metadata'
 
@@ -19,6 +20,7 @@ export type RoomEvent =
 
 export interface Connection {
   selfId: string
+  metrics?: () => Promise<Traffic[]>
   peers(): Peer[]
   publications(): Publication[]
   incomingData?(memberId: string): string[]

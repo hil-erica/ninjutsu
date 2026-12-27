@@ -1,4 +1,4 @@
-import { isResolution, type Preferences } from './preferences'
+import { isResolution, type DebugRole, type Preferences } from './preferences'
 
 export const parseContacts = (text: string) => text.split(';').map(s => s.trim()).filter(Boolean)
 
@@ -11,17 +11,23 @@ export function validUrl(value: string, protocols: string[]) {
 
 const credentials = ['appid', 'apikey', 'skywaykey']
 
-export function readLaunch(search: string, preferences: Preferences, hash = '') {
+export function debugRole(host: string, hash: string): DebugRole | undefined {
+  if (host !== '127.0.0.1') return
+  if (hash.startsWith('#skyway-operator?')) return 'operator'
+  if (hash.startsWith('#skyway-robot?')) return 'robot'
+}
+
+export function readLaunch(search: string, preferences: Preferences, hash = '', debugSide?: DebugRole) {
   // The Windows launcher keeps its entire payload out of the HTTP request.
   // Never mix a robot launch with query parameters left on a copied URL.
-  const robot = hash.startsWith('#robot?')
-  if (robot) search = hash.slice('#robot?'.length)
+  const robot = hash.startsWith('#robot?') || !!debugSide
+  if (robot) search = hash.slice(hash.indexOf('?') + 1)
   const setup = {
     ...preferences, user: '', room: '', contacts: [] as string[], appId: '', apiKey: '',
-    live: robot, micOn: true, teleop: false, answer: true, delay: 0, autoConnect: false, streaming: false,
-    streamVp9: false,
+    live: robot || new URLSearchParams(search).get('mode') !== 'local', paired: false, micOn: true, teleop: false, answer: true, delay: 0, autoConnect: false, streaming: false,
+    streamVp9: false, debugSide, testMedia: !!debugSide,
     micId: preferences.mic === 'none' ? 'none' : 'default', speakerId: 'default',
-    echo: false, noise: false, autoGain: false, gain: 1, useDevices: false,
+    echo: false as boolean | 'system' | 'browser', noise: false, autoGain: false, gain: 1, useDevices: false,
     controlUrl: 'wss://127.0.0.1:8000', mediaUrl: 'wss://127.0.0.1', localPort: 8100, remotePort: 8200,
     externalUrl: 'https://127.0.0.1/erica_database/console/realtime/display_realtime_dialog.php',
   }
@@ -79,6 +85,10 @@ export function readLaunch(search: string, preferences: Preferences, hash = '') 
         break
       // ROS, videomutemode and vcodec are intentionally inactive.
     }
+  }
+  if (debugSide === 'operator') {
+    setup.teleop = true
+    setup.autoConnect = false
   }
   if (invalid.has('websocketurl')) setup.autoConnect = false
   if (invalid.has('streamingwebsocketurl')) setup.streaming = false

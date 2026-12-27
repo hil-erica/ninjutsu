@@ -85,6 +85,27 @@ test('T03 | single in-flight Ready, cleanup after publish failure, retry', async
   assert.equal(room.published, 1)
 })
 
+test('Incoming media subscription while publishing does not allow commands until data is ready', async () => {
+  const { session, room } = harness()
+  const pending = Promise.withResolvers<void>()
+  room.publish = () => pending.promise
+  const joining = session.ready()
+  await tick()
+  assert.equal(session.state, 'publishing')
+  room.notifications!({ kind: 'incoming', memberId: 'a' })
+  await tick()
+  const peer = session.connections[0]!
+  assert.deepEqual(room.subscribed, ['pub1'])
+  assert.equal(session.accepts(peer), false)
+  assert.throws(() => session.write('before-ready'), /unavailable/)
+  pending.resolve()
+  await joining
+  assert.equal(session.accepts(peer), true)
+  session.write('after-ready')
+  assert.deepEqual(room.subscribed, ['pub1'])
+  await session.leave()
+})
+
 test('T05 | only a new and still active data subscription can reopen a closed call', async () => {
   const { room, session } = harness()
   await session.ready()
@@ -286,4 +307,83 @@ test('T07 | duplicate display names block relay', async () => {
   room.listeners[0]!('hello')
   room.people.push({ id: 'c', name: 'A' })
   assert.ok(!session.accepts(packets[0]!))
+})
+
+test('T06 | immediate Call waits for all previous releases for that peer only', async () => {
+  const { room, session } = harness()
+  room.pubs.push({ id: 'video', publisher: 'a', source: { kind: 'camera', track: 0 } })
+  const release = Promise.withResolvers<void>()
+  const subscribe = room.subscribe.bind(room)
+  room.subscribe = async pub => {
+    const sub = await subscribe(pub)
+    if (pub.id === 'video') sub.unsubscribe = () => release.promise
+    return sub
+  }
+  await session.ready()
+  await session.call('a')
+  const close = session.close('a')
+  const recall = session.call('a')
+  room.notifications!({ kind: 'publications' })
+  assert.equal(await session.call('b'), 'connected')
+  assert.deepEqual(room.subscribed, ['pub1', 'video', 'pub2'])
+  assert.equal(session.status('a'), 'pending')
+  release.resolve()
+  await close
+  assert.equal(await recall, 'connected')
+  assert.deepEqual(room.subscribed, ['pub1', 'video', 'pub2', 'pub1', 'video'])
+  await session.leave()
+})
+
+test('T06 | a superseded Call cannot subscribe after its predecessor finishes', async () => {
+  const { room, session } = harness()
+  const first = Promise.withResolvers<void>()
+  room.delay = first.promise
+  await session.ready()
+  const pending = session.call('a')
+  await session.close('a')
+  const recall = session.call('a')
+  await session.close('a')
+  first.resolve()
+  assert.equal(await pending, 'closed')
+  assert.equal(await recall, 'closed')
+  assert.deepEqual(room.subscribed, ['pub1'])
+  assert.deepEqual(room.released, ['sub-pub1-0'])
+  assert.equal(room.listeners.length, 0)
+  await session.leave()
+})
+
+for (const resumeFirst of [true, false]) {
+  test('T06 | Ready waits for both recovery and publication, resume first = ' + resumeFirst, async () => {
+    const { room, session } = harness()
+    const publish = Promise.withResolvers<void>()
+    room.publish = () => publish.promise
+    const starting = session.ready()
+    await tick()
+    room.notifications!({ kind: 'interrupted' })
+    const resume = () => room.notifications!({ kind: 'resumed' })
+    if (resumeFirst) resume()
+    else publish.resolve()
+    await tick()
+    assert.throws(() => session.write('too early'))
+    if (resumeFirst) publish.resolve()
+    else resume()
+    await starting
+    session.write('ready')
+    await session.leave()
+  })
+}
+
+test('T06 | Leave cancels a pending recovery during publication', async () => {
+  const { room, session } = harness()
+  const publish = Promise.withResolvers<void>()
+  room.publish = () => publish.promise
+  const starting = session.ready()
+  await tick()
+  room.notifications!({ kind: 'interrupted' })
+  publish.resolve()
+  await tick()
+  await session.leave()
+  await starting
+  assert.equal(room.left, 1)
+  assert.equal(session.state, 'idle')
 })
