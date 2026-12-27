@@ -362,5 +362,18 @@ video { display: block; margin: auto; width: min(90%, 480px); max-height: 80vh; 
 
 .v2-controls { flex:none; max-height:30dvh; overflow:auto; background:white; color:#152e43; border-bottom:1px solid #bbced7; }
 .v2-controls:empty { display:none; }
+.v2-controls button:disabled { opacity:.6; }
+.movement-picker { width:min(36rem,94vw); max-height:92dvh; padding:1rem; border-radius:.7rem; }
+.movement-picker[open] { display:grid; gap:.75rem; }
+.movement-picker h2 { margin:0; font-size:1.15rem; overflow-wrap:anywhere; }
+.movement-picker div { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem; font-size:.92rem; overflow-wrap:anywhere; }
+.movement-picker input, .movement-picker select { font:inherit; min-width:0; padding:.5rem; border-radius:.4rem; border:1px solid #a0b5c5; }
+.movement-picker input { flex:1 1 9rem; }
+.movement-picker select[size] { width:100%; height:min(36dvh,17rem); padding:.25rem; }
+.movement-picker option { padding:.38rem; }
+.movement-picker button { border:1px solid #9cb5c6; border-radius:.4rem; padding:.5rem .85rem; }
+.movement-picker button:disabled { opacity:.5; }
+.movement-picker .movement-play { background:var(--accent); color:white; border-color:var(--accent); }
+.movement-picker div:last-child button:last-child { margin-inline-start:auto; }
 .v2-controls > div { display:flex; flex-wrap:wrap; align-items:center; gap:.4rem; padding:.55rem; }
 .v2-controls button { font:inherit; padding:.25rem .6rem; border-radius:.35rem; }

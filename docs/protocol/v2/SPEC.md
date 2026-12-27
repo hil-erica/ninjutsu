@@ -1,6 +1,8 @@
 # 影分身と TeleExistence_ROS2 の通信プロトコル v2
 
-**2.0-draft.1　設計案**　[実装計画](IMPLEMENTATION_PLAN.md) ・ [JSON Schema](schema.json) ・ [通信例](examples.json)
+**2.1-draft.1　環境別の動作一覧と登録**　[実装計画](IMPLEMENTATION_PLAN.md) ・ [JSON Schema](schema.json) ・ [通信例](examples.json)
+
+**改訂範囲**　[§5.2](#catalog) の4型と `STALE_CATALOG` を共通 Schema に追加した。通信上の `v=2` は維持する。機体側で `v2_catalog` を設定した場合のみ利用できる。[導入手順](RUNBOOK.md#catalog)。
 
 操作者が MH1 の「うなずき」を一度押すと、許可された MH1 にだけ指令が一度届き、操作者に送信結果が返る。通話を切った後に届いた操作は実行しない。この往復を最初の受入単位とする。既存の v1 は移行が完了するまで独立して使用できる。
 
@@ -11,6 +13,7 @@
 | 接続相手とメッセージ形式 | [経路](#paths) ・ [共通形式](#wire) |
 | 通話、操作許可、失効 | [セッションと操作権](#session) ・ [期限と重複](#timing) |
 | 動作、応答、表示 | [操作](#commands) ・ [結果](#results) ・ [状態と対話](#state) |
+| 環境別の動作一覧 | [取得元・取得・実行・更新](#catalog) |
 | カメラと ROS 2 | [映像](#media) ・ [既存インターフェース](#ros) |
 
 <a id="paths"></a>
@@ -22,6 +25,7 @@
 O  ⇄  SkyWay DataStream / ローカル試験用通信  ⇄  R  ⇄  制御 WSS  ⇄  G
                                                  └── 映像 WSS  ⇄  M → GStreamer → ROS 2 画像
 G → 既存の miracle_send_command → MiracleHuman
+G ← Unity の環境名・モーション照会応答、アクション照会応答（§5.2）
 G ← 既存の人物・機体状態、既存 vision の統合結果
 ```
 
@@ -170,6 +174,7 @@ G の Controller が1機体について1人だけに操作権を与える。各�
 | v1 の入力 | v2 の型 | payload と動作 |
 | --- | --- | --- |
 | `clickevent` | `gaze.select`、`gaze.clear` | `target` の選択または明示解除。空白クリックを左上の座標へ置き換えない。 |
+| 環境別の動作一覧（2.1） | `catalog.play` | `catalogId, entryId, kind`。取得は操作権不要の `catalog.get`。[§5.2](#catalog)参照。 |
 | `playgesture` | `gesture.play` | `name` は公開された動作名。初期例は `nod`。v1 の `nodding` との対応を設定する。 |
 | `dblclickevent` | `hand.point` | `target, hand`。手形は `pointing / palmup / palmside / raisehand`。左右は機体側で決定する。 |
 | `dragevent`、`dragendevent` | `hand.drag.start / update / end` | 開始は `dragId, target, hand`、更新は `dragId, target`、終了は `dragId` だけ。 |
@@ -190,6 +195,104 @@ G の Controller が1機体について1人だけに操作権を与える。各�
 O は表示中の枠から選択した対象 ID と世代を優先する。動的な枠の失効時は選択不可とする。R/G は誤った人物を近傍探索で補完しない。機体座標、TF、眼高、使用する手、動作の詳細は G が決める。
 
 画像座標は配信元の有効映像の左上を `(0,0)`、右下を `(1,1)` とする。O で表示の余白・切り抜き・拡大・回転・鏡像を逆変換し、余白クリックを破棄する。例として 1280×720 を 800×600 に縦横比維持で収めると上下に75 px の余白が生じる。表示 `(400,300)` は `(0.5,0.5)`、`(400,50)` は送信しない。画素を参照する場合は `min(W−1, floor(x×W))`、y も同様。ドラッグ終了は画面外でも送る。
+
+<a id="catalog"></a>
+### 5.2 環境別のモーションとアクション（2.1）
+
+操作者が機体を選ぶと、現在その機体で利用できる動作を **モーション** と **アクション** に分けて表示する。たとえば `N2H.reception` で `nod` と `handsup` を、設定を書き換えずに同じ通話から選ぶ。閲覧には通話の確立、実行にはその機体の操作権が必要。環境の選択・変更は Unity 側で行う。ブラウザから別環境の読込みは指示できない。
+
+#### 5.2.1 一覧の取得元と限界
+
+G の Adapter が機体ごとに次の情報を照合する。配備時に指定するのは接続先、環境名と種別ごとの実行許可リスト。個々の動作名を `gestures` に転記する必要はない。
+
+| 情報 | 取得方法 | 扱い |
+| --- | --- | --- |
+| 起動中の環境 | Unity の `StateStreamer`（例 TCP 9100）が接続時に返す `Iam=N2H.reception` | 値は `scene` または `scene.env`。配備表の機体・接続先・起動条件と完全一致させる。ROS の `robot_id`、Unity の個体 ID、環境名を区別する。 |
+| モーション | Unity の `RemoteController`（例 TCP 21000）に照会専用接続から固定行 `getmotions\n` を送り、同じ接続で `motions=nod;nono;…;\n` を読む | 有効な位置・回転、角度、目、手、シーケンスの登録名。空の末尾要素を捨てる。シーン組込みも含む。Unity が初期化時に作るリストであり、実行中の編集の即時反映は保証しない。 |
+| アクション | 同じ照会専用接続から `getactions\n` を送り、`actions=handsup;bothhand_base;…;\n` を読む | Unity が `playaction` と共通の `ActionManager.GetActions()` を照会時に読み取る。基本・環境・個体・シーンを含む有効な登録名が対象。`playthisaction` の一時定義を含めない。 |
+
+`getactions` は MiracleHuman の `phoneme_viseme` に追加した。両照会は UTF-8、改行終端。末尾の空要素を除き、空一覧は `actions=\n` などで返す。旧 Unity が `error=unsupported command header:getactions` を返したときはアクションだけを取得不可にする。設定フォルダへのアクセスは不要。照会先と WorldTracker の送信先が同じ Unity であることは配備時に確認する。
+
+`StringCommand` の応答は TCP 書込みの `OK/NG` だけで、一覧は取得できない。このため照会用接続を動作送信から分離する。照会専用接続で許す送信は固定の `getmotions` と `getactions` のみ。`Iam` は受信専用とし、ブラウザ由来のホスト・パス・コマンドを渡さない。全動作は従来どおり §9 の WorldTracker サービスを通す。照会に映像配信や人物追跡は必要ない。
+
+- 実行名は大文字小文字を区別する。Unicode の英数字・`_`・`.`・`-`・`:`・`+` の1〜96文字を許す。制御文字、改行、`=`、`;`、`/` を含むものは候補から除く。例 `attractiveness_+0.3` は表示できる。
+- 同一機体・環境・種別内の重複名は `ambiguous` とし実行しない。異種の同名は別項目とする。Unity から返るのは登録名のみ。対象指定の要否、参照先や副作用を自動判定できないため、管理者が単独実行を確認した名前だけ `ready` とし、残りは `blocked` とする。ブラウザへの登録で実行許可は増えない。
+- 環境の同定に失敗したら一覧全体を無効にする。一方の取得元だけが使えなければその種別を無効にし、他方は確認できた範囲で提供する。取得失敗を正常な0件として扱わない。未知の環境名をパスに連結せず、以前の環境の一覧にも戻さない。
+
+#### 5.2.2 制御メッセージ
+
+既存の `robot.capabilities.commands` に `catalog.get` と、実行可能な候補がある場合に `catalog.play` を列挙する。既存の `gestures` は最大64件のショートカットのまま維持する。新しい O は `catalog.get` が通知された通話だけで一覧を要求する。G は最初の有効な取得要求を受けた通話だけに一覧関連の応答・更新を送る。R は方向・相手・通話を照合し、通常の制御 WSS で中継する。
+
+以下の4型を追加する。§2 の共通形式、§4 の時刻・順序・重複検査を適用する。表にない payload キーは禁止。取得・ページ応答・変更通知の TTL は3,000 ms。識別子 `catalogId` と `entryId` は G が発行する小文字 UUID v4 で、権限を表さない。
+
+| 方向・型 | payload | 共通ヘッダーと意味 |
+| --- | --- | --- |
+| O→G `catalog.get` | 先頭は `{}`、続きは `{catalogId, offset}` | `controlId`・`replyTo` なし。閲覧のみ。G は現在の確定済み一覧を返し、機体へ動作指令を出さない。 |
+| G→O `catalog.page` | `{catalogId, environment, motions, actions, offset, total, entries}` | `replyTo=get.id` 必須。`controlId` なし。1要求1ページ。 |
+| G→O `catalog.changed` | `{}` | `controlId`・`replyTo` なし。旧一覧・取得途中のページ・選択を即時破棄する通知。 |
+| O→G `catalog.play` | `{catalogId, entryId, kind}` | `controlId` 必須、`replyTo` なし。単発操作の上限500 ms。結果は §6 の `command.result`。 |
+
+- `environment` は公開用の環境識別子（§2 の論理 ID）。`motions` は `unity / unavailable`、`actions` は `unity / unavailable`。取得不能の種別に属する項目は載せない。両方が取得不能なら一覧を提供しない。
+- `entries[]` の各要素は `{entryId, kind, label, availability}`。`kind` は `motion / action`。`label` は1〜96文字のプレーンテキスト。`availability` は `ready / blocked / requiresTarget / unverified / ambiguous`。実行候補は `ready` のみ。Unity の定義本文、制御文字列、ファイルパスは返さない。
+- G はモーション、アクションの順、各種別内は登録名の昇順で一覧を固定する。`total` は公開項目の総数（整数0〜4,096）。上限超過は切り捨てず `error/OVERLOAD`。応答の `offset` は0始まり。続きの要求は同じ通話で同じ一覧を取得中の場合だけ許す。整数の `offset` に直前の `offset + entries.length` を指定し、1以上かつ `total` 未満。ページは最大32件、共通形式を含む UTF-8 で32,768バイト以下に収める。0件のページは `offset=total=0` のときだけ許す。
+- O は通話ごとに1要求ずつ送り、`replyTo`、期限、世代、環境、取得元、総数、開始位置、項目 ID の重複を検査する。最終ページまで連続して揃ったら一括表示する。矛盾、欠落、3秒の応答待ち超過では途中の結果を捨て、再取得を案内する。閲覧の失敗は `error{code}` で `replyTo=get.id` に対応させる。同じ取得要求の重複では、同じ世代の応答だけを再提示できる。先頭からやり直すときは新しい要求 ID を使う。
+
+#### 5.2.3 選択と実行の例
+
+以下は `N2H.reception` から2件だけを公開した試験用の payload。全登録件数を示す例ではない。O の `catalog.get` の payload は `{}`。G の `catalog.page` はその要求の ID を `replyTo` に入れる。
+
+```json
+{
+  "catalogId": "00000000-0000-4000-8000-000000000201",
+  "environment": "N2H.reception",
+  "motions": "unity",
+  "actions": "unity",
+  "offset": 0,
+  "total": 2,
+  "entries": [
+    {"entryId":"00000000-0000-4000-8000-000000000202","kind":"motion","label":"nod","availability":"ready"},
+    {"entryId":"00000000-0000-4000-8000-000000000203","kind":"action","label":"handsup","availability":"ready"}
+  ]
+}
+```
+
+操作者が「アクション」から `handsup` を選び「実行」を押すと、O は有効な `controlId` をヘッダーに付けて `catalog.play` を1回送る。
+
+```json
+{
+  "catalogId": "00000000-0000-4000-8000-000000000201",
+  "entryId": "00000000-0000-4000-8000-000000000203",
+  "kind": "action"
+}
+```
+
+1. G は通話と操作権、期限、`dry_run`、能力、当該通話へ提示した世代と項目、種別、実行可否を照合する。拒否理由が複数あれば既存のセッション・操作権・期限の判定を優先する。閲覧できるだけでは実行できない。ラベル、配列添字、任意の動作名、速度、回数、対象、Unity JSON は受け取らない。
+2. 受理後も Adapter がサービス呼出直前に操作権・期限・現在の一覧と実行可否を再照合する。`motion` は `playmotion=<登録名>`、`action` は `playaction=<登録名>` の1行だけを生成する。この例は `playaction=handsup`、上の `nod` なら `playmotion=nod`。複合アクションの展開とタイミングは Unity に任せる。
+3. O は `accepted → sent` を「受理 → 送信済み」と表示する。`sentCount=1` はサービス1行の書込み成功。アクション内部のステップ数、Unity が名前を解決したこと、動作完了は保証しない。実動作は Unity ログと関節状態等で別に確かめる。`failed / unknown` や切断で自動再実行しない。
+
+| 条件 | 応答と復旧 |
+| --- | --- |
+| 旧世代、別機体の一覧、更新中に失効した世代 | 新コード `STALE_CATALOG`。一覧を破棄し先頭から取得。動作は選び直す。 |
+| 現世代に存在しない ID、未提示の項目、種別違い、不正なページ位置 | `INVALID`。名前や別種別で補完しない。 |
+| 参照専用、対象指定が必要、未確認、同名衝突、配備側で実行禁止 | `UNSUPPORTED`。対象別の操作には従来の `behavior.execute` 等を使用する。 |
+| 環境不明、照会切断で全取得元が利用不能 | `UNAVAILABLE`。操作候補を無効化し、回復後に再取得する。 |
+| 権限なし、期限超過、模擬動作 | それぞれ `rejected/NO_CONTROL`、`expired/EXPIRED`、`rejected/DRY_RUN`。 |
+
+上表の取得エラーは `error`、実行拒否は `command.result`（期限超過以外は `rejected`）を使う。いずれも新規の動作送信は0行。既に呼び出した要求の結果は §6 に従い、世代変更だけで成功・取消を推定しない。
+
+#### 5.2.4 更新、画面と互換性
+
+- Adapter は接続時と約2秒ごとに両一覧を取得する。先頭の要求は確定済みの世代を返し、追加の再照会を促す。接続交代、環境・登録名・可用性の変化で一覧と項目の UUID を更新する。同じ内容の定期取得では更新しない。照会障害や内部通知の5秒以上の途絶で一覧を失効させる。ID が変わらない定義内容だけの変更は検出できないため、変更後は Unity を再起動し、許可リストを再確認する。
+- 変更時は未送信の旧世代要求を破棄し、購読中の各通話に `catalog.changed` と最新の `robot.capabilities` を送る。O は通知または能力撤回で旧一覧を破棄し、取得可能なら再取得する。通知を取りこぼしても G は古い世代を拒否する。環境交代・同定不能・Unity 接続断では対象機体の既存の操作権・承認待ちも解除し、再同定後に改めて許可を得る。
+- O は機体・通話ごとに一覧を分離する。通話開始後の能力受信、再接続、変更通知、手動「再取得」で更新する。機体切替で選択をクリアし、切断でキャッシュを捨てる。遅れた旧応答を表示しない。選択中でも権限失効・世代変更で新たな実行を禁止する。
+- 画面は機体名・環境名・種別別件数・取得元を示し、種別切替、名前検索、単一選択、明示的な「実行」を提供する。取得中、空、部分取得、未対応、失敗、閲覧のみ、実行不可の理由、送信結果を区別する。検索・選択・再取得で動作させず、実行待ちの連打を抑止する。名称はテキストとして描画する。
+- v1、従来の `gesture.play` と `behavior.execute`、映像 WSS は変更しない。古い O は新しい型名を能力一覧で無視できる。旧 G が未通知なら要求しない。旧 R が新型を転送できず応答待ちが切れた場合も一覧だけを無効にする。従来の操作は独立して残し、一覧の操作を旧経路へ変換・再送しない。
+
+#### 5.2.5 影分身の登録と再接続
+
+- 通常は「動作を管理」と、登録順の先頭4件だけを追加表示する。従来のショートカットは維持する。全件は管理画面で検索し、モーション・アクション・登録済みで絞り込む。選択、登録・登録解除は機体を動かさない。「実行」または登録ボタンの明示的な操作だけで送信する。
+- 保存先は操作者のブラウザの `localStorage`。同一オリジンの機体 ID・環境名ごとに `kind` と `label` の組だけを保存する。通話・操作権・一覧・項目の UUID は保存しない。別ブラウザや別端末には同期しない。保存失敗時は画面で通知し、接続中だけメモリ上に保持する。
+- 接続時に現在の一覧を取得し直し、同じ種別と名前の最新項目に対応付ける。消失・同名衝突・許可対象外の登録は実行不可。登録済みの絞込みから削除できる。操作権がないときも閲覧と登録は可能。再接続や一覧取得で動作を再生しない。
 
 <a id="results"></a>
 ## 6. 受理と結果
@@ -256,16 +359,17 @@ G は操作権のある相手に `dialog.request{description, options, timeoutMs
 
 | 接続先 | 維持する契約 |
 | --- | --- |
+| 環境別の動作一覧（2.1） | 照会用の接続・一覧の世代管理は TeleExistence_ROS2 内で完結する。Controller は公開情報のみを扱い、Adapter が実行名と種別を解決する。 |
 | WorldTracker の制御 | `/<robot_id>/miracle_send_command`、`external_connection_interfaces/srv/StringCommand`。1行1要求。Adapter だけが動作名と Unity 指令を組み立てる。 |
 | 人物・機体状態 | `/integrated_human_data` の `human_msgs/msg/HumanList`、`/<robot_id>/miracle_out` または `robot_out` の `robot_msgs/msg/Robot`、既存の警告・エラーを購読。 |
 | 画像と認識 | `/<robot_id>/camera_0/image_raw` 等の既存設定、`vision` の投影・統合ノードと `vision_integrated_human_data_with_image` を維持。新しい識別情報は本システムの `status` と内部メッセージに持つ。 |
 | ローカルの操作権 | v2 は申請を特定できる承認サービスを `teleexistence_interfaces` に追加する。既存 `set_enabled(false)` で全体解除を維持し、v2 で `true` のみを受けても権限は発行しない。 |
 | 送信結果 | 既存の `OperationEvent → MotionIntent → DispatchResult` に必要な相関情報を TeleExistence_ROS2 内で補う。ブラウザに ROS 型、任意のサービス名、機体の IP や内部指令を公開しない。 |
 
-WorldTracker のソース、設定、launch、型、サービス、Unity 側の通信形式は変更しない。操作権を持たない他の ROS クライアントを本プロトコルだけで遮断することはできない。配備前に既存の制御元と停止手段を確認する。
+WorldTracker のソース、設定、launch、型、サービスは変更しない。Unity には既存形式の照会用コマンドを追加する。操作権を持たない他の ROS クライアントを本プロトコルだけで遮断することはできない。配備前に既存の制御元と停止手段を確認する。
 
 ## 10. 試験データと改訂
 
-[examples.json](examples.json) の `trace` は許可・うなずき・返却までの正常な通話、`mediaTrace` は映像の開始往復。固定時計と模擬ローカル承認、模擬 TCP 受信を使う。`catalog` は個別の正しい形式の見本で、一連の操作として再生しない。`invalid` は構造上拒否する例。時刻・世代・誤宛先など形式上正しい異常入力は[実装計画の状態試験](IMPLEMENTATION_PLAN.md#tests)で別に検証する。
+[examples.json](examples.json) の `trace` は許可・うなずき・返却までの正常な通話、`mediaTrace` は映像の開始往復。固定時計と模擬ローカル承認、模擬 TCP 受信を使う。`examples.json` の `catalog` 配列は個別の正しい形式の見本であり、§5.2 の動作一覧とは別物。一連の操作として再生しない。`invalid` は構造上拒否する例。時刻・世代・誤宛先など形式上正しい異常入力は[実装計画の状態試験](IMPLEMENTATION_PLAN.md#tests)で別に検証する。
 
 正本は `ninjutsu/docs/protocol/v2/`。`TeleExistence_ROS2/docs/protocol/v2/` に同一版の仕様・計画・Schema・通信例を同梱する。片側だけの独自拡張を禁止する。改訂時は4ファイルを同時に照合し、版番号と双方の対応コミットをリリース記録に残す。実装済みの v2 と解釈が両立しない変更には新しいメジャー版を割り当てる。

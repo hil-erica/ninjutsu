@@ -5,7 +5,7 @@ import {decode, encode} from '../src/protocol/v2/wire'
 
 test('v2 shared examples, UTF-8 bounds and duplicate keys', () => {
   const examples = JSON.parse(readFileSync('docs/protocol/v2/examples.json','utf8'))
-  for (const p of [...examples.trace,...examples.mediaTrace,...examples.catalog]) {
+  for (const p of [...examples.trace,...examples.mediaTrace,...examples.catalog,...examples.catalogTrace]) {
     assert.deepEqual(decode(encode(p)),p)
   }
   for (const {packet} of examples.invalid) assert.equal(decode(JSON.stringify(packet)),undefined)

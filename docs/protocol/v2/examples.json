@@ -1,5 +1,5 @@
 {
-  "revision": "2.0-draft.1",
+  "revision": "2.1-draft.1",
   "trace": [
     {
       "v": 2,
@@ -757,7 +757,481 @@
       "payload": {"streamId":"00000000-0000-4000-8000-000000000102","code":"BAD_STREAM"}
     }
   ],
+  "catalogTrace": [
+    {
+      "v": 2,
+      "id": "00000000-0000-4000-8000-000000000400",
+      "type": "session.open",
+      "from": "op01",
+      "to": "MH1",
+      "room": "demo",
+      "memberId": "member-op",
+      "sessionId": "00000000-0000-4000-8000-000000000100",
+      "seq": 1,
+      "timestamp": 1800000000000,
+      "ttlMs": 3000,
+      "payload": {
+        "robotMemberId": "member-robot"
+      }
+    },
+    {
+      "v": 2,
+      "id": "00000000-0000-4000-8000-000000000401",
+      "type": "session.ready",
+      "from": "MH1",
+      "to": "op01",
+      "room": "demo",
+      "memberId": "member-robot",
+      "sessionId": "00000000-0000-4000-8000-000000000100",
+      "seq": 1,
+      "timestamp": 1800000000010,
+      "ttlMs": 3000,
+      "replyTo": "00000000-0000-4000-8000-000000000400",
+      "payload": {
+        "heartbeatMs": 1000,
+        "timeoutMs": 3000,
+        "dryRun": false
+      }
+    },
+    {
+      "v": 2,
+      "id": "00000000-0000-4000-8000-000000000402",
+      "type": "robot.capabilities",
+      "from": "MH1",
+      "to": "op01",
+      "room": "demo",
+      "memberId": "member-robot",
+      "sessionId": "00000000-0000-4000-8000-000000000100",
+      "seq": 2,
+      "timestamp": 1800000000020,
+      "ttlMs": 3000,
+      "payload": {
+        "revision": 1,
+        "commands": [
+          "gesture.play",
+          "operation.mode.set",
+          "catalog.get",
+          "catalog.play"
+        ],
+        "gestures": [
+          "nod"
+        ],
+        "hands": [],
+        "modes": [
+          "manual"
+        ],
+        "cameras": [
+          {
+            "cameraId": "front",
+            "role": "robot_camera"
+          }
+        ],
+        "speech": false,
+        "completion": false
+      }
+    },
+    {
+      "v": 2,
+      "id": "00000000-0000-4000-8000-000000000403",
+      "type": "state.snapshot",
+      "from": "MH1",
+      "to": "op01",
+      "room": "demo",
+      "memberId": "member-robot",
+      "sessionId": "00000000-0000-4000-8000-000000000100",
+      "seq": 3,
+      "timestamp": 1800000000030,
+      "ttlMs": 3000,
+      "payload": {
+        "revision": 1,
+        "mode": "manual",
+        "authority": "free",
+        "dryRun": false,
+        "streams": [],
+        "selected": null
+      }
+    },
+    {
+      "v": 2,
+      "id": "00000000-0000-4000-8000-000000000404",
+      "type": "catalog.get",
+      "from": "op01",
+      "to": "MH1",
+      "room": "demo",
+      "memberId": "member-op",
+      "sessionId": "00000000-0000-4000-8000-000000000100",
+      "seq": 2,
+      "timestamp": 1800000000040,
+      "ttlMs": 3000,
+      "payload": {}
+    },
+    {
+      "v": 2,
+      "id": "00000000-0000-4000-8000-000000000405",
+      "type": "catalog.page",
+      "from": "MH1",
+      "to": "op01",
+      "room": "demo",
+      "memberId": "member-robot",
+      "sessionId": "00000000-0000-4000-8000-000000000100",
+      "seq": 4,
+      "timestamp": 1800000000050,
+      "ttlMs": 3000,
+      "replyTo": "00000000-0000-4000-8000-000000000404",
+      "payload": {
+        "catalogId": "00000000-0000-4000-8000-000000000201",
+        "environment": "N2H.reception",
+        "motions": "unity",
+        "actions": "unity",
+        "total": 2,
+        "offset": 0,
+        "entries": [
+          {
+            "entryId": "00000000-0000-4000-8000-000000000202",
+            "kind": "motion",
+            "label": "nod",
+            "availability": "ready"
+          }
+        ]
+      }
+    },
+    {
+      "v": 2,
+      "id": "00000000-0000-4000-8000-000000000406",
+      "type": "catalog.get",
+      "from": "op01",
+      "to": "MH1",
+      "room": "demo",
+      "memberId": "member-op",
+      "sessionId": "00000000-0000-4000-8000-000000000100",
+      "seq": 3,
+      "timestamp": 1800000000060,
+      "ttlMs": 3000,
+      "payload": {
+        "catalogId": "00000000-0000-4000-8000-000000000201",
+        "offset": 1
+      }
+    },
+    {
+      "v": 2,
+      "id": "00000000-0000-4000-8000-000000000407",
+      "type": "catalog.page",
+      "from": "MH1",
+      "to": "op01",
+      "room": "demo",
+      "memberId": "member-robot",
+      "sessionId": "00000000-0000-4000-8000-000000000100",
+      "seq": 5,
+      "timestamp": 1800000000070,
+      "ttlMs": 3000,
+      "replyTo": "00000000-0000-4000-8000-000000000406",
+      "payload": {
+        "catalogId": "00000000-0000-4000-8000-000000000201",
+        "environment": "N2H.reception",
+        "motions": "unity",
+        "actions": "unity",
+        "total": 2,
+        "offset": 1,
+        "entries": [
+          {
+            "entryId": "00000000-0000-4000-8000-000000000203",
+            "kind": "action",
+            "label": "handsup",
+            "availability": "ready"
+          }
+        ]
+      }
+    },
+    {
+      "v": 2,
+      "id": "00000000-0000-4000-8000-000000000408",
+      "type": "control.acquire",
+      "from": "op01",
+      "to": "MH1",
+      "room": "demo",
+      "memberId": "member-op",
+      "sessionId": "00000000-0000-4000-8000-000000000100",
+      "seq": 4,
+      "timestamp": 1800000000080,
+      "ttlMs": 3000,
+      "payload": {}
+    },
+    {
+      "v": 2,
+      "id": "00000000-0000-4000-8000-000000000409",
+      "type": "control.granted",
+      "from": "MH1",
+      "to": "op01",
+      "room": "demo",
+      "memberId": "member-robot",
+      "sessionId": "00000000-0000-4000-8000-000000000100",
+      "seq": 6,
+      "timestamp": 1800000000090,
+      "ttlMs": 3000,
+      "replyTo": "00000000-0000-4000-8000-000000000408",
+      "payload": {
+        "controlId": "00000000-0000-4000-8000-000000000101",
+        "leaseMs": 5000
+      }
+    },
+    {
+      "v": 2,
+      "id": "00000000-0000-4000-8000-000000000410",
+      "type": "catalog.play",
+      "from": "op01",
+      "to": "MH1",
+      "room": "demo",
+      "memberId": "member-op",
+      "sessionId": "00000000-0000-4000-8000-000000000100",
+      "seq": 5,
+      "timestamp": 1800000000100,
+      "ttlMs": 500,
+      "controlId": "00000000-0000-4000-8000-000000000101",
+      "payload": {
+        "catalogId": "00000000-0000-4000-8000-000000000201",
+        "entryId": "00000000-0000-4000-8000-000000000202",
+        "kind": "motion"
+      }
+    },
+    {
+      "v": 2,
+      "id": "00000000-0000-4000-8000-000000000411",
+      "type": "command.result",
+      "from": "MH1",
+      "to": "op01",
+      "room": "demo",
+      "memberId": "member-robot",
+      "sessionId": "00000000-0000-4000-8000-000000000100",
+      "seq": 7,
+      "timestamp": 1800000000110,
+      "ttlMs": 3000,
+      "replyTo": "00000000-0000-4000-8000-000000000410",
+      "payload": {
+        "status": "accepted",
+        "code": "OK",
+        "sentCount": 0,
+        "failedIndex": -1
+      }
+    },
+    {
+      "v": 2,
+      "id": "00000000-0000-4000-8000-000000000412",
+      "type": "command.result",
+      "from": "MH1",
+      "to": "op01",
+      "room": "demo",
+      "memberId": "member-robot",
+      "sessionId": "00000000-0000-4000-8000-000000000100",
+      "seq": 8,
+      "timestamp": 1800000000120,
+      "ttlMs": 3000,
+      "replyTo": "00000000-0000-4000-8000-000000000410",
+      "payload": {
+        "status": "sent",
+        "code": "OK",
+        "sentCount": 1,
+        "failedIndex": -1
+      }
+    },
+    {
+      "v": 2,
+      "id": "00000000-0000-4000-8000-000000000413",
+      "type": "catalog.play",
+      "from": "op01",
+      "to": "MH1",
+      "room": "demo",
+      "memberId": "member-op",
+      "sessionId": "00000000-0000-4000-8000-000000000100",
+      "seq": 6,
+      "timestamp": 1800000000130,
+      "ttlMs": 500,
+      "controlId": "00000000-0000-4000-8000-000000000101",
+      "payload": {
+        "catalogId": "00000000-0000-4000-8000-000000000201",
+        "entryId": "00000000-0000-4000-8000-000000000203",
+        "kind": "action"
+      }
+    },
+    {
+      "v": 2,
+      "id": "00000000-0000-4000-8000-000000000414",
+      "type": "command.result",
+      "from": "MH1",
+      "to": "op01",
+      "room": "demo",
+      "memberId": "member-robot",
+      "sessionId": "00000000-0000-4000-8000-000000000100",
+      "seq": 9,
+      "timestamp": 1800000000140,
+      "ttlMs": 3000,
+      "replyTo": "00000000-0000-4000-8000-000000000413",
+      "payload": {
+        "status": "accepted",
+        "code": "OK",
+        "sentCount": 0,
+        "failedIndex": -1
+      }
+    },
+    {
+      "v": 2,
+      "id": "00000000-0000-4000-8000-000000000415",
+      "type": "command.result",
+      "from": "MH1",
+      "to": "op01",
+      "room": "demo",
+      "memberId": "member-robot",
+      "sessionId": "00000000-0000-4000-8000-000000000100",
+      "seq": 10,
+      "timestamp": 1800000000150,
+      "ttlMs": 3000,
+      "replyTo": "00000000-0000-4000-8000-000000000413",
+      "payload": {
+        "status": "sent",
+        "code": "OK",
+        "sentCount": 1,
+        "failedIndex": -1
+      }
+    },
+    {
+      "v": 2,
+      "id": "00000000-0000-4000-8000-000000000416",
+      "type": "catalog.changed",
+      "from": "MH1",
+      "to": "op01",
+      "room": "demo",
+      "memberId": "member-robot",
+      "sessionId": "00000000-0000-4000-8000-000000000100",
+      "seq": 11,
+      "timestamp": 1800000000160,
+      "ttlMs": 3000,
+      "payload": {}
+    },
+    {
+      "v": 2,
+      "id": "00000000-0000-4000-8000-000000000417",
+      "type": "catalog.play",
+      "from": "op01",
+      "to": "MH1",
+      "room": "demo",
+      "memberId": "member-op",
+      "sessionId": "00000000-0000-4000-8000-000000000100",
+      "seq": 7,
+      "timestamp": 1800000000170,
+      "ttlMs": 500,
+      "controlId": "00000000-0000-4000-8000-000000000101",
+      "payload": {
+        "catalogId": "00000000-0000-4000-8000-000000000201",
+        "entryId": "00000000-0000-4000-8000-000000000202",
+        "kind": "motion"
+      }
+    },
+    {
+      "v": 2,
+      "id": "00000000-0000-4000-8000-000000000418",
+      "type": "command.result",
+      "from": "MH1",
+      "to": "op01",
+      "room": "demo",
+      "memberId": "member-robot",
+      "sessionId": "00000000-0000-4000-8000-000000000100",
+      "seq": 12,
+      "timestamp": 1800000000180,
+      "ttlMs": 3000,
+      "replyTo": "00000000-0000-4000-8000-000000000417",
+      "payload": {
+        "status": "rejected",
+        "code": "STALE_CATALOG",
+        "sentCount": 0,
+        "failedIndex": -1
+      }
+    }
+  ],
   "invalid": [
+    {
+      "name": "CATALOG_OFFSET_ONLY",
+      "packet": {
+        "v": 2,
+        "id": "00000000-0000-4000-8000-000000000404",
+        "type": "catalog.get",
+        "from": "op01",
+        "to": "MH1",
+        "room": "demo",
+        "memberId": "member-op",
+        "sessionId": "00000000-0000-4000-8000-000000000100",
+        "seq": 2,
+        "timestamp": 1800000000040,
+        "ttlMs": 3000,
+        "payload": {
+          "offset": 1
+        }
+      }
+    },
+    {
+      "name": "CATALOG_NO_AUTH",
+      "packet": {
+        "v": 2,
+        "id": "00000000-0000-4000-8000-000000000410",
+        "type": "catalog.play",
+        "from": "op01",
+        "to": "MH1",
+        "room": "demo",
+        "memberId": "member-op",
+        "sessionId": "00000000-0000-4000-8000-000000000100",
+        "seq": 5,
+        "timestamp": 1800000000100,
+        "ttlMs": 500,
+        "payload": {
+          "catalogId": "00000000-0000-4000-8000-000000000201",
+          "entryId": "00000000-0000-4000-8000-000000000202",
+          "kind": "motion"
+        }
+      }
+    },
+    {
+      "name": "CATALOG_INLINE_NAME",
+      "packet": {
+        "v": 2,
+        "id": "00000000-0000-4000-8000-000000000410",
+        "type": "catalog.play",
+        "from": "op01",
+        "to": "MH1",
+        "room": "demo",
+        "memberId": "member-op",
+        "sessionId": "00000000-0000-4000-8000-000000000100",
+        "seq": 5,
+        "timestamp": 1800000000100,
+        "ttlMs": 500,
+        "controlId": "00000000-0000-4000-8000-000000000101",
+        "payload": {
+          "catalogId": "00000000-0000-4000-8000-000000000201",
+          "entryId": "00000000-0000-4000-8000-000000000202",
+          "kind": "motion",
+          "name": "nod"
+        }
+      }
+    },
+    {
+      "name": "CATALOG_KIND",
+      "packet": {
+        "v": 2,
+        "id": "00000000-0000-4000-8000-000000000410",
+        "type": "catalog.play",
+        "from": "op01",
+        "to": "MH1",
+        "room": "demo",
+        "memberId": "member-op",
+        "sessionId": "00000000-0000-4000-8000-000000000100",
+        "seq": 5,
+        "timestamp": 1800000000100,
+        "ttlMs": 500,
+        "controlId": "00000000-0000-4000-8000-000000000101",
+        "payload": {
+          "catalogId": "00000000-0000-4000-8000-000000000201",
+          "entryId": "00000000-0000-4000-8000-000000000202",
+          "kind": "other"
+        }
+      }
+    },
     {
       "name": "VERSION",
       "packet": {

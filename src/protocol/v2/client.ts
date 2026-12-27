@@ -2,6 +2,7 @@ import type { Sender } from '../../control/route'
 import type { Operation } from '../v1/operations'
 import { decode, encode, fresh, type Packet, type Stream, type Region } from './wire'
 import { intent } from './intent'
+import { Catalog, type Entry } from './catalog'
 
 type Ports = {
   id: () => string | undefined
@@ -18,18 +19,20 @@ export type Link = {
   snapshots: Map<string, number>; streams: Stream[]; dryRun: boolean; mode: string
   overlays: Map<string, { regions: Region[]; until: number }>
   results: Map<string, number>
+  catalog: Catalog
+  playback?: { id:string; label:string }
   question?: { id: string; label: string; options: {id: string; label: string}[]; until: number }
   drag?: string; analog: Map<string,string>
 }
 function link(peer: Sender, robot: string, session: string): Link {
   return {peer, robot, session, seq:0, incoming:0, ready:false, expires:Date.now()+3000,
     heartbeat:0, renewal:0, until:0, pendingUntil:0, command:'接続中', commands:[], gestures:[], modes:[],
-    snapshots:new Map(), streams:[], dryRun:true, mode:'', overlays:new Map(), results:new Map(), analog:new Map()}
+    catalog:new Catalog(), snapshots:new Map(), streams:[], dryRun:true, mode:'', overlays:new Map(), results:new Map(), analog:new Map()}
 }
 
 const responses = new Set(['session.ready','session.alive','session.close','control.granted',
   'control.denied','control.revoked','state.snapshot','robot.capabilities','overlay.update',
-  'dialog.request','dialog.closed','command.result','error'])
+  'dialog.request','dialog.closed','command.result','error','catalog.page','catalog.changed'])
 
 export class V2Client {
   readonly links = new Map<number, Link>()
@@ -75,6 +78,19 @@ export class V2Client {
     if (!this.robot && l.ready && this.links.get(l.peer.generation) === l) this.write(l,'state.get',{})
   }
 
+  loadCatalog(l: Link) {
+    if (this.robot || !l.ready || !l.commands.includes('catalog.get') || Date.now() >= l.expires ||
+        this.links.get(l.peer.generation) !== l) return
+    l.catalog.load(payload => this.write(l,'catalog.get',payload))
+    this.ports.change()
+  }
+
+  play(l: Link, item: Entry) {
+    const source = l.catalog.current
+    if (!source || l.playback || l.dryRun || item.availability !== 'ready' || !source.entries.includes(item)) return false
+    return this.command(l,'catalog.play',{catalogId:source.catalogId,entryId:item.entryId,kind:item.kind})
+  }
+
   acquire(l: Link) {
     if (this.robot || !l.ready || l.control || l.grant || Date.now() >= l.expires ||
         this.links.get(l.peer.generation) !== l) return
@@ -100,6 +116,7 @@ export class V2Client {
   detach(l: Link, reason: 'close'|'suspended'|'ended'|'replaced') {
     if (this.links.get(l.peer.generation) !== l) return
     this.links.delete(l.peer.generation)
+    l.catalog.clear()
     if (l.results.size) this.unknown.add(l.robot)
     this.closed.set(l.session, Date.now() + 31000)
     this.clear(l)
@@ -147,12 +164,21 @@ export class V2Client {
         l.pendingUntil = l.until
         l.renewal = now + 2000
       }
+      if (l.catalog.pending && now >= l.catalog.pending.until) {
+        l.catalog.clear('応答なし')
+        this.ports.change()
+      }
       if (l.question && now >= l.question.until) { l.question = undefined; this.ports.change() }
       for (const [key, o] of l.overlays) {
         if (now >= o.until) { l.overlays.delete(key); this.ports.change() }
       }
       for (const [id, end] of l.results) {
-        if (now >= end) { l.results.delete(id); l.command = '結果不明'; this.ports.change() }
+        if (now >= end) {
+          l.results.delete(id)
+          if (l.playback?.id === id) l.playback = undefined
+          l.command = '結果不明'
+          this.ports.change()
+        }
       }
     }
   }
@@ -250,6 +276,14 @@ export class V2Client {
         l.commands = data.commands as string[]
         l.gestures = data.gestures as string[]
         l.modes = data.modes as string[]
+        if (!l.commands.includes('catalog.get')) l.catalog.clear()
+        else if (!l.catalog.current && !l.catalog.pending && !l.catalog.error) this.loadCatalog(l)
+        break
+      case 'catalog.changed':
+        this.loadCatalog(l)
+        break
+      case 'catalog.page':
+        l.catalog.receive(p,payload => this.write(l,'catalog.get',payload))
         break
       case 'state.snapshot':
         l.mode = String(data.mode)
@@ -275,18 +309,36 @@ export class V2Client {
         if (!p.replyTo || !l.results.has(p.replyTo)) return
         if (data.status !== 'accepted') l.results.delete(p.replyTo)
         l.command = String(data.status)+' / '+String(data.code)
+        if (l.playback?.id === p.replyTo) {
+          l.command = l.playback.label+' · '+l.command
+          if (data.status !== 'accepted') l.playback = undefined
+          if (data.code === 'STALE_CATALOG') this.loadCatalog(l)
+        }
         break
-      case 'error': l.command = String(data.code); break
+      case 'error':
+        if (l.catalog.pending && p.replyTo === l.catalog.pending.id) {
+          l.catalog.receive(p,payload => this.write(l,'catalog.get',payload))
+        } else l.command = String(data.code)
+        break
     }
   }
 
   command(l: Link, type: string, payload: Packet['payload'], replyTo?: string) {
     if (this.robot || !l.ready || !l.control || Date.now() >= Math.min(l.expires,l.until) ||
         !l.commands.includes(type) || this.links.get(l.peer.generation) !== l) return false
+    const entry = type === 'catalog.play' && l.catalog.current?.entries.find(e =>
+      e.entryId === payload.entryId && e.kind === payload.kind && e.availability === 'ready')
+    if (type === 'catalog.play' && (!entry || payload.catalogId !== l.catalog.current?.catalogId ||
+        l.playback || l.dryRun)) return false
     const id = this.write(l,type,payload,true,replyTo)
     if (id) {
       this.unknown.delete(l.robot)
       l.results.set(id,Date.now()+3500)
+      if (entry) {
+        l.playback = {id,label:entry.label}
+        l.command = entry.label+' · 送信中'
+        this.ports.change()
+      }
     }
     return !!id
   }

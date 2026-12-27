@@ -9,7 +9,7 @@
 | 工程 | 実装と確認状況 |
 | --- | --- |
 | V2-0 | 変更前の比較基準は ninjutsu `1928613`、TeleExistence_ROS2 `de5e608`。v1 互換70件・単体122件・ブラウザ50件、ROS 2 単体28件と模擬5系統。旧データを維持。 |
-| V2-1 | 40型の JSON Schema。共通正常47例・異常13例、重複キー・長さ・版の検査。制御は Ajv と Python jsonschema、映像の受信は C++ JsonCpp。 |
+| V2-1 | 44型の JSON Schema。従来の正常47例に一覧の19例を追加。構造異常17例、重複キー・長さ・版の検査。制御は Ajv と Python jsonschema、映像の受信は C++ JsonCpp。 |
 | V2-2 | 1機体1所有者。Room、機体、参加者、購読世代、通話、WSS、申請と許可 ID を照合。未承認、競合、古い許可、再接続、時計未確認、通知欠落を試験。 |
 | V2-3 | Windows のブラウザ2画面 → ローカル WebRTC → WSL の WSS → ROS 2 → 既存の MiracleHuman 制御サービス → 模擬 TCP 受信器。うなずき1行と `sent` 表示、通話終了時の失効を確認。2機体の宛先分離は配送単体試験、異なる宛先と2人の競合は TLS 結合試験で確認。 |
 | V2-4 | VP8/VP9 と Opus 有無、分割、2ポート同時、再接続、誤申告、早過ぎるバイナリを試験。上記ブラウザ結合でも制御と同時に 640×360 の `bgr8` を受信。 |
@@ -98,3 +98,31 @@ Remove-Item Env:NINJUTSU_V2_LOOPBACK
 ```
 
 ブラウザ側の合格と ROS 2 側の `V2 BROWSER PASS` を両方確認する。運用切替は[段階導入・復旧](IMPLEMENTATION_PLAN.md#rollout)に従う。v1 に戻す場合は権限を解除し、v2 のブラウザ配信と受信ノードを終了してから、両端の版指定を v1 にそろえて再起動する。
+
+<a id="catalog"></a>
+## 動作一覧とブラウザの登録
+
+1. `getactions` 対応の MiracleHuman をビルドして起動する。既存の配布用 exe を使う場合は対応を確認する。Unity の制御ポートに `getmotions`、`getactions` を順番に改行付きで送ると、各1行で応答する。旧版の未対応応答ではモーションだけが利用できる。
+2. ROS 2 の `teleexistence_interfaces`、`teleexistence`、`teleexistence_bringup` を一緒に再ビルドし、同じ install を使う。制御用 YAML に下記を追加する。ホストは ROS 2 から見た Unity のアドレスに置き換え、WorldTracker の送信先と一致させる。WSL の場合、Windows 上の Unity のアドレスは環境によって異なる。
+
+```yaml
+v2_catalog:
+  host: 127.0.0.1
+  state_port: 9100
+  control_port: 21000
+  environments:
+    N2H.reception:
+      motion: [nod, nono, head_roll_left]
+      action: [greeting, handsup, bothhand_base, bye_right]
+    N2H.teleope:
+      motion: [nod]
+      action: [bothhand_base]
+```
+
+3. 既存の v2 制御 launch で上記の設定ファイルを指定する。初期値は一覧無効。環境名は `Iam=` と完全一致させる。各リストは実行許可で、空配列は閲覧のみ。単独で実行可能と確認した名前だけ許可する。隔離試験では `['*']` で当該種別の全登録名を許可できるが、対象指定や副作用の有無は自動判別しない。
+4. 影分身で対象機体に接続し「動作を管理」を開く。種別を選び名前で検索し、行を選択して「登録」を押す。先頭4件は通常画面からも実行可能。「登録済み」で全登録の表示と解除ができる。保存はブラウザ・オリジン・機体・環境単位。保存した名前は同じブラウザの利用者間で共有される。
+5. 閲覧・登録には操作権もカメラも不要。実行には `dry_run:=false` とローカル承認が必要。実機出力を無効化した検証環境で、実行時に1件だけ送信されることを確認する。`sent` は TCP 書込みまでの結果。再取得は現在の確定済み一覧を返し、非同期の再照会で変化があれば自動更新する。
+
+**切り分け**　一覧が出なければ v2 の版、設定の有無、両ポート、環境名、照会先との通信を確認する。アクションだけ取得不可なら Unity の更新状況を確認する。許可対象外・同名・古い登録は実行できない。接続先やポリシー変更後は両 ROS ノードを同じ設定で再起動して操作権を取り直す。復旧は `v2_catalog` を省いて従来の v2 に戻す。
+
+**確認記録**　Unity 2021.3.45f2 の検証用プレイヤー（Mono、実機出力なし）と WSL Humble、ローカルのテスト用 Room・実 WebRTC・制御 WSS で確認。`N2H.reception` では151モーションと53アクションを取得した。2回の通話で各7ページ。初回に3件を登録し、再接続後に `playmotion=nod`、`playaction=handsup`、`playaction=bothhand_base` を各1行送信。頭部の前傾と両手の挙上・復帰を状態配信で確認した。切断時に操作権が失効した。別途、同じ ROS 2 の一覧取得処理を維持して Unity を `N2H.teleope` で再起動した。105モーション・32アクションを取得し、`handsup` の消失、`bothhand_base` の新 ID への切替、旧 ID の拒否を確認した。切替後の機体への動作送信、実 SkyWay と実機は対象外。

@@ -96,6 +96,13 @@ test('v2 | separate browser peers, approval, nod once, Close with bridge still o
     finally { await control.close() }
   })
 
+test('v2 | save a favorite, reconnect, execute once with current ID and remove it',
+  async ({ context, page, baseURL }) => {
+    const control = await createReceiver(baseURL, '/v2/control')
+    try { await verifyPair(context, page, baseURL, {...control,catalog:true}, false, true) }
+    finally { await control.close() }
+  })
+
 // Optional end-to-end run against the isolated control_v2_probe.py --browser fixture.
 if (process.env.NINJUTSU_V2_LOOPBACK) test.describe('v2 ROS loopback', () => {
   const args = process.env.NINJUTSU_V2_LOOPBACK
@@ -109,7 +116,9 @@ if (process.env.NINJUTSU_V2_LOOPBACK) test.describe('v2 ROS loopback', () => {
 })
 
 function simulateGateway(control, commands) {
-  const trace = JSON.parse(readFileSync('docs/protocol/v2/examples.json', 'utf8')).trace
+  const examples = JSON.parse(readFileSync('docs/protocol/v2/examples.json', 'utf8'))
+  const trace = control.catalog ? examples.catalogTrace : examples.trace
+  const pages = trace.filter(t=>t.type === 'catalog.page').map(t=>t.payload)
   control.server.on('connection', ws => {
     expect(ws.protocol).toBe('teleexistence.control.v2')
     let seq = 0, memberId
@@ -125,11 +134,26 @@ function simulateGateway(control, commands) {
       switch (p.type) {
         case 'session.open':
           memberId = p.payload.robotMemberId
+          if (control.catalog) {
+            const generation = crypto.randomUUID()
+            for (const page of pages) {
+              page.catalogId = generation
+              page.entries[0].entryId = crypto.randomUUID()
+            }
+          }
           reply('session.ready')
           reply('robot.capabilities', undefined, false)
           break
-        case 'session.heartbeat': reply('session.alive'); break
+        case 'session.heartbeat': reply('session.alive',{}); break
         case 'control.acquire': case 'control.renew': reply('control.granted'); break
+        case 'catalog.get':
+          expect(control.catalog).toBe(true)
+          reply('catalog.page',pages[p.payload.offset ?? 0])
+          break
+        case 'catalog.play':
+          expect(p.payload).toEqual({catalogId:pages[1].catalogId,kind:'action',entryId:pages[1].entries[0].entryId})
+          for (const r of trace.filter(t=>t.type==='command.result').slice(0,2)) reply(r.type,r.payload)
+          break
         case 'gesture.play':
           expect(p.payload).toEqual({name:'nod'})
           for (const r of trace.filter(t => t.type === 'command.result')) reply(r.type,r.payload)
@@ -255,6 +279,33 @@ async function verifyPair(context, page, baseURL, control, devices, v2 = false) 
     const panel = page.locator('.v2-controls')
     const btn = name => panel.getByRole('button', {name, exact:true})
     await btn('接続').click({timeout:6000})
+    if (control.catalog) {
+      const dialog = page.getByRole('dialog',{name:'動作の管理'})
+      const quick = btn('アクション handsup を実行')
+      await btn('動作を管理 · 0').click()
+      await dialog.getByPlaceholder('動作名を検索').fill('hands')
+      await dialog.getByLabel('動作一覧').selectOption({index:0})
+      await expect(dialog.getByRole('button',{name:'実行'})).toBeDisabled()
+      await dialog.getByRole('button',{name:'登録',exact:true}).click()
+      await dialog.getByRole('button',{name:'閉じる'}).click()
+      await expect(quick).toBeDisabled()
+      expect(commands).not.toContain('catalog.play')
+      await btn('切断').click()
+      await btn('接続').click()
+      await expect(quick).toBeDisabled()
+      await btn('操作権を申請').click()
+      await quick.click()
+      await expect(panel).toContainText('handsup · sent / OK')
+      await btn('動作を管理 · 1').click()
+      await dialog.getByLabel('動作の種類').selectOption('saved')
+      await dialog.getByLabel('動作一覧').selectOption({index:0})
+      await dialog.getByRole('button',{name:'登録解除'}).click()
+      await dialog.getByRole('button',{name:'閉じる'}).click()
+      await expect(quick).toHaveCount(0)
+      expect(commands.filter(c=>c==='catalog.play')).toHaveLength(1)
+      expect(errors).toEqual([])
+      return
+    }
     await btn('操作権を申請').click({timeout:6000})
     await btn('nod').click({timeout:6000})
     await expect(panel).toContainText('sent / OK')

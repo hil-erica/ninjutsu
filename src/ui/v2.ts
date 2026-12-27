@@ -1,5 +1,6 @@
 import type { Workspace } from '../app/workspace'
 import { element } from './dom'
+import { catalogUI } from './catalog'
 
 export function bindV2() {
   const panel = document.createElement('section')
@@ -10,14 +11,18 @@ export function bindV2() {
   let rendered = ''
   let current: Workspace | undefined
 
-  return function refresh(app?: Workspace) {
+  const picker = catalogUI(()=>{ rendered = ''; refresh(current) })
+  return refresh
+  function refresh(app?: Workspace) {
     const hub = app?.v2
+    picker.sync(hub)
     panel.hidden = !hub || !app?.recipients.length
     if (!app || !hub) { rendered=''; current=undefined; return }
     const snapshot = JSON.stringify([app.socketState, app.recipients.map(peer => {
       const l = hub.links.get(peer.generation)
       return [peer.generation, l?.session, l?.control, l?.grant, l?.command, l?.mode, l?.question?.id,
-        l?.gestures,l?.modes,l?.commands,l?.ready,l?.dryRun]
+        l?.gestures,l?.modes,l?.commands,l?.ready,l?.dryRun,
+        l?.catalog.current?.catalogId,!!l?.catalog.pending,l?.catalog.error,l?.playback?.id]
     })])
     if (app===current && rendered===snapshot) return
     current = app
@@ -45,6 +50,7 @@ export function bindV2() {
       row.append(l.robot+' · '+(l.dryRun?'DRY RUN · ':'')+l.mode+' · '+l.command+' ')
       if (!l.ready) continue
       button('状態更新',()=>hub.refresh(l))
+      picker.row(row,hub,l)
       if (!l.control) {
         if (!l.grant) button('操作権を申請',()=>hub.acquire(l))
         button('切断',()=>{hub.detach(l,'close');refresh(app)})

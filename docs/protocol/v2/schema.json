@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "ninjutsu / TeleExistence_ROS2 2.0-draft.1",
+  "title": "ninjutsu / TeleExistence_ROS2 2.1-draft.1",
   "type": "object",
   "additionalProperties": false,
   "required": ["v","id","type","from","to","sessionId","seq","timestamp","ttlMs","payload"],
@@ -21,6 +21,239 @@
     "payload": {"type":"object"}
   },
   "oneOf": [
+    {
+      "type": "object",
+      "required": [
+        "type",
+        "payload",
+        "room",
+        "memberId"
+      ],
+      "properties": {
+        "type": {
+          "const": "catalog.get"
+        },
+        "payload": {
+          "oneOf": [
+            {
+              "type": "object",
+              "maxProperties": 0
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "catalogId",
+                "offset"
+              ],
+              "properties": {
+                "catalogId": {
+                  "$ref": "#/definitions/uuid"
+                },
+                "offset": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 4095
+                }
+              }
+            }
+          ]
+        },
+        "room": {
+          "$ref": "#/definitions/token"
+        },
+        "memberId": {
+          "$ref": "#/definitions/token"
+        },
+        "controlId": false,
+        "replyTo": false
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "type",
+        "payload",
+        "room",
+        "memberId",
+        "replyTo"
+      ],
+      "properties": {
+        "type": {
+          "const": "catalog.page"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "catalogId",
+            "environment",
+            "motions",
+            "actions",
+            "offset",
+            "total",
+            "entries"
+          ],
+          "properties": {
+            "catalogId": {
+              "$ref": "#/definitions/uuid"
+            },
+            "environment": {
+              "$ref": "#/definitions/token"
+            },
+            "motions": {
+              "enum": [
+                "unity",
+                "unavailable"
+              ]
+            },
+            "actions": {
+              "enum": [
+                "unity",
+                "unavailable"
+              ]
+            },
+            "offset": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4095
+            },
+            "total": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4096
+            },
+            "entries": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "entryId",
+                  "kind",
+                  "label",
+                  "availability"
+                ],
+                "properties": {
+                  "entryId": {
+                    "$ref": "#/definitions/uuid"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "motion",
+                      "action"
+                    ]
+                  },
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 96,
+                    "pattern": "^[^\\u0000-\\u001f\\u007f;=/]+$"
+                  },
+                  "availability": {
+                    "type": "string",
+                    "enum": [
+                      "ready",
+                      "blocked",
+                      "requiresTarget",
+                      "unverified",
+                      "ambiguous"
+                    ]
+                  }
+                }
+              },
+              "maxItems": 32
+            }
+          }
+        },
+        "room": {
+          "$ref": "#/definitions/token"
+        },
+        "memberId": {
+          "$ref": "#/definitions/token"
+        },
+        "replyTo": {
+          "$ref": "#/definitions/uuid"
+        },
+        "controlId": false
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "type",
+        "payload",
+        "room",
+        "memberId"
+      ],
+      "properties": {
+        "type": {
+          "const": "catalog.changed"
+        },
+        "payload": {
+          "type": "object",
+          "maxProperties": 0
+        },
+        "room": {
+          "$ref": "#/definitions/token"
+        },
+        "memberId": {
+          "$ref": "#/definitions/token"
+        },
+        "controlId": false,
+        "replyTo": false
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "type",
+        "payload",
+        "room",
+        "memberId",
+        "controlId"
+      ],
+      "properties": {
+        "type": {
+          "const": "catalog.play"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "catalogId",
+            "entryId",
+            "kind"
+          ],
+          "properties": {
+            "catalogId": {
+              "$ref": "#/definitions/uuid"
+            },
+            "entryId": {
+              "$ref": "#/definitions/uuid"
+            },
+            "kind": {
+              "type": "string",
+              "enum": [
+                "motion",
+                "action"
+              ]
+            }
+          }
+        },
+        "room": {
+          "$ref": "#/definitions/token"
+        },
+        "memberId": {
+          "$ref": "#/definitions/token"
+        },
+        "controlId": {
+          "$ref": "#/definitions/uuid"
+        },
+        "replyTo": false
+      }
+    },
     {
       "type": "object",
       "required": ["type","payload","room","memberId"],
@@ -792,7 +1025,8 @@
         "OPERATOR_REVOKED",
         "ROBOT_ERROR",
         "BAD_STREAM",
-        "CANCELLED"
+        "CANCELLED",
+        "STALE_CATALOG"
       ]
     },
     "camera": {
