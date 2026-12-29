@@ -343,7 +343,7 @@ G は操作権のある相手に `dialog.request{description, options, timeoutMs
 1. **開始準備**　R は対象トラックの新しいフレームを確認し、対応する `cameraId` と実際に公開した `publicationId` を確定する。録画・配信用の MediaRecorder は分ける。カメラ準備は WSS 接続前に行い、準備待ちを受信側のフレーム停止時間に含めない。
 2. **申告**　R は映像 WSS の最初のテキストに `media.open` を送る。`from=bridge, to=robotId`、毎回新しい `sessionId=payload.streamId` を使う。この WSS では `room` と `memberId` を送らない。制御 WSS へ WebM を送らない。
 3. **照合**　M は機体、待受ポートの配備表、役割、カメラ ID、同一カメラの使用中接続、対応形式、許容寸法を照合する。一致時は `media.ready{streamId,maxChunkBytes}` を `replyTo=open.id` で返す。方向は `robotId → bridge`。不一致は `media.error` と切断。破損して相手を識別できなければ切断のみ。
-4. **配信**　R は `ready` を受けてから MediaRecorder を起動し、WebM ヘッダーから順序どおりバイナリで送る。制御 JSON をバイナリに混ぜない。M は `appsrc → matroskademux → decodebin → videoconvert → appsink` を直接使用。音声トラックは破棄し、画像を `bgr8` で発行する。旧 UDP プロキシ、`gscam2` は使わない。
+4. **配信**　R は `ready` を受けてから MediaRecorder を起動し、WebM ヘッダーから順序どおりバイナリで送る。制御 JSON をバイナリに混ぜない。M は `appsrc → matroskademux → vp8dec / vp9dec → videoconvert → appsink` を直接使用。実トラックの形式でデコーダーを選択し、`media.open` の宣言と照合する。音声トラックは破棄し、画像を `bgr8`、Reliable / Volatile で発行する。旧 UDP プロキシ、`gscam2` は使わない。
 5. **監視**　M は実際の codec・寸法・音声有無も照合する。準備応答までと `ready` 後の初回画像・連続無画像の上限はそれぞれ3秒を初期案とする。送信待ちと1メッセージは各4 MiB、復号前キューは8 MiB を初期上限とする。上限超過や不正な形式では当該配信を停止する。復号前の断片を任意に捨てない。復号後の古い画像は捨ててよい。
 6. **停止・再開**　停止は当該 WSS の Close で通知。M は接続断、タイムアウト、エラー時に有効性と確認状態を破棄し、G は対象ストリームの選択・枠を消す。再接続、ソース・解像度・公開 ID の変更時は新しい `streamId` で先頭から再開する。`media.error` の配信が失敗しても失効させる。
 

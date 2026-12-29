@@ -1,38 +1,32 @@
-# 00　影分身の資料案内
+# 00　初回の操作チェックリスト
 
-**初めて操作する方は [01　統合操作マニュアル](01_USER_GUIDE.md#start) から始めてください。** 映像がすでに届いている場合は [操作接続](01_USER_GUIDE.md#connect) に進みます。配布ZIPでは `USER_GUIDE.html` を開いてください。
+[ドキュメント一覧](README.md) ｜ [画面付き操作マニュアル](01_USER_GUIDE.md) ｜ [困ったとき](01_USER_GUIDE.md#help)
 
-## 操作する
-
-| 順番 | やること | 次に進む目安 |
-| --- | --- | --- |
-| 1 | [起動方法を選ぶ](01_USER_GUIDE.md#start) → [初期設定と入室](01_USER_GUIDE.md#setup) | SkyWayまたはLANに参加した |
-| 2 | [通話と操作接続](01_USER_GUIDE.md#connect) → [映像と音声](01_USER_GUIDE.md#video) | 相手の映像が動き、操作可能と表示された |
-| 3 | [3DViewer](01_USER_GUIDE.md#viewer) → [投影と画角](01_USER_GUIDE.md#camera) | 選んだ人に視線が向き、選択を解除できた |
-| 4 | [動作一覧](01_USER_GUIDE.md#catalog) → [動作ホイール](01_USER_GUIDE.md#wheel) → [表情と動作セット](01_USER_GUIDE.md#performance) | よく使う動作と戻す動作を保存した |
-| 5 | [発話・共有・録画](01_USER_GUIDE.md#tools) → [終了手順](01_USER_GUIDE.md#stop) | 操作を止めて退出した |
-
-**別PCやGitHub PagesとLANの間で設定を移す**　[10章　動作設定のJSON](01_USER_GUIDE.md#profiles) で、ホイール・登録済み動作・動作セットをまとめて移せます。
-
-途中で困ったら、[症状別の確認表](01_USER_GUIDE.md#help) を開きます。
+初めて接続するときは上から順に進む．実機を使う前に[模擬操作](../README.md#quick-start)を試し，現場の停止方法を確認する．
 
 ## 環境を準備する
 
-使用する構成の行を選びます。ローカル版・Pages・LANのすべてを用意する必要はありません。
+- [ ] [接続構成](README.md#接続環境を準備する)を選んだ．[起動方法](01_USER_GUIDE.md#start)と相手のユーザー ID，Room，操作する機体を確認した．
+- [ ] [初期設定](01_USER_GUIDE.md#setup)で送信する機器を確認した．Room 共有時に誰が操作するかを決めた．
 
-| 目的 | 読む順序 |
-| --- | --- |
-| Windowsで手元の機器やSkyWayを試す | [02　Windowsローカル版](02_LOCAL.md) → [01　操作手順](01_USER_GUIDE.md#setup) |
-| GitHub Pagesを配布する | [03　Pages設定と公開前の確認](03_PAGES.md) → [01　操作者の起動方法](01_USER_GUIDE.md#start) |
-| SkyWayを使えないLANで運用する | [LAN 01　配布と起動](lan/01_RUNBOOK.md) → [LAN 04　確認済みの範囲](lan/04_VERIFICATION.md) |
-| ROS 2とUnityを接続する | [v2の資料案内](protocol/v2/00_INDEX.md) → [起動と検証](protocol/v2/RUNBOOK.md) → [人物再生と視線](protocol/v2/GAZE.md) |
+## 操作する
+
+| 順序 | 画面で行うこと | 次に進む目安 |
+| --- | --- | --- |
+| 1 | [入室と通話](01_USER_GUIDE.md#connect) | Ready の後に相手へ Call し，受信映像が動く |
+| 2 | [操作設定で接続](01_USER_GUIDE.md#connect) | 対象機体に「操作可能」と表示される |
+| 3 | [3DViewer で視線を送る](01_USER_GUIDE.md#viewer) | 人物を選んで視線を確認し，「選択解除」で追従が止まる |
+| 4 | [動作を登録](01_USER_GUIDE.md#catalog)して[ホイール](01_USER_GUIDE.md#wheel)で実行 | 戻す動作も含めて割り当て，映像で結果を確認できる |
+| 5 | [操作を終了](01_USER_GUIDE.md#stop) | 動作・録画・配信を止め，切断・退出した |
+
+映像だけを受け取れる場合は，[接続状態の確認表](01_USER_GUIDE.md#help)で通話と操作接続を別々に確認する．
 
 ## 開発・検証する
 
-- 全体像は [10　移行設計](10_DESIGN.md) → [11　実装計画](11_IMPLEMENTATION_PLAN.md) → [12　実装・検証記録](12_PROGRESS.md) の順です。
-- 通信の変更は [v2の資料案内](protocol/v2/00_INDEX.md) から、閉域網の変更は [LAN 02　仕様](lan/02_SPEC.md) → [LAN 03　実装計画](lan/03_IMPLEMENTATION_PLAN.md) → [LAN 04　検証記録](lan/04_VERIFICATION.md) の順に確認します。
-- 旧版との比較には [P0 比較環境](P0.md) → [互換性の判定基準](COMPATIBILITY.md) → [P8 移行判定](P8.md) → [ロボット側PCの試験](ROBOT_TRIAL.md) を使います。試験用の[ローカル受信機](LOCAL_RECEIVER.md)の手順もあります。
+実機をつながずに人物の追従まで試すには，[N2H.reception の LAN 試験](lan/01_RUNBOOK.md#gaze-test)を使う．同一 PC での予行演習と別 PC からの試験は[検証記録](lan/04_VERIFICATION.md)で区別する．
 
 ## 必要なときに参照する資料
 
-[3DViewerと映像投影の詳細](THREE_VIEWER.md) ｜ [旧版との機能差分](UI_PARITY.md) ｜ [旧版の調査記録](current/README.md) ｜ [v1の通信例](compatibility/v1-samples.json) ｜ [リポジトリのトップ](../README.md)
+- [別の端末へ動作設定を移す](01_USER_GUIDE.md#profiles)
+- [開発・試験・配布コマンド](DEVELOPMENT.md)
+- [設計・通信仕様・旧版との互換性](README.md#開発検証する)
