@@ -1,21 +1,24 @@
 import type { Workspace } from '../app/workspace'
 import { element } from './dom'
+import { sceneViewer } from './scene'
 import { catalogUI } from './catalog'
 
 export function bindV2() {
   const panel = document.createElement('section')
   panel.className = 'v2-controls'
   panel.hidden = true
-  element('workspace').before(panel)
+  element('drive-tools').append(panel)
   panel.setAttribute('aria-label', 'v2 操作権とコマンド結果')
   let rendered = ''
   let current: Workspace | undefined
 
+  const viewer = sceneViewer()
   const picker = catalogUI(()=>{ rendered = ''; refresh(current) })
   return refresh
   function refresh(app?: Workspace) {
     const hub = app?.v2
     picker.sync(hub)
+    viewer.sync(hub)
     panel.hidden = !hub || !app?.recipients.length
     if (!app || !hub) { rendered=''; current=undefined; return }
     const snapshot = JSON.stringify([app.socketState, app.recipients.map(peer => {
@@ -51,17 +54,21 @@ export function bindV2() {
       if (!l.ready) continue
       button('状態更新',()=>hub.refresh(l))
       picker.row(row,hub,l)
+      if (l.commands.includes('scene.subscribe') && l.control)
+        button('2D・3DViewer',()=>viewer.open(hub,l))
       if (!l.control) {
-        if (!l.grant) button('操作権を申請',()=>hub.acquire(l))
+        if (!l.shared && !l.grant) button('操作権を申請',()=>hub.acquire(l))
         button('切断',()=>{hub.detach(l,'close');refresh(app)})
         continue
       }
-      button('操作権を返却',()=>hub.release(l))
+      if (l.shared) button('切断',()=>{hub.detach(l,'close');refresh(app)})
+      else button('操作権を返却',()=>hub.release(l))
+      // The standard Option and drive buttons already handle these four commands.
       if (l.commands.includes('gesture.play')) for (const name of l.gestures) {
-        button(name,()=>hub.command(l,'gesture.play',{name}))
+        if (name !== 'nod' && name !== 'greeting') button(name,()=>hub.command(l,'gesture.play',{name}))
       }
-      if (l.commands.includes('operation.mode.set')) for (const mode of l.modes) {
-        button(mode,()=>hub.command(l,'operation.mode.set',{mode}))
+      if (l.commands.includes('operation.mode.set') && l.modes.includes('semi-auto')) {
+        button('半自動',()=>hub.command(l,'operation.mode.set',{mode:'semi-auto'}))
       }
       if (l.commands.includes('gaze.clear')) button('選択解除',()=>hub.command(l,'gaze.clear',{}))
       const q = l.question

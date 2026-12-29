@@ -98,7 +98,9 @@ function refresh() {
   }
   if (settings.debugSide) {
     element('mode-label').textContent = app.label + ' · ' + t(settings.debugSide === 'operator' ? '操作者' : 'ロボット')
-    if (settings.testMedia) {
+    if (settings.unityWindowId) {
+      element('status').textContent = settings.topology.toUpperCase() + ' · MiracleHuman ｜ ' + endpoint.session.state
+    } else if (settings.testMedia) {
       element('status').textContent = settings.topology.toUpperCase() + ' · ' + t('テスト 360p') + ' ｜ ' + endpoint.session.state
     }
     const peer = app.peers.find(p => p.name === settings.contacts[0] && p.unique)

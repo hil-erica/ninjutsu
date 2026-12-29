@@ -29,6 +29,7 @@
     "@playwright/test": "1.66.1",
     "@types/bootstrap": "5.2.11",
     "@types/node": "24.19.5",
+    "@types/three": "0.180.0",
     "tsx": "4.23.16",
     "typescript": "5.9.3",
     "vite": "8.4.6",
@@ -38,6 +39,7 @@
     "@skyway-sdk/room": "2.5.2",
     "@skyway-sdk/token": "2.1.6",
     "ajv": "8.20.0",
-    "bootstrap": "5.0.2"
+    "bootstrap": "5.0.2",
+    "three": "0.180.0"
   }
 }

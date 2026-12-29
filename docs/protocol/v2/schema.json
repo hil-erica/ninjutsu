@@ -27,6 +27,423 @@
         "type",
         "payload",
         "room",
+        "memberId",
+        "controlId"
+      ],
+      "properties": {
+        "type": {
+          "const": "face.play"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "face": {
+              "enum": [
+                "MoodBasedFACS",
+                "fullsmile",
+                "eye-open",
+                "eye-close",
+                "eye-halfclose"
+              ]
+            },
+            "speed": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 3
+            },
+            "intensity": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "required": [
+            "face",
+            "speed",
+            "intensity"
+          ]
+        },
+        "room": {
+          "$ref": "#/definitions/token"
+        },
+        "memberId": {
+          "$ref": "#/definitions/token"
+        },
+        "controlId": {
+          "$ref": "#/definitions/uuid"
+        },
+        "replyTo": false
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "type",
+        "payload",
+        "room",
+        "memberId",
+        "controlId"
+      ],
+      "properties": {
+        "type": {
+          "const": "motion.stop"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        },
+        "room": {
+          "$ref": "#/definitions/token"
+        },
+        "memberId": {
+          "$ref": "#/definitions/token"
+        },
+        "controlId": {
+          "$ref": "#/definitions/uuid"
+        },
+        "replyTo": false
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "type",
+        "payload",
+        "room",
+        "memberId",
+        "controlId"
+      ],
+      "properties": {
+        "type": {
+          "const": "scene.subscribe"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {"world":{"type":"boolean"}}
+        },
+        "room": {
+          "$ref": "#/definitions/token"
+        },
+        "memberId": {
+          "$ref": "#/definitions/token"
+        },
+        "controlId": {
+          "$ref": "#/definitions/uuid"
+        },
+        "replyTo": false
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "type",
+        "payload",
+        "room",
+        "memberId"
+      ],
+      "properties": {
+        "type": {
+          "const": "scene.update"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "revision",
+            "frame",
+            "sampledAt",
+            "items",
+            "camera",
+            "view"
+          ],
+          "properties": {
+            "revision": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "frame": {
+              "$ref": "#/definitions/token"
+            },
+            "sampledAt": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "items": {
+              "type": "array",
+              "maxItems": 64,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "target",
+                  "point",
+                  "bones"
+                ],
+                "properties": {
+                  "target": {
+                    "$ref": "#/definitions/target"
+                  },
+                  "point": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "items": {
+                      "type": "number",
+                      "minimum": -1000000,
+                      "maximum": 1000000
+                    }
+                  },
+                  "bones": {
+                    "type": "array",
+                    "minItems": 0,
+                    "maxItems": 128,
+                    "items": {
+                      "type": "number",
+                      "minimum": -1000000,
+                      "maximum": 1000000
+                    }
+                  },
+                  "visual": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "name",
+                      "shape",
+                      "scale",
+                      "rotation",
+                      "color",
+                      "look",
+                      "pointing"
+                    ],
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 96
+                      },
+                      "shape": {
+                        "enum": [
+                          "CUBE",
+                          "SPHERE",
+                          "CYLINDER"
+                        ]
+                      },
+                      "scale": {
+                        "type": "array",
+                        "minItems": 3,
+                        "maxItems": 3,
+                        "items": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 200
+                        }
+                      },
+                      "rotation": {
+                        "type": "array",
+                        "minItems": 4,
+                        "maxItems": 4,
+                        "items": {
+                          "type": "number",
+                          "minimum": -1,
+                          "maximum": 1
+                        }
+                      },
+                      "color": {
+                        "type": "array",
+                        "minItems": 4,
+                        "maxItems": 4,
+                        "items": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        }
+                      },
+                      "look": {
+                        "type": "boolean"
+                      },
+                      "pointing": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "camera": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "frame",
+                    "size",
+                    "k",
+                    "tf",
+                    "estimated"
+                  ],
+                  "properties": {
+                    "frame": {
+                      "$ref": "#/definitions/token"
+                    },
+                    "size": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "items": {
+                        "type": "number",
+                        "minimum": -1000000,
+                        "maximum": 1000000
+                      }
+                    },
+                    "k": {
+                      "type": "array",
+                      "minItems": 4,
+                      "maxItems": 4,
+                      "items": {
+                        "type": "number",
+                        "minimum": -1000000,
+                        "maximum": 1000000
+                      }
+                    },
+                    "tf": {
+                      "type": "array",
+                      "minItems": 12,
+                      "maxItems": 12,
+                      "items": {
+                        "type": "number",
+                        "minimum": -1000000,
+                        "maximum": 1000000
+                      }
+                    },
+                    "estimated": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              ]
+            },
+            "view": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "matrix",
+                    "size",
+                    "stamp",
+                    "publicationId"
+                  ],
+                  "properties": {
+                    "matrix": {
+                      "type": "array",
+                      "minItems": 16,
+                      "maxItems": 16,
+                      "items": {
+                        "type": "number",
+                        "minimum": -1000000,
+                        "maximum": 1000000
+                      }
+                    },
+                    "size": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "items": {
+                        "type": "number",
+                        "minimum": -1000000,
+                        "maximum": 1000000
+                      }
+                    },
+                    "stamp": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    },
+                    "publicationId": {
+                      "$ref": "#/definitions/token"
+                    }
+                  }
+                }
+              ]
+            },
+            "robots": {
+              "type": "array",
+              "maxItems": 8,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "parts"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 96
+                  },
+                  "parts": {
+                    "type": "array",
+                    "maxItems": 96,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "name",
+                        "pose"
+                      ],
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 96
+                        },
+                        "pose": {
+                          "type": "array",
+                          "minItems": 10,
+                          "maxItems": 10,
+                          "items": {
+                            "type": "number",
+                            "minimum": -1000,
+                            "maximum": 1000
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "room": {
+          "$ref": "#/definitions/token"
+        },
+        "memberId": {
+          "$ref": "#/definitions/token"
+        },
+        "controlId": false,
+        "replyTo": false
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "type",
+        "payload",
+        "room",
         "memberId"
       ],
       "properties": {
@@ -227,6 +644,50 @@
             "kind"
           ],
           "properties": {
+            "delayMs": {"type":"integer","minimum":0,"maximum":10000},
+            "additional": {
+              "type": "array",
+              "maxItems": 7,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "entryId",
+                  "kind",
+                  "delayMs",
+                  "speed",
+                  "intensity"
+                ],
+                "properties": {
+                  "entryId": {
+                    "$ref": "#/definitions/uuid"
+                  },
+                  "kind": {
+                    "enum": [
+                      "motion",
+                      "action"
+                    ]
+                  },
+                  "speed": {
+                    "type": "number",
+                    "minimum": 0.1,
+                    "maximum": 3
+                  },
+                  "intensity": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "delayMs": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 10000
+                  }
+                }
+              }
+            },
+            "speed": {"type":"number","minimum":0.1,"maximum":3},
+            "intensity": {"type":"number","minimum":0,"maximum":1},
             "catalogId": {
               "$ref": "#/definitions/uuid"
             },
@@ -281,6 +742,7 @@
           "additionalProperties": false,
           "required": ["heartbeatMs","timeoutMs","dryRun"],
           "properties": {
+            "roomControlId": {"$ref":"#/definitions/uuid"},
             "heartbeatMs": {"type":"integer","minimum":100,"maximum":10000},
             "timeoutMs": {"type":"integer","minimum":300,"maximum":30000},
             "dryRun": {"type":"boolean"}
@@ -539,7 +1001,44 @@
           "type": "object",
           "additionalProperties": false,
           "required": ["target"],
-          "properties": {"target":{"$ref":"#/definitions/target"}}
+          "properties": {
+            "target": {
+              "$ref": "#/definitions/target"
+            },
+            "position": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "number",
+                "minimum": -30,
+                "maximum": 30
+              }
+            },
+            "joint": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 31
+            },
+            "speed": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 4
+            },
+            "mode": {
+              "enum": [
+                "head",
+                "body",
+                "action"
+              ]
+            },
+            "method": {
+              "enum": [
+                "controller",
+                "action"
+              ]
+            }
+          }
         },
         "room": {"$ref":"#/definitions/token"},
         "memberId": {"$ref":"#/definitions/token"},

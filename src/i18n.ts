@@ -1,6 +1,8 @@
 // Keys are authored UI labels. Only static markup and explicit application
 // messages are translated. User text, v1 payloads and device names stay intact.
 const english = {
+  'Ready で MiracleHuman のウィンドウだけを映像として配信します。カメラ・マイク・システム音声は使用しません。': 'Ready shares only the MiracleHuman window. No camera, microphone or system audio is captured.',
+  'MiracleHuman のウィンドウを確認できません。配布版を表示してランチャーから再起動してください。': 'Cannot verify the MiracleHuman window. Show the player and restart the launcher.',
   '強制退出しました。': 'You have been signed out remotely.',
   '送信カメラはありません。': 'No outgoing cameras.',
   '外部画面': 'External page',

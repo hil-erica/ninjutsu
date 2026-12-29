@@ -74,6 +74,7 @@ export class Workspace {
       this.socket.protocol = controlProtocol
       this.v2 = new V2Client(user, room, robot, settings.robots, settings.operators, {
         id: () => this.endpoint.session.selfId,
+        unityPublication: () => settings.unityWindowId ? this.media.publicationId('camera-0') : undefined,
         active: peer => this.endpoint.session.accepts(peer),
         write: line => this.endpoint.session.write(line),
         bridge: line => {
@@ -290,7 +291,9 @@ export class Workspace {
 
   async start(previews?: Map<string, MediaStreamTrack>) {
     const { session } = this.endpoint
-    if (this.settings.testMedia) this.media.openTest()
+    if (this.settings.unityWindowId) {
+      await this.media.openUnityWindow(navigator.mediaDevices, () => this.onForcedExit?.())
+    } else if (this.settings.testMedia) this.media.openTest()
     else if (this.settings.useDevices) await this.media.open(navigator.mediaDevices, previews)
     if (this.disposed) return
     await session.ready()

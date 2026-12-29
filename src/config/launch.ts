@@ -28,7 +28,7 @@ export function readLaunch(search: string, preferences: Preferences, hash = '', 
     cameraIds: [] as string[], invalidProtocol: false,
     ...preferences, user: '', room: '', contacts: [] as string[], appId: '', apiKey: '',
     live: robot || new URLSearchParams(search).get('mode') !== 'local', paired: false, micOn: true, teleop: false, answer: true, delay: 0, autoConnect: false, streaming: false,
-    streamVp9: false, debugSide, testMedia: !!debugSide,
+    streamVp9: false, debugSide, testMedia: !!debugSide, unityWindowId: undefined as string | undefined,
     micId: preferences.mic === 'none' ? 'none' : 'default', speakerId: 'default',
     echo: false as boolean | 'system' | 'browser', noise: false, autoGain: false, gain: 1, useDevices: false,
     controlUrl: 'wss://127.0.0.1:8000', mediaUrl: 'wss://127.0.0.1', localPort: 8100, remotePort: 8200,
@@ -61,6 +61,20 @@ export function readLaunch(search: string, preferences: Preferences, hash = '', 
         if (!protocols.has(key) && (value === 'v1' || value === 'v2')) setup[key] = value
         else { setup.invalidProtocol = true; invalid.add(key) }
         protocols.add(key)
+        break
+      case 'testMedia':
+        if (debugSide === 'operator') setup.testMedia = flag()
+        else invalid.add(key)
+        break
+      case 'unityWindowId':
+        // Only the loopback Windows robot launcher knows the expected native window.
+        if (debugSide === 'robot' && !setup.unityWindowId && /^[1-9][0-9]{0,9}$/.test(value)) {
+          setup.unityWindowId = value
+          setup.testMedia = false
+        } else {
+          invalid.add(key)
+          setup.invalidProtocol = true
+        }
         break
       case 'robotId': setup.robotId = value; break
       case 'operators': setup.operators = new Set(parseContacts(value)); break
@@ -112,6 +126,10 @@ export function readLaunch(search: string, preferences: Preferences, hash = '', 
         break
       // ROS, videomutemode and vcodec are intentionally inactive.
     }
+  }
+  if (setup.unityWindowId && setup.controlProtocol !== 'v2') {
+    setup.invalidProtocol = true
+    invalid.add('unityWindowId')
   }
   if (debugSide === 'operator') {
     setup.teleop = true

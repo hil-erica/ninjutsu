@@ -1,3 +1,4 @@
+import { videoScene } from './scene'
 import type { Workspace } from '../app/workspace'
 import { closeOnBackdrop, element, input, select } from './dom'
 import { PublicationLimitError } from '../media/sources'
@@ -133,7 +134,8 @@ function createView(app: Workspace, { key, source, track, sender, previewIndex }
   const camera = !sender && source.kind === 'camera' ? app.settings.cameras?.[source.track] : undefined
   const title = () => {
     const label = { audio: t('マイク'), camera: t('カメラ'), share_display: t('画面共有'), share_audio: t('共有音声'), data: '' }[source.kind]
-    const device = !sender && source.kind === 'camera' ? (app.settings.testMedia ? t('テスト映像') : camera?.label) : ''
+    const device = !sender && source.kind === 'camera' ? (app.settings.unityWindowId
+      ? 'MiracleHuman' : app.settings.testMedia ? t('テスト映像') : camera?.label) : ''
     return (sender?.name ?? t('自分')) + ' · ' + label + (source.kind === 'camera' ? ' ' + source.track : '') +
       (device ? ' · ' + device : '')
   }
@@ -300,6 +302,8 @@ function createView(app: Workspace, { key, source, track, sender, previewIndex }
     if (sender) card.append(player)
     element('audio-tracks').append(card)
   }
+  const scene = sender && app.v2 && player instanceof HTMLVideoElement && source.kind==='camera' && source.track===0
+    ? videoScene(player,app.v2,sender.generation,key,()=>teleop.checked) : undefined
   const drawing = sender && player instanceof HTMLVideoElement
     ? bindDrawings(player, source.kind === 'camera' ? source.track : -1) : undefined
   const actions = card.querySelector('.track-actions')
@@ -313,6 +317,7 @@ function createView(app: Workspace, { key, source, track, sender, previewIndex }
         if (player.srcObject !== preview) player.srcObject = preview
       }
       drawing?.update(app, sender, key)
+      scene?.update()
       if (receivers) {
         const targets = app.shareTargets
         const names = targets.map(target => target.name).join(', ')
@@ -325,6 +330,7 @@ function createView(app: Workspace, { key, source, track, sender, previewIndex }
     },
     close() {
       unsubscribe()
+      scene?.dispose()
       drawing?.dispose()
       card.dispatchEvent(new Event('dispose'))
       player.pause()

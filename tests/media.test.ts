@@ -35,6 +35,83 @@ function configure(micId = 'default', limit?: number) {
   return { media, setup, devices, tracks, requests, publisher, published, released }
 }
 
+
+function windowMedia(id = '12345', limit = 2) {
+  const { setup } = readLaunch('', readPreferences(),
+    '#skyway-robot?controlProtocol=v2&robotId=N2H&unityWindowId=' + id, 'robot')
+  const media = new MediaSources(setup, () => {}, () => {}, limit)
+  return { setup, media }
+}
+
+function picker(label: string, displaySurface = 'window', withAudio = false) {
+  const video = Object.assign(track('video'), { label, readyState: 'live', getSettings: () => ({ displaySurface }) })
+  const tracks = withAudio ? [video, track('audio')] : [video]
+  const requests: DisplayMediaStreamOptions[] = []
+  const devices = { async getDisplayMedia(opts: DisplayMediaStreamOptions = {}) {
+    requests.push(opts)
+    return { getVideoTracks: () => [video], getTracks: () => tracks } as unknown as MediaStream
+  } }
+  return { devices, tracks, video, requests }
+}
+
+test('Unity input requires a loopback v2 robot and a single decimal HWND', () => {
+  const operator = readLaunch('', readPreferences(), '#skyway-operator?controlProtocol=v2&testMedia=false', 'operator')
+  assert.equal(initialPublications(operator.setup), 1)
+  assert.equal(windowMedia().setup.testMedia, false)
+  assert.equal(windowMedia().setup.invalidProtocol, false)
+  for (const invalid of ['0', '', '12x', '-1', '12&unityWindowId=13']) {
+    assert.equal(windowMedia(invalid).setup.invalidProtocol, true)
+  }
+  const query = 'controlProtocol=v2&unityWindowId=12345'
+  assert.equal(readLaunch('?' + query, readPreferences()).setup.invalidProtocol, true)
+  assert.equal(readLaunch('', readPreferences(), '#skyway-operator?' + query, 'operator').setup.invalidProtocol, true)
+  assert.equal(readLaunch('', readPreferences(), '#skyway-robot?unityWindowId=12345', 'robot').setup.invalidProtocol, true)
+})
+
+test('Unity publishes just the verified window as camera 0 and leaves on capture end', async () => {
+  const { setup, media } = windowMedia()
+  const { devices, video, requests } = picker('window:12345:0')
+  assert.equal(initialPublications(setup), 2)
+  let ends = 0
+  await media.openUnityWindow(devices, () => ends++)
+  assert.equal(requests[0]?.audio, false)
+  const published: string[] = []
+  await media.attach({ async publish(input) {
+    assert.deepEqual(input.source, { kind: 'camera', track: 0 })
+    published.push(input.key)
+    return async () => { published.pop() }
+  } })
+  assert.deepEqual(published, ['camera-0'])
+  video.dispatchEvent(new Event('ended'))
+  await tick()
+  assert.equal(ends, 1)
+  assert.equal(published.length, 0)
+  await media.dispose()
+})
+
+test('Unity does not fall back to a monitor, mismatched window, audio or test pattern', async () => {
+  for (const { devices, tracks } of [picker('window:123456:0'), picker('screen:12345:0'),
+    picker('window:12345:0', 'monitor'), picker('window:12345:0', 'window', true)]) {
+    const { media } = windowMedia()
+    await assert.rejects(media.openUnityWindow(devices, () => {}))
+    assert.ok(tracks.every(t => t.stopped))
+    assert.equal(media.inputs.size, 0)
+  }
+  const { media } = windowMedia('12345', 1)
+  const { devices, requests } = picker('window:12345:0')
+  await assert.rejects(media.openUnityWindow(devices, () => {}), PublicationLimitError)
+  assert.equal(requests.length, 0)
+})
+
+test('Unity releases a capture when leaving while the picker is open', async () => {
+  const { media } = windowMedia()
+  const { devices, video } = picker('window:12345:0')
+  const opening = media.openUnityWindow(devices, () => {})
+  await media.dispose()
+  await assert.rejects(opening)
+  assert.equal(video.stopped, true)
+})
+
 test('Live microphone swap retains publication, mute state and device on failure', async () => {
   const { media, setup, devices, tracks, requests } = configure('one', 4)
   const keys: string[] = []

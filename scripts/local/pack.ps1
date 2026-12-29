@@ -44,6 +44,8 @@ foreach ($name in 'kagebunshin_optionbuttons.json','kagebunshin_optionbuttons_ga
     Copy-Item -LiteralPath (Join-Path $dist "docs/$name") -Destination $buttons
 }
 Copy-Item -LiteralPath (Join-Path $root 'docs/LOCAL.md') -Destination (Join-Path $bundle 'README.txt')
+Copy-Item -LiteralPath (Join-Path $root 'docs/THREE_VIEWER.md') -Destination (Join-Path $bundle 'THREE_VIEWER.md')
+Copy-Item -LiteralPath (Join-Path $root 'node_modules/three/LICENSE') -Destination (Join-Path $bundle 'Three-LICENSE.txt')
 $output = $build + '.zip'
 [System.IO.Compression.ZipFile]::CreateFromDirectory($bundle, $output)
 $checksum = (Get-FileHash -LiteralPath $output -Algorithm SHA256).Hash

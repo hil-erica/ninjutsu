@@ -1,11 +1,13 @@
 import type { Sender } from '../../control/route'
 import type { Operation } from '../v1/operations'
 import { decode, encode, fresh, type Packet, type Stream, type Region } from './wire'
+import type { Scene } from './scene'
 import { intent } from './intent'
 import { Catalog, type Entry } from './catalog'
 
 type Ports = {
   id: () => string | undefined
+  unityPublication?: () => string | undefined
   active: (s: Sender) => boolean
   write: (line: string) => void
   bridge: (line: string) => boolean
@@ -20,6 +22,7 @@ export type Link = {
   overlays: Map<string, { regions: Region[]; until: number }>
   results: Map<string, number>
   catalog: Catalog
+  shared?: boolean; scene?: Scene; sceneRequested?: boolean; selected?: Scene['items'][number]['target']
   playback?: { id:string; label:string }
   question?: { id: string; label: string; options: {id: string; label: string}[]; until: number }
   drag?: string; analog: Map<string,string>
@@ -31,7 +34,7 @@ function link(peer: Sender, robot: string, session: string): Link {
 }
 
 const responses = new Set(['session.ready','session.alive','session.close','control.granted',
-  'control.denied','control.revoked','state.snapshot','robot.capabilities','overlay.update',
+  'control.denied','control.revoked','state.snapshot','robot.capabilities','overlay.update','scene.update',
   'dialog.request','dialog.closed','command.result','error','catalog.page','catalog.changed'])
 
 export class V2Client {
@@ -85,10 +88,11 @@ export class V2Client {
     this.ports.change()
   }
 
-  play(l: Link, item: Entry) {
+  play(l: Link, item: Entry, scale?:{speed:number;intensity:number}) {
     const source = l.catalog.current
     if (!source || l.playback || l.dryRun || item.availability !== 'ready' || !source.entries.includes(item)) return false
-    return this.command(l,'catalog.play',{catalogId:source.catalogId,entryId:item.entryId,kind:item.kind})
+    return this.command(l,'catalog.play',{catalogId:source.catalogId,entryId:item.entryId,kind:item.kind,
+      ...(scale && l.commands.includes('face.play') && (scale.speed!==1||scale.intensity!==1)?scale:{})})
   }
 
   acquire(l: Link) {
@@ -101,6 +105,7 @@ export class V2Client {
   }
 
   private clear(l: Link) {
+    l.scene = l.sceneRequested = undefined
     l.control = l.grant = l.drag = l.question = undefined
     l.analog.clear()
     l.until = l.renewal = l.pendingUntil = 0
@@ -159,7 +164,8 @@ export class V2Client {
         l.command = '期限切れ'
         this.ports.change()
       }
-      if (l.control && !l.grant && now >= l.renewal) {
+      if (l.scene && now >= l.scene.until) { l.scene = undefined; this.ports.change() }
+      if (l.control && !l.shared && !l.grant && now >= l.renewal) {
         l.grant = this.write(l,'control.renew',{},true)
         l.pendingUntil = l.until
         l.renewal = now + 2000
@@ -189,7 +195,7 @@ export class V2Client {
     if (!p || p.room !== this.room || p.memberId !== sender.memberId || p.type.startsWith('media.')) return false
     const existing = this.links.get(sender.generation)
     if (this.robot) {
-      if (p.to !== this.robot || p.from !== sender.name || !this.operators.has(sender.name)
+      if (p.to !== this.robot || p.from !== sender.name || (!this.operators.has('*') && !this.operators.has(sender.name))
         || p.type === 'bridge.detached' || (responses.has(p.type) && p.type !== 'session.close')) return false
       let l = existing
       if (p.type === 'session.open') {
@@ -224,6 +230,11 @@ export class V2Client {
     const l = [...this.links.values()].find(item => item.session === p.sessionId && item.peer.name === p.to)
     if (!l || !this.ports.active(l.peer)) return
     try {
+      if (p.type === 'scene.update' && p.payload.view) {
+        const pub = this.ports.unityPublication?.()
+        p.payload.view = pub ? {...(p.payload.view as object),publicationId:pub} : null
+        raw = encode(p)
+      }
       this.ports.write(raw)
       if (p.type === 'session.close') this.detach(l,'ended')
     } catch { this.detach(l,'ended') }
@@ -243,11 +254,19 @@ export class V2Client {
         l.ready = true
         l.dryRun = !!data.dryRun
         l.expires = now + 3000
-        l.command = '閲覧のみ'
+        l.shared = !!data.roomControlId
+        if (l.shared) {
+          l.control = String(data.roomControlId)
+          l.until = l.expires
+        }
+        l.command = l.shared ? '操作可能' : '閲覧のみ'
         this.write(l,'session.heartbeat',{})
         l.heartbeat = now + 1000
         break
-      case 'session.alive': l.expires = now + 3000; break
+      case 'session.alive':
+        l.expires = now + 3000
+        if (l.shared && l.control) l.until = l.expires
+        break
       case 'session.close':
         if (l.results.size) this.unknown.add(l.robot)
         this.links.delete(l.peer.generation)
@@ -260,6 +279,7 @@ export class V2Client {
         l.grant = undefined
         l.until = now + Number(data.leaseMs) - age
         l.renewal = now + 2000
+        this.subscribe(l)
         if (l.command === 'ローカル承認待ち') l.command = '操作可能'
         break
       case 'control.denied':
@@ -274,6 +294,7 @@ export class V2Client {
         break
       case 'robot.capabilities':
         l.commands = data.commands as string[]
+        this.subscribe(l)
         l.gestures = data.gestures as string[]
         l.modes = data.modes as string[]
         if (!l.commands.includes('catalog.get')) l.catalog.clear()
@@ -285,7 +306,12 @@ export class V2Client {
       case 'catalog.page':
         l.catalog.receive(p,payload => this.write(l,'catalog.get',payload))
         break
+      case 'scene.update':
+        if (l.sceneRequested && l.control && data.frame === l.robot)
+          l.scene = {...(data as Omit<Scene,'until'>),until:now+p.ttlMs-age}
+        break
       case 'state.snapshot':
+        l.selected = data.selected as Link['selected']
         l.mode = String(data.mode)
         l.streams = data.streams as Stream[]
         for (const id of l.overlays.keys()) {
@@ -320,6 +346,14 @@ export class V2Client {
           l.catalog.receive(p,payload => this.write(l,'catalog.get',payload))
         } else l.command = String(data.code)
         break
+    }
+  }
+
+  private subscribe(l: Link) {
+    if (!l.commands.includes('scene.subscribe')) {
+      l.scene = l.sceneRequested = undefined
+    } else if (l.control && !l.sceneRequested) {
+      l.sceneRequested = !!this.write(l,'scene.subscribe',l.commands.includes('scene.world')?{world:true}:{},true)
     }
   }
 

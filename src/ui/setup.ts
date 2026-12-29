@@ -1,7 +1,7 @@
 import { bindMessage, onLanguage, t } from '../i18n'
 import { parseContacts, validUrl, type Setup } from '../config/launch'
 import { isResolution } from '../config/preferences'
-import { initialPublications } from '../media/sources'
+import { initialPublications, UnityCaptureError } from '../media/sources'
 import type { ActiveCamera } from '../media/camera-preview'
 import { echoSelector } from './microphone'
 import { bindDevices } from './devices'
@@ -137,7 +137,14 @@ export function bindSetup(
     liveMode.text = t('{service} 接続', { service })
     pairMode.text = t('2画面デバッグ')
     const debug = mode.value === provider.id && initial.debugSide
-    element('test-media-row').hidden = !debug
+    element('test-media-row').hidden = !debug || !!initial.unityWindowId
+    if (initial.unityWindowId) {
+      mode.disabled = true
+      element('device-settings').hidden = true
+      element('setupModalLabel').textContent = 'MiracleHuman ｜ ' + provider.label
+      notice.textContent = t('Ready で MiracleHuman のウィンドウだけを映像として配信します。カメラ・マイク・システム音声は使用しません。')
+      return
+    }
     if (debug) {
       const role = debug === 'operator' ? t('操作者') : t('ロボット')
       element('setupModalLabel').textContent = role + ' ｜ ' + provider.label
@@ -191,7 +198,7 @@ export function bindSetup(
     if ((topology !== 'sfu' && topology !== 'p2p') || !isResolution(resolution)) return
     const user = input('myuserid').value.trim()
     const room = input('myroomid').value.trim()
-    const useDevices = normalLive() || physical.checked
+    const useDevices = !initial.unityWindowId && (normalLive() || physical.checked)
     if (useDevices && devices.loading) {
       feedback('機器一覧の取得が完了してから Ready を押してください。')
       return
@@ -217,7 +224,8 @@ export function bindSetup(
       robotId: initial.robotId, robots: initial.robots, operators: initial.operators,
       cameraIds: initial.cameraIds, invalidProtocol: initial.invalidProtocol,
       ...selected, live, paired: mode.value === 'pair', topology, resolution, user, room, contacts,
-      debugSide, testMedia: !!debugSide && testMedia.checked && !physical.checked,
+      debugSide, unityWindowId: initial.unityWindowId,
+      testMedia: !initial.unityWindowId && !!debugSide && testMedia.checked && !physical.checked,
       useDevices, allowTurn: input('allow-turn').checked,
       micId: select('mic_list').value || 'default', speakerId: select('speaker_list').value || 'default',
       echo: echo.read(), noise: input('noisesuppressionchkbox').checked,
@@ -244,11 +252,12 @@ export function bindSetup(
     try {
       await onReady(setup, previews)
       if (run === generation) modal.close()
-    } catch {
+    } catch (error) {
       if (run !== generation) return
       resume.hidden = true
       start.textContent = 'Ready'
-      feedback('開始できませんでした。機器の選択・権限、認証情報と通信環境を確認してください。')
+      if (error instanceof UnityCaptureError) feedback('MiracleHuman のウィンドウを確認できません。配布版を表示してランチャーから再起動してください。')
+      else feedback('開始できませんでした。機器の選択・権限、認証情報と通信環境を確認してください。')
     } finally {
       previews?.forEach(track => track.stop())
       controls.inert = busy = false

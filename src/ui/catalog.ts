@@ -1,3 +1,4 @@
+import {performanceControls} from './sceneTools'
 import type { Link, V2Client } from '../protocol/v2/client'
 import { Favorites, sameItem, type Favorite, type Entry } from '../protocol/v2/catalog'
 
@@ -65,13 +66,15 @@ export function catalogUI(redraw: () => void) {
   })
   const play = button('実行',()=>{
     const entry = selected()
-    if (active && entry && canPlay(active.link,entry)) active.hub.play(active.link,entry)
+    if (active && entry && canPlay(active.link,entry)) active.hub.play(active.link,entry,manual.scale())
   })
   const close = button('閉じる',()=>dialog.close())
   play.className = 'movement-play'
   filters.append(kind,search,reload)
-  footer.append(save,play,close)
-  dialog.append(header,counts,filters,list,info,footer)
+  dialog.append(header,counts,filters,list)
+  const manual=performanceControls(dialog,()=>active)
+  footer.append(save,play,manual.stop,close)
+  dialog.append(info,footer)
   dialog.onclose = ()=>{ active = undefined }
 
   function selected() {
@@ -82,6 +85,7 @@ export function catalogUI(redraw: () => void) {
   function controls() {
     if (!active) return
     const {link,saved} = active
+    manual.update(link)
     const item = displayed[list.selectedIndex]
     const entry = selected()
     save.disabled = !item
@@ -106,7 +110,7 @@ export function catalogUI(redraw: () => void) {
       && item.label.toLowerCase().includes(query))
     const marked = new Set(saved.items.map(i=>i.kind+':'+i.label))
     list.replaceChildren(...displayed.map(item => new Option(
-      (marked.has(item.kind+':'+item.label)?'★ ':'')+title(item)+' · '+item.label)))
+      (marked.has(item.kind+':'+item.label)?'登録済み · ':'')+title(item)+' · '+item.label)))
     if (!displayed.length) {
       const empty = new Option(link.catalog.pending?'取得中…':'該当する動作がありません')
       empty.disabled = true
@@ -156,14 +160,6 @@ export function catalogUI(redraw: () => void) {
       })
       manage.title = page.environment+' · '+status(link)
       row.append(manage)
-      for (const favorite of saved.items.slice(0,4)) {
-        const item = page.entries.find(e=>sameItem(e,favorite))
-        const quick = button('★ '+favorite.label,()=>{ if (item && canPlay(link,item)) hub.play(link,item) })
-        quick.disabled = !canPlay(link,item)
-        quick.title = title(favorite)+' · '+(item ? states[item.availability] || page.environment : '現在の一覧にありません')
-        quick.setAttribute('aria-label',title(favorite)+' '+favorite.label+' を実行')
-        row.append(quick)
-      }
     }
   }
 }

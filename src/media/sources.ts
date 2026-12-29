@@ -5,10 +5,13 @@ import { createTestInput } from './test-input'
 // Each live member publishes one control stream, regardless of peer count.
 // A muted microphone retains its publication. "No audio" frees that slot.
 export function initialPublications(settings: Omit<Setup, 'appId' | 'apiKey'>) {
+  if (settings.unityWindowId) return 2 // control and a single video track
   const cameras = settings.testMedia ? 1 : settings.useDevices ? settings.cameras?.length ?? 0 : 0
   const mic = settings.testMedia || settings.useDevices && settings.micId !== 'none'
   return 1 + cameras + Number(mic)
 }
+
+export class UnityCaptureError extends Error {}
 
 export class PublicationLimitError extends Error {
   constructor(readonly count: number, readonly limit: number) {
@@ -65,13 +68,41 @@ export class MediaSources {
   private add(key: string, source: Source, track: MediaStreamTrack, enabled = true) {
     if (this.disposed) { track.stop(); return }
     track.enabled = enabled
-    const previewIndex = source.kind === 'camera' && !this.testInput ? this.settings.cameras?.[source.track]?.previewIndex : undefined
+    const previewIndex = source.kind === 'camera' && this.settings.useDevices
+      ? this.settings.cameras?.[source.track]?.previewIndex : undefined
     const input = { key, source, track, enabled, previewIndex }
     this.inputs.set(key, input)
     track.addEventListener('ended', () => {
       if (this.inputs.get(key) !== input) return
       void (key === 'display' ? this.stopShare() : this.remove(key)).catch(() => { /* reported by sync */ })
     }, { once: true })
+  }
+
+  // This camera is a window source, not a second screen-share publication.
+  async openUnityWindow(devices: Pick<MediaDevices, 'getDisplayMedia'>, ended: () => void) {
+    const id = this.settings.unityWindowId
+    if (!id || this.settings.debugSide !== 'robot' || this.settings.controlProtocol !== 'v2' ||
+        this.disposed || this.inputs.size) throw new UnityCaptureError()
+    this.checkLimit(2)
+    const options = {
+      video: { displaySurface: 'window', frameRate: { ideal: 30, max: 30 } },
+      audio: false, monitorTypeSurfaces: 'exclude', selfBrowserSurface: 'exclude', surfaceSwitching: 'exclude',
+    }
+    let stream: MediaStream
+    try { stream = await devices.getDisplayMedia(options) }
+    catch { throw new UnityCaptureError() }
+    const track = stream.getVideoTracks()[0]
+    // Chromium on Windows returns window:<HWND>:<sub-id>. Reject tabs, monitors,
+    // a different window with the same title, and unknown label formats before joining.
+    if (this.disposed || this.inputs.size || stream.getTracks().length !== 1 || !track ||
+        track.readyState !== 'live' || track.getSettings().displaySurface !== 'window' ||
+        !/^window:[1-9][0-9]*:[0-9]+$/.test(track.label) || track.label.split(':')[1] !== id) {
+      stream.getTracks().forEach(t => t.stop())
+      throw new UnityCaptureError()
+    }
+    track.addEventListener('ended', () => { if (!this.disposed) ended() }, { once: true })
+    this.add('camera-0', { kind: 'camera', track: 0 }, track)
+    this.change()
   }
 
   openTest() {

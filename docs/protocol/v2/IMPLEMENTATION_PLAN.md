@@ -2,6 +2,8 @@
 
 **2.1-draft.1　環境別の動作一覧と登録**　[共通仕様](SPEC.md) ・ [JSON Schema](schema.json) ・ [通信例](examples.json)
 
+**V2-12〜16　Room共有・人物再生・視線操作**　[設定・通信・検証結果](GAZE.md#plan)。N2H.receptionの再生環境では、Room参加者全員が承認なしで操作できる。以降の承認・更新・返却の手順は従来の `v2_access: manual` 用。
+
 **今回の追加分**　[仕様 §5.2](SPEC.md#catalog) ・ [実装手順 V2-7〜11](#catalog-plan) ・ [受入試験 A15〜A25](#catalog-tests)。現行の Schema・通信例は `2.1-draft.1`。V2-0〜6 は既存の移行工程として残す。
 
 **最初の結合目標**　操作者 A が MH1 の操作許可を得て `gesture.play(nod)` を1回送る。模擬 Unity の MH1 に1行、MH2 に0行。A には元の ID に対応した `accepted → sent` を返す。通話だけを Close した後、ロボット側ブラウザの WSS が残っても新しい要求は0件。この試験は映像、人物センサー、ISHIKI を起動せずに行う。
@@ -90,7 +92,7 @@ V2-1 の後は V2-4 の映像単体を並行して進められる。V2-5 で制�
 - 基準は `ninjutsu 8bff36b` と `TeleExistence_ROS2 c8d93d4`。前回の N2H.reception 試験は一時設定で `nodding` と `greeting` を差し替え、`gesture.play` から `playthisaction` を送ったもの。13種類の動作を確認済みだが、新しい一覧取得・`playaction` の受入実績には含めない。
 - 検証用 Unity の `Iam=N2H.reception` と `getmotions` 応答を確認。151件、重複なし、`nod` を含み `greeting` と `handsup` は含まなかった。確認した配備の JSON 数は `N2H` がモーション10・アクション1、`N2H.reception` が119・52。`N2H.teleope/actions` の定義は31件。`handsup` は `N2H.reception` にだけあり、`bothhand_base` は両環境にあった。これらは検証時の観測値で、公開件数や他環境の合格条件にはしない。
 - 実装根拠は MiracleHuman の `Assets/SpringMan/scripts/` 配下の `Network/StateStreamer.cs`、`Tools/LocalDataManager.cs`、`Network/RemoteController.cs`、`Motion/MotionManager.cs`、`Action/ActionManager.cs`。モーションの一覧は起動時のキャッシュで、アクションはシーン内登録と複数の設定層を含む。ファイル列挙だけでは Unity の全登録を再現できない。
-- 現行の `settings.py` の2キー制約、`v2_actions.py` の公開名対応、`src/ui/v2.ts` のボタン表示はショートカットとして残す。既存 `behavior.execute` の対象別アクション、`examples.json` の `catalog` 配列も別用途のため流用しない。
+- 現行の `settings.py` の2キー制約、`v2_actions.py` の公開名対応、Option のうなずき・挨拶を維持する。既存 `behavior.execute` の対象別アクション、`examples.json` の `catalog` 配列も別用途のため流用しない。
 
 #### V2-7　契約と共通試験データ
 
@@ -110,13 +112,13 @@ V2-1 の後は V2-4 の映像単体を並行して進められる。V2-5 で制�
 - `teleexistence_interfaces` に一覧の世代、状態、環境、公開項目を渡す機体別の内部インターフェースを用意する。Adapter 再起動・通知途絶を識別し、古い状態を有効扱いしない。`MotionIntent` に一覧世代・項目 ID・種別を明示して渡す。既存の `generation` は操作権専用とし、`session_id`、`request_id`、`valid_until_ns` も維持する。
 - `v2_sessions.py` の閲覧処理に `catalog.get` を追加する。通話確定、宛先、期限、重複の検証後、操作権の所有者判定前に分岐する。ページ作成・送信量を制限し、切断・権限失効・生存通知を優先する。取得要求は動作回数にも権限更新にも含めない。
 - `v2_actions.py` で能力通知と `catalog.play` の検証を追加し、一覧変更時は表示と未送信要求を失効させる。`miraclehuman_adapter.py` と `commands.py` で送信直前に同世代の項目を再解決する。標準の `DispatchResult` と元要求を対応付け、拒否・部分失敗・結果不明を区別する。
-- 実行は既存 `/<robot_id>/miracle_send_command` に1行だけ渡す。`tools/control_v2_probe.py` と模擬 TCP 受信器に、照会と実行の接続を分けた検証を追加。WorldTracker は変更しない。MiracleHuman 側は照会コマンドの追加に限定する。
+- 実行は既存 `/<robot_id>/miracle_send_command` に1行だけ渡す。`tools/control_v2_probe.py` と模擬 TCP 受信器に、照会と実行の接続を分けた検証を追加。この工程ではWorldTrackerの既存の経路を使う。MiracleHuman 側は照会コマンドの追加に限定する。
 
 #### V2-10　ninjutsu の選択画面と中継
 
 - `src/protocol/v2/wire.ts`、`client.ts`、`intent.ts` で4型の送受信方向を制限し、R の中継と O の取得を追加。機体・通話・購読世代ごとに取得中の要求 ID、ページ、確定一覧、選択を分ける。旧応答の破棄、取得失敗からの再取得、能力撤回、選択の無効化を試験する。
 - `src/ui/v2.ts` から動作一覧の表示を分離する。ショートカットとは別に環境名、種別と件数、名前検索、選択、実行、再取得、実行不可の理由と結果を表示する。検索中に状態通知でフォーカスや入力を失わない。実行結果を別機体や別の選択に付け替えない。
-- `src/protocol/v2/catalog.ts` でページ結合と登録名のブラウザ保存、`src/ui/catalog.ts` で検索・登録・登録解除と実行を担当する。通常の画面に出す登録は先頭4件。消失・同名・許可外項目の禁止、環境別の保存、保存失敗、セッションをまたぐ ID の再解決を検証する。
+- `src/protocol/v2/catalog.ts` でページ結合と登録名のブラウザ保存、`src/ui/catalog.ts` で検索・登録・登録解除と実行を担当する。映像領域の上に行を増やさず、既存の「操作設定」から利用する。登録済み動作は管理画面内に限定する。開閉後も映像領域の寸法が変わらないことを検証する。消失・同名・許可外項目の禁止、環境別の保存、保存失敗、セッションをまたぐ ID の再解決を検証する。
 - Playwright で両ブラウザを通し、映像なしの閲覧、操作権の取得・返却、2台同時接続、狭い画面、再接続、操作中の更新、旧 R を含む組合せを確認する。v1 と従来ショートカットの回帰試験も行う。
 
 #### V2-11　結合確認と段階導入
