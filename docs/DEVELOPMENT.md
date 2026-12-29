@@ -40,6 +40,32 @@
 
 Windows ローカル版と LAN 版の ZIP には `USER_GUIDE.html` が入る．文書の更新時は [共通ルール](../DOCUMENTATION_RULES.md) を参照し，オフライン版の目次と画像も確認する．
 
+### 操作マニュアルの図を更新する
+
+接続の順序と視差の図は [connection.svg](assets/connection.svg) と [parallax.svg](assets/parallax.svg) を原稿とする．オフライン版には [変換スクリプト](../scripts/manual/build.ps1) が `docs/manual/images/` の PNG を埋め込む．原稿を修正したら，同名の PNG も更新する．
+
+リポジトリ直下で次の PowerShell コマンドを実行すると，Chrome で両図を 1.5 倍の解像度で描画し，PNG とオフライン版 HTML を上書きする．
+
+```powershell
+@'
+import { chromium } from '@playwright/test'
+import { pathToFileURL } from 'node:url'
+const browser = await chromium.launch({ channel: 'chrome', headless: true })
+try {
+  const page = await browser.newPage({ locale: 'ja-JP', deviceScaleFactor: 1.5 })
+  for (const name of ['connection', 'parallax']) {
+    await page.goto(pathToFileURL('docs/assets/' + name + '.svg').href)
+    await page.locator('svg').screenshot({ path: 'docs/manual/images/' + name + '.png' })
+  }
+} finally {
+  await browser.close()
+}
+'@ | node --input-type=module -
+if ($LASTEXITCODE -eq 0) { pwsh -NoProfile -File scripts/manual/build.ps1 }
+```
+
+完成した HTML をネットワークに接続せずに開く．目次から第 3 章と第 6 章へ移動し，図をクリックして拡大できることを確認する．
+
 ## Windows ローカル版の ZIP を検査する
 
 展開先を引数に指定する．以下のパスは例である．4173 番と 4174 番を空け，SkyWay の認証情報を設定する前の配布物を使う．

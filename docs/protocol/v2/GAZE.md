@@ -95,7 +95,35 @@ Humble上で仮想JointState，実際のTF・CameraInfo配信，受信側の座�
 
 **Unity での人物追従**　`v2_scene.world` と `v2_human_tracking` を有効にし，MiracleHuman が ROS-TCP-Endpoint 経由で `/integrated_human_data` を購読する．Controller 方式で目・頭または目・頭・体を動かす場合，有効な顔（頭の中心）・左手・右手について，選択時に `maintargetname` と `playthismotion` を送る．その後の追従は Unity が行う．[TeleExistence_ROS2 の設定と対象の条件](https://github.com/hil-erica/TeleExistence_ROS2/blob/main/docs/protocol/v2/GAZE.md)を参照する．
 
-**座標指定の経路**　`v2_actions.py` → `Controller.activate` → MotionIntent → `commands.gaze` → `/N2H/miracle_send_command` を通る．ROS 2の前・左・上をUnityの `(-y, z, x)` に変換し，目・頭・体に送る．追跡消失時は選択を解除する．今回のN2H.receptionの `Objects=` は空だったため，物体試験は上記の固定点 `reception_anchor` を使用した．Unity内の任意の動く物体を自動登録する機能は含まない．
+### 左手を選んだときの通信
+
+```mermaid
+sequenceDiagram
+    participant B as 影分身
+    participant T as TeleExistence_ROS2
+    participant W as WorldTracker
+    participant U as MiracleHuman
+    W-->>T: /integrated_human_data
+    T-->>B: scene.update（人物 ID・世代・関節）
+    B->>T: gaze.select（人物 ID・世代・左手）
+    T->>W: /N2H/miracle_send_command
+    W->>U: maintargetname と playthismotion
+    loop 追従中の人物更新
+        W-->>U: 人物データ（ROS-TCP-Endpoint 経由）
+        U->>U: 選択した人の左手の位置を更新
+    end
+    B->>T: 選択解除で gaze.clear
+    T->>W: 追従解除の指令
+    W->>U: 追従を解除
+```
+
+*図1　[左手を指定して人物を選ぶ](../../01_USER_GUIDE.md#viewer)例．影分身と ROS 2 の間はロボット側ブラウザが中継する．人物データの配信は選択前から続いており，Unity は更新のたびに対象の位置を求める．*
+
+3DViewer に人物が出れば，図の `scene.update` までを確認できる．それでも視線が動かないときは，選択した人物の ID と部位，指令の送信結果，Unity の `/integrated_human_data` 購読を順に確認する．`sent / OK` だけでは指令後の追従を確認できない．
+
+### 座標を送る場合
+
+`v2_actions.py` → `Controller.activate` → MotionIntent → `commands.gaze` → `/N2H/miracle_send_command` を通る．ROS 2の前・左・上をUnityの `(-y, z, x)` に変換し，目・頭・体に送る．追跡消失時は選択を解除する．今回のN2H.receptionの `Objects=` は空だったため，物体試験は上記の固定点 `reception_anchor` を使用した．Unity内の任意の動く物体を自動登録する機能は含まない．
 
 ## V2-16　実SkyWayのUnity映像
 

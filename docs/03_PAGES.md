@@ -16,7 +16,17 @@
 
 ## 更新する開発 PC
 
-`main` にはソースと試験を保存し，`gh-pages` にはビルドした静的ファイルと `.nojekyll` を配置する．既存の `hil-erica.github.io` リポジトリや `Ninjutsu2` ディレクトリは変更しない．以下のコマンドは開発 PC の `ninjutsu` リポジトリ直下で実行する．
+```mermaid
+flowchart TB
+    A["開発 PC の main"] -->|"git push origin main"| S["main（GitHub）"]
+    A -->|"npm run pages:stage"| B["gh-pages（手元）"]
+    B -->|"git push origin gh-pages"| P["gh-pages（公開）"]
+    P -->|"公開元は /（root）"| U["GitHub Pages"]
+```
+
+*図1　ソースの更新とサイトの公開．`pages:stage` が扱うのは開発 PC 内のビルド結果とブランチである．*
+
+`gh-pages` に含めるのは検査済みの静的ファイルと `.nojekyll` だけである．既存の `hil-erica.github.io` リポジトリや `Ninjutsu2` ディレクトリは変更しない．以下のコマンドは開発 PC の `ninjutsu` リポジトリ直下で実行する．
 
 1. `main` で `git fetch origin`，`npm ci`，`npm test`，`npm run test:e2e`，`npm run pages:check` の順に実行する．公開 BAT は初期値のままにする．個人用のファイルは `public/` に入れない．
 2. ソース変更をコミットし，`git push origin main` で送る．作業ツリーがクリーンな状態で `npm run pages:stage` を実行する．[作成スクリプト](../scripts/pages.mjs) はビルド結果を検査し，作業ツリーを切り替えずにローカルの `gh-pages` にコミットを作る．通信や push は行わない．

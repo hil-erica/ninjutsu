@@ -23,7 +23,7 @@
 
 ## N2H.reception の視線追従を別 PC から確認する
 
-専用の Windows ローカルデバッグ環境用．実機への出力は行わない．試験用スクリプトはリポジトリの `scripts/lan` 内にあり，通常の LAN 配布 ZIP には含まれない．
+[2 台の作業分担と結果の見方](04_VERIFICATION.md#gaze-flow)を先に確認する．別 PC での実測は未実施．専用の Windows ローカルデバッグ環境で行い，実機への出力は使わない．試験用スクリプトはリポジトリの `scripts/lan` 内にあり，通常の LAN 配布 ZIP には含まれない．
 
 1. **ロボット PC** で `npm ci`，`npm run build` を初回または更新時に実行する．既存の N2H.reception ランチャーと ROS 2 の人物再生，[視線追従設定](https://github.com/hil-erica/TeleExistence_ROS2/blob/main/docs/protocol/v2/GAZE.md)が必要．既定は `D:\Workspace\N2H-reception`，WSL の `WorldTracker-22.04`，ユーザー `erica`，ROS ドメイン 187．制御設定は `v2_human_tracking`，`v2_scene.world` を有効にする．
 2. 両 PC を同じ LAN に置き，時刻を合わせる．TCP 8443 と端末間 WebRTC の疎通が必要．[Start-Gaze.cmd](../../scripts/lan/Start-Gaze.cmd) をロボット PC で起動する．通常の N2H SkyWay セッションがあれば試験中だけ停止する．複数の LAN がある場合や接続元を絞る場合は，リポジトリ直下で下記を実行する．アドレスは例．

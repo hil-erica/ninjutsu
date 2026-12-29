@@ -41,9 +41,34 @@ LAN-0〜6 の実装を追加し，LAN-7 のうち同一 PC で実施可能な主
 3. `npm run build` 後に `npm run lan:verify`．この試験は既存の WSL 専用ランチャー `~/.config/teleexistence/n2h-reception/run.sh --replay` を利用する．既定のディストリビューション名とユーザーは `WorldTracker-22.04`，`erica`．必要なら環境変数 `N2H_DISTRO` と `N2H_USER` で指定．4196，18447 と専用 ROS ドメインが空いていることを確認する．
 4. 検証用 Chrome が Unity ウィンドウを共有し，LAN の両端と ROS 2 の操作を確認する．結果と画面は `artifacts/lan-reception-*/` に保存．画像や個別の遅延サンプルは Git 対象外．ランチャーが用意する検証用の証明書指定はこの試験内だけで使用する．
 
+<a id="gaze-flow"></a>
+
 ## N2H.reception の視線追従の予行演習
 
-[別 PC 用の起動手順](01_RUNBOOK.md)の `-Rehearse` を使い，同じ Windows PC の Wi-Fi アドレスでロボット用 Chrome と生成した `N2H-Operator.cmd` の専用 Chrome を起動した．TeleExistence_ROS2 は `8ea8f91`．WorldTracker の `kurima-dev` の人物再生，ROS-TCP-Endpoint，Unity ローカルデバッグを使った．操作者側で ICE サーバー 0，両候補 host，UDP，データチャネル 1，測定中に 693 フレームのデコードを記録した．
+```mermaid
+sequenceDiagram
+    participant R as ロボット PC
+    participant O as 操作者 PC
+    R->>R: Start-Gaze.cmd で試験環境を起動
+    R-->>O: 今回の N2H-Operator.cmd だけを渡す
+    O->>O: ファイルを開いて自動試験を開始
+    O->>R: LAN 入室・通話・操作接続
+    R-->>O: Unity 映像と人物シーン
+    loop 顔・左手・右手を順に確認
+        O->>R: 同じ人物の部位を選択し，追従後に解除
+        R->>R: 指令と両眼の向きを記録
+    end
+    O->>R: 映像の受信状況などを報告
+    R->>R: result.json を保存
+    R-->>O: 結果をブラウザに表示
+    O->>O: ウィンドウを閉じ，受け取ったファイルを破棄
+```
+
+*図1　[別 PC 試験の手順](01_RUNBOOK.md#gaze-test)での分担．別 PC での実測は未実施．予行演習では左右の処理を同一 PC で実行した．*
+
+**結果の確認**　ブラウザに結果が出たら，ロボット PC の `artifacts/lan-gaze-<時刻>/result.json` で `ok` と `differentHost` を別々に確認する．`ok` は試験の判定，`differentHost` は接続元アドレスの違いを表す．
+
+`-Rehearse` を使い，同じ Windows PC の Wi-Fi アドレスでロボット用 Chrome と生成した `N2H-Operator.cmd` の専用 Chrome を起動した．TeleExistence_ROS2 は `8ea8f91`．WorldTracker の `kurima-dev` の人物再生，ROS-TCP-Endpoint，Unity ローカルデバッグを使った．操作者側で ICE サーバー 0，両候補 host，UDP，データチャネル 1，測定中に 693 フレームのデコードを記録した．
 
 3DViewer の「人物の注視点」と人物 ID 2 の選択を使い，3 つの開始と 3 つの解除で各 4 行の指令送信を確認した．Unity の各眼球の前方と選択部位への方向の角度差は次の通り．
 

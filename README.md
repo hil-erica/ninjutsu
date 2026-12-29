@@ -34,7 +34,7 @@ npm run dev -- --host 127.0.0.1 --port 5173 --strictPort
 開発サーバーが自動で開く画面では入室せず，次のリンクから模擬操作を始める．
 
 1. [ローカル確認を開く](http://127.0.0.1:5173/kagebunshin.html?mode=local&myuserid=operator&myroomid=demo&remoteuserid=robot&teleopemode=true)．「ローカル確認」，相手 `robot`，映像操作オンを確認して **Ready** を押す．
-2. **Call** を押し，模擬映像を 1 回クリックする．`robot` の件数が 1 件増えれば成功．
+2. **Call** を押し，模擬映像を 1 回クリックする．[画面下の表示例](docs/01_USER_GUIDE.md#local-check)のように `robot` の件数が 1 件増えれば成功．
 3. **Close** → **退出** の順に操作し，ターミナルで **Ctrl+C** を押してサーバーを止める．
 
 **実機を使う前に** [接続前の確認](docs/ROBOT_TRIAL.md)を行い，操作対象と現場の停止方法を確認する．Room 共有時は通話した参加者全員が操作できる．[追従解除・動作停止・切断](docs/01_USER_GUIDE.md#stop)は実機の非常停止を保証しない．

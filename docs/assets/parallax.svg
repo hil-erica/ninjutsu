@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1152" height="478" viewBox="0 0 1152 478" role="img" aria-labelledby="title desc">
+  <title id="title">映像視点と自由視点で見える位置が変わる理由</title>
+  <desc id="desc">上から見た模式図．カメラから立体上の点とその映像は同じ方向に見える．横に移動すると両者が別の方向に見える．</desc>
+  <style>
+    text { font-family: "Yu Gothic UI", "Noto Sans JP", Meiryo, sans-serif; font-size: 23px; fill: #183547; text-anchor: middle; font-weight: 600 }
+    .big { font-size: 34px; font-weight: 700 }
+    .label { font-size: 26px; font-weight: 700 }
+    .small { font-size: 20px }
+    .teal { fill: #00695e }
+    .blue { fill: #235181 }
+    .amber { fill: #945309 }
+    .white { fill: white }
+  </style>
+  <rect width="1152" height="478" fill="#fff"/>
+  <defs>
+    <g id="eye" stroke="currentColor" stroke-width="3">
+      <path d="M-23 0 Q0-26 23 0 Q0 26-23 0Z" fill="#fff"/>
+      <circle r="6" fill="currentColor"/>
+    </g>
+    <g id="projected">
+      <rect x="-15" y="-15" width="30" height="30" rx="2" stroke="#a95a05" stroke-width="4" fill="#fff0cc"/>
+    </g>
+    <g id="point">
+      <circle r="10" fill="#00695e" stroke="#fff" stroke-width="2"/>
+    </g>
+  </defs>
+  <rect x="18" y="18" width="740" height="442" rx="14" fill="#f2f7f8"/>
+  <text class="small" x="123" y="58">上から見た配置</text>
+  <path d="M118 182L690 80V284Z" fill="#d9efea"/>
+  <path d="M118 182L690 80V284Z" fill="none" stroke="#96c3bb" stroke-width="2"/>
+  <path d="M690 80V284" stroke="#c68231" stroke-width="7" stroke-linecap="round"/>
+  <text class="amber" x="690" y="58">映像面</text>
+  <path d="M118 182H690" stroke="#00695e" stroke-width="4"/>
+  <path d="M235 367L410 182H690Z" fill="#427ac2" opacity=".08"/>
+  <path d="M410 182L235 367L690 182" fill="none" stroke="#346293" stroke-width="3.5" stroke-dasharray="10 6"/>
+  <path d="M286 313A74 74 0 0 1 304 339" stroke="#235181" stroke-width="4" fill="none"/>
+  <use href="#eye" x="118" y="182" color="#00695e"/>
+  <text class="teal label" x="118" y="140">映像視点</text>
+  <text class="small" x="118" y="232">配信カメラ</text>
+  <use href="#eye" x="235" y="367" color="#235181"/>
+  <text class="blue label" x="235" y="421">自由視点</text>
+  <use href="#point" x="410" y="182"/>
+  <path d="M410 164V120" stroke="#00695e" stroke-width="2"/>
+  <text x="410" y="106" class="teal">立体上の点</text>
+  <use href="#projected" x="690" y="182"/>
+  <path d="M690 205V325H627" fill="none" stroke="#a95a05" stroke-width="2"/>
+  <text x="536" y="336" class="amber">映像内の同じ点</text>
+  <text class="small" x="557" y="398">視点を横に移すと</text>
+  <text class="small" x="557" y="427">２点を見る方向が変わる</text>
+  <rect x="784" y="18" width="350" height="208" rx="14" fill="#f0faf7" stroke="#a7d7cb"/>
+  <text x="959" y="61" class="teal label">映像視点</text>
+  <rect x="839" y="81" width="240" height="78" rx="6" fill="#fff" stroke="#8cbeb6" stroke-width="2"/>
+  <use href="#projected" x="959" y="120"/>
+  <use href="#point" x="959" y="120"/>
+  <text x="959" y="199">同じ位置に重なる</text>
+  <rect x="784" y="252" width="350" height="208" rx="14" fill="#f0f5fc" stroke="#b2cce6"/>
+  <text x="959" y="295" class="blue label">自由視点</text>
+  <rect x="839" y="315" width="240" height="78" rx="6" fill="#fff" stroke="#9cb3ce" stroke-width="2"/>
+  <use href="#point" x="907" y="354"/>
+  <use href="#projected" x="1011" y="354"/>
+  <text x="959" y="433">横から見るとずれる</text>
+</svg>

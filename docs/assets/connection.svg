@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1152" height="398" viewBox="0 0 1152 398" role="img" aria-labelledby="title desc">
+  <title id="title">Room 共有時の通話と v2 操作の始め方・終え方</title>
+  <desc id="desc">上段を左から右へ進み，Ready，Call，接続の順に操作する．終了前に追従と動作を止め，録画・配信を停止し保存する．下段は右から左へ切断，Close，退出の順．</desc>
+  <style>
+    text { font-family: "Yu Gothic UI", "Noto Sans JP", Meiryo, sans-serif; font-size: 23px; fill: #183547; text-anchor: middle; font-weight: 600 }
+    .big { font-size: 34px; font-weight: 700 }
+    .label { font-size: 26px; font-weight: 700 }
+    .small { font-size: 20px }
+    .teal { fill: #00695e }
+    .blue { fill: #235181 }
+    .amber { fill: #945309 }
+    .white { fill: white }
+  </style>
+  <rect width="1152" height="398" fill="#fff"/>
+  <text x="68" y="46" class="small">段階</text>
+  <text x="68" y="119" class="label teal">開始</text>
+  <path d="M46 143 H89 m-11 -10 11 10 -11 10" fill="none" stroke="#00695e" stroke-width="5" stroke-linejoin="round"/>
+  <text x="68" y="314" class="label blue">終了</text>
+  <path d="M89 338 H46 m11 -10 -11 10 11 10" fill="none" stroke="#235181" stroke-width="5" stroke-linejoin="round"/>
+  <g transform="translate(275,0)">
+    <text y="46">Room</text>
+    <rect x="-145" y="66" width="290" height="116" rx="14" fill="#e1f5ef" stroke="#83c8bb"/>
+    <text class="big teal" y="116">Ready</text>
+    <text y="156">初期設定から入室</text>
+    <rect x="-145" y="260" width="290" height="116" rx="14" fill="#e9f1fa" stroke="#abc7e4"/>
+    <text class="big blue" y="310">退出</text>
+    <text y="350">画面右上から退出</text>
+  </g>
+  <g transform="translate(622,0)">
+    <text y="46">通話</text>
+    <rect x="-145" y="66" width="290" height="116" rx="14" fill="#e1f5ef" stroke="#83c8bb"/>
+    <text class="big teal" y="116">Call</text>
+    <text y="156">連絡先で相手を選ぶ</text>
+    <rect x="-145" y="260" width="290" height="116" rx="14" fill="#e9f1fa" stroke="#abc7e4"/>
+    <text class="big blue" y="310">Close</text>
+    <text y="350">連絡先で通話を終了</text>
+  </g>
+  <g transform="translate(969,0)">
+    <text y="46">機体の操作</text>
+    <rect x="-145" y="66" width="290" height="116" rx="14" fill="#e1f5ef" stroke="#83c8bb"/>
+    <text class="big teal" y="116">接続</text>
+    <text y="156">操作設定で「操作可能」</text>
+    <rect x="-145" y="260" width="290" height="116" rx="14" fill="#e9f1fa" stroke="#abc7e4"/>
+    <text class="big blue" y="310">切断</text>
+    <text y="350">操作設定で接続を終了</text>
+  </g>
+  <g fill="none" stroke-width="4" stroke-linejoin="round">
+    <path d="M431 124h34l-10 -9m10 9 -10 9 M778 124h34l-10 -9m10 9 -10 9" stroke="#00695e"/>
+    <path d="M465 318h-34l10 -9m-10 9 10 9 M812 318h-34l10 -9m-10 9 10 9" stroke="#235181"/>
+  </g>
+  <path d="M134 222H264 M978 222H1110" stroke="#d7bc8c" stroke-width="2"/>
+  <text x="622" y="230" class="amber">終了前に追従・動作を止め，録画・配信を停止して保存する</text>
+</svg>
