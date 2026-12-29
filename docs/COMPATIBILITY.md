@@ -1,6 +1,6 @@
 # 互換性の判定基準
 
-[概要](../README.md) ｜ [設計](DESIGN.md) ｜ [実装計画](IMPLEMENTATION_PLAN.md) ｜ [現行通信仕様](current/protocol.md)
+[概要](../README.md) ｜ [設計](10_DESIGN.md) ｜ [実装計画](11_IMPLEMENTATION_PLAN.md) ｜ [現行通信仕様](current/protocol.md)
 
 旧版は [Ninjutsu2 の 8be3513](https://github.com/hil-erica/hil-erica.github.io/tree/8be35133c8da162b84dd8341180b3b80a2ed9683/Ninjutsu2)、新版は `ninjutsu` で作るアプリ。本文の比較には [現行出力の 49 ケース](compatibility/v1-samples.json) を使う。**これは旧版での観測値。新版の合格実績や実機の通信記録ではない。**
 

@@ -1,3 +1,4 @@
+import {bindWheel} from './actionWheel'
 import {sceneTools} from './sceneTools'
 import {control,defaults,displayName,enabled,field,pointAt,preferences,selectable,sensor,type Settings} from '../protocol/v2/viewModel'
 import type { V2Client, Link } from '../protocol/v2/client'
@@ -140,6 +141,9 @@ export function sceneViewer() {
   let locked=false,sensorLock=false,follow=false
   const toolsPanel=sceneTools(dialog,()=>current,draw)
   const o=toolsPanel.options
+  const getActive=()=>dialog.open?current:undefined
+  bindWheel(stage,getActive,true)
+  bindWheel(canvas,getActive)
   const source=()=>current && feeds.get(current.hub)?.get(current.link.peer.generation)?.()
   function chooseCurrent(item:Item,action=false){
     if(current && dialog.open && (!locked || mode==='2D' || source()))choose(current.hub,current.link,item,o,action)

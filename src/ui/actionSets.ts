@@ -47,6 +47,16 @@ export function resolveSteps(page:Page,steps:Step[]){
   return {catalogId:page.catalogId,...refs[0]!,additional:refs.slice(1)}
 }
 
+function setsKey(robot:string,env:string){return 'ninjutsu.combinations.v1.'+JSON.stringify([robot,env])}
+export function readActionSets(robot:string,env:string):SetData[]{
+  try{
+    const data=JSON.parse(localStorage.getItem(setsKey(robot,env))??'[]')
+    if(Array.isArray(data))return data.slice(0,32).filter(s=>typeof s?.name==='string'&&
+      Array.isArray(s.steps)&&s.steps.length<=8&&s.steps.every((v:Step)=>typeof v?.label==='string'))
+  }catch{}
+  return []
+}
+
 export function actionSets(host:HTMLElement,current:()=>Active|undefined,selected:()=>string,
     scales:()=>{speed:number;intensity:number}){
   const wrap=document.createElement('section')
@@ -134,7 +144,7 @@ export function actionSets(host:HTMLElement,current:()=>Active|undefined,selecte
     wrap.hidden=!link.commands.includes('catalog.combine')
     const p=link.catalog.current
     if(!p||wrap.hidden)return
-    const next='ninjutsu.combinations.v1.'+JSON.stringify([link.robot,p.environment])
+    const next=setsKey(link.robot,p.environment)
     if(revision!==p.catalogId){
       revision=p.catalogId;presets=manualPresets(p)
       preset.replaceChildren(new Option('手動操作プリセット',''),...presets.map(s=>new Option(s.name,s.name)))
@@ -142,11 +152,7 @@ export function actionSets(host:HTMLElement,current:()=>Active|undefined,selecte
     }
     if(key!==next){
       key=next;steps=[];sets=[];name.value=''
-      try{
-        const data=JSON.parse(localStorage.getItem(key)??'[]')
-        if(Array.isArray(data))sets=data.slice(0,32).filter(s=>typeof s?.name==='string' &&
-          Array.isArray(s.steps)&&s.steps.length<=8&&s.steps.every((v:Step)=>typeof v?.label==='string'))
-      }catch{}
+      sets=readActionSets(link.robot,p.environment)
       options();refresh()
     }
     run.disabled=!steps.length||!!link.playback||link.dryRun||!link.control

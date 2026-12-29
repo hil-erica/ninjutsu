@@ -1,6 +1,6 @@
 # LAN 直接接続の検証記録
 
-[仕様](SPEC.md) ｜ [実装計画](IMPLEMENTATION_PLAN.md) ｜ [配布・起動](RUNBOOK.md)
+[仕様](02_SPEC.md) ｜ [実装計画](03_IMPLEMENTATION_PLAN.md) ｜ [配布・起動](01_RUNBOOK.md)
 
 ## 判定
 

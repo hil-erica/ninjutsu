@@ -1,8 +1,8 @@
 # 影分身 LAN 直接接続モード 実装計画
 
-[LAN 仕様書](SPEC.md) ｜ [既存の実装計画](../IMPLEMENTATION_PLAN.md) ｜ [v2 試験手順](../protocol/v2/RUNBOOK.md) ｜ [3DViewer の計測方法](../THREE_VIEWER.md)
+[LAN 仕様書](02_SPEC.md) ｜ [既存の実装計画](../11_IMPLEMENTATION_PLAN.md) ｜ [v2 試験手順](../protocol/v2/RUNBOOK.md) ｜ [3DViewer の計測方法](../THREE_VIEWER.md)
 
-**現在地　LAN-0〜6 を実装し、LAN-7 の同一 PC 試験を実施**　[検証済み項目と未実施の受け入れ](VERIFICATION.md) ｜ [配布手順](RUNBOOK.md)
+**現在地　LAN-0〜6 を実装し、LAN-7 の同一 PC 試験を実施**　[検証済み項目と未実施の受け入れ](04_VERIFICATION.md) ｜ [配布手順](01_RUNBOOK.md)
 
 　この文書は実装と受け入れの手順を定める。既存のローカル試験、SkyWay 試験の結果は LAN モードの合格実績に含めない。作業先は ninjutsu のみ。WorldTracker、TeleExistence_ROS2、MiracleHuman のリポジトリと共有の v2 仕様・スキーマは変更しない。
 
@@ -32,7 +32,7 @@ LAN-0 から番号順に進める。まず LAN-2 までで接続を検証し、�
 ## LAN-1　HTTPS 配信と WSS シグナリング
 
 - `server/signaling/` に HTTPS 配信、WebSocket、Room 管理、メッセージ検証を分けて実装する。`ws` をサーバーの実行依存として固定し、配布物にも含める。配信ルートは必要な静的ファイルに限定する。
-- [接続管理の契約](SPEC.md) に沿って要求・通知のスキーマと正常・異常の JSON 例を追加する。参加者、機体登録、公開、通話の状態を接続単位で管理。両側の同時 Call、退出、タイムアウト、S の再起動を扱う。
+- [接続管理の契約](02_SPEC.md) に沿って要求・通知のスキーマと正常・異常の JSON 例を追加する。参加者、機体登録、公開、通話の状態を接続単位で管理。両側の同時 Call、退出、タイムアウト、S の再起動を扱う。
 - `src/adapters/lan/signaling.ts` で接続開始、応答の照合、入退室、再試行の停止、エラー表示を実装。サイズ・頻度・保留時間・接続数の上限を設定可能にし、採用値を運用手順に記録する。
 
 **確認**　複数の WSS クライアントで同室入室、途中参加、公開変更、退出を確認。別 Room 宛て、同名、機体名の横取り、許可外 Origin、無効な登録情報、古い通話 ID、上限超過を拒否する。秘密ファイルが HTTP 配信対象に含まれないことを検査する。

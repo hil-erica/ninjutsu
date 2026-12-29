@@ -4,7 +4,7 @@ $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../..')).Path
 if (!$OutputPath) { $OutputPath = Join-Path $root 'artifacts/ninjutsu-user-guide.html' }
 $docs = Join-Path $root 'docs'
-$body = (ConvertFrom-Markdown -Path (Join-Path $docs 'USER_GUIDE.md')).Html
+$body = (ConvertFrom-Markdown -Path (Join-Path $docs '01_USER_GUIDE.md')).Html
 
 # Use the explicit Markdown anchors for navigation on GitHub and offline.
 $chapters = [regex]::Matches($body, '<p><a id="([\w-]+)"></a></p>\s*<h2[^>]*>([^<]+)</h2>')

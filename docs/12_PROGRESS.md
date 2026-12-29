@@ -1,6 +1,14 @@
 # 新版の実装・検証記録
 
-[概要](../README.md) ｜ [実装計画](IMPLEMENTATION_PLAN.md) ｜ [互換性](COMPATIBILITY.md)
+[概要](../README.md) ｜ [実装計画](11_IMPLEMENTATION_PLAN.md) ｜ [互換性](COMPATIBILITY.md)
+
+## 動作ホイールの検証
+
+[操作例と画面](01_USER_GUIDE.md#wheel)　受信映像と3DViewerで配置を共有。ブラウザに機体・環境別の種類、名前、表示名だけを保存し、カタログ更新後は現在のIDで解決する。ホイール用の通信形式の追加はない。
+
+- 同一PCのローカルビルドと実際のSkyWay P2Pを使用。UnityのN2H.reception、TeleExistence_ROS2、WorldTrackerの人物記録を利用。実機なし。モーション151件、アクション53件を取得。
+- カスタムに `handsup` と `bothhand_base` を登録し、編集画面を開き直して保持を確認。映像から前者を実行して左右の手のZ座標が約0.99 mから1.30 m前後まで上がり、3DViewerから後者を実行して約0.99 mに戻った。測定元は `/N2H/miracle_out`。
+- 視線対象の選択、右ドラッグによる視点移動、長押しによるホイール表示を同じセッションで確認。実機、別PC、タッチ端末はこの試験の対象外。
 
 ## P1　起動と配布
 
@@ -50,4 +58,4 @@
 - 利用者の方針に合わせて旧操作者 → 新ロボット側の順で検証を開始。[結合試験](../tests/browser/robot.spec.mjs) で旧 JS、Chrome の RTCDataChannel、独立した制御 WebSocket 受信器を接続。実 SkyWay の参加者と購読通知は模擬。旧側 Close 後に旧側だけでは再 Call できない例と、新版側からの再 Call で制御が復帰することを確認した。
 - 中断中に届いた有効な Close が復旧後にも効くように [受信処理](../src/app/endpoint.ts) を修正。続けて発生した中断を先行の復旧処理が解除しないようにした。中継対象を表示し、Room 終了時は制御ソケットも停止する。手動 Disconnect 後の自動再試行は行わない。
 - 配信だけに WebM / VP9 を指定する選択肢を追加。初期設定はブラウザ既定。GStreamer で旧 VP9 受信処理に相当する映像経路と Opus 音声を別々に復号した。生 H.264 は未対応。
-- [GitHub Pages](PAGES.md) と [ロボット用 BAT](ROBOT_TRIAL.md) を実機試験の入口とした。認証情報を含む設定はフラグメントから読み取り、画面上で受信と制御 WebSocket への送信を別々に数える。開発 PC 向けの [ローカル受信器](LOCAL_RECEIVER.md) も残した。実 Room、実機制御、現場の配信経路と切り戻しは未実施。[組合せ試験と保留事項](P8.md) を参照。
+- [GitHub Pages](03_PAGES.md) と [ロボット用 BAT](ROBOT_TRIAL.md) を実機試験の入口とした。認証情報を含む設定はフラグメントから読み取り、画面上で受信と制御 WebSocket への送信を別々に数える。開発 PC 向けの [ローカル受信器](LOCAL_RECEIVER.md) も残した。実 Room、実機制御、現場の配信経路と切り戻しは未実施。[組合せ試験と保留事項](P8.md) を参照。

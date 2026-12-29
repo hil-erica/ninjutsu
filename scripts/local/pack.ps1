@@ -43,7 +43,7 @@ $buttons = Join-Path $bundle 'docs'
 foreach ($name in 'kagebunshin_optionbuttons.json','kagebunshin_optionbuttons_gaze.json') {
     Copy-Item -LiteralPath (Join-Path $dist "docs/$name") -Destination $buttons
 }
-Copy-Item -LiteralPath (Join-Path $root 'docs/LOCAL.md') -Destination (Join-Path $bundle 'README.txt')
+Copy-Item -LiteralPath (Join-Path $root 'docs/02_LOCAL.md') -Destination (Join-Path $bundle 'README.txt')
 Copy-Item -LiteralPath (Join-Path $root 'docs/THREE_VIEWER.md') -Destination (Join-Path $bundle 'THREE_VIEWER.md')
 Copy-Item -LiteralPath (Join-Path $root 'node_modules/three/LICENSE') -Destination (Join-Path $bundle 'Three-LICENSE.txt')
 & (Join-Path $root 'scripts/manual/build.ps1') -OutputPath (Join-Path $bundle 'USER_GUIDE.html')

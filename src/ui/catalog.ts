@@ -1,3 +1,4 @@
+import {editWheel,checkEditor} from './wheelEditor'
 import {performanceControls} from './sceneTools'
 import type { Link, V2Client } from '../protocol/v2/client'
 import { Favorites, sameItem, type Favorite, type Entry } from '../protocol/v2/catalog'
@@ -73,7 +74,7 @@ export function catalogUI(redraw: () => void) {
   filters.append(kind,search,reload)
   dialog.append(header,counts,filters,list)
   const manual=performanceControls(dialog,()=>active)
-  footer.append(save,play,manual.stop,close)
+  footer.append(save,play,manual.stop,button('ホイールを編集',()=>{if(active)editWheel(active)}),close)
   dialog.append(info,footer)
   dialog.onclose = ()=>{ active = undefined }
 
@@ -124,6 +125,7 @@ export function catalogUI(redraw: () => void) {
 
   return {
     sync(hub?: V2Client) {
+      checkEditor()
       if (!active || !dialog.open) return
       const {link} = active
       if (hub !== active.hub || hub.links.get(link.peer.generation) !== link ||

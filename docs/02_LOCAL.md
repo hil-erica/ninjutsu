@@ -1,6 +1,6 @@
 # 影分身　Windows ローカル版
 
-[影分身 統合操作マニュアル（画面付き）](USER_GUIDE.md)　配布ZIPでは、展開先の `USER_GUIDE.html` を開くとオフラインでも読めます。
+[影分身 統合操作マニュアル（画面付き）](01_USER_GUIDE.md)　配布ZIPでは、展開先の `USER_GUIDE.html` を開くとオフラインでも読めます。
 
 ZIP を新しいフォルダーにすべて展開してください。Windows 10 / 11 の .NET Framework と Google Chrome を使用します。Node.js、npm、Python、管理者権限、GitHub Pages は不要です。サイトは同梱の ninjutsu-local.exe 内にあり、ほかの PC には公開しません。
 

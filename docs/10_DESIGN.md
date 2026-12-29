@@ -1,6 +1,6 @@
 # 影分身の段階移行設計
 
-[概要](../README.md) ｜ [互換性と試験](COMPATIBILITY.md) ｜ [実装計画](IMPLEMENTATION_PLAN.md) ｜ [現行仕様](current/README.md)
+[概要](../README.md) ｜ [互換性と試験](COMPATIBILITY.md) ｜ [実装計画](11_IMPLEMENTATION_PLAN.md) ｜ [現行仕様](current/README.md)
 
 **設計案。** `hil-erica.github.io/Ninjutsu2` の `8be3513` を比較基準とし、`ninjutsu` に同じ入口を持つ Web アプリを作る。操作者とロボット側 PC は引き続き同じページを使う。既存のロボット制御ソフト、WebSocket ブリッジ、受信ツールを変更せず、片側ずつ移せることを目標にする。
 
@@ -38,7 +38,7 @@ flowchart TB
 
 ### 通信方式を変更する場合
 
-[LAN 直接接続](lan/SPEC.md) では、以下の差し替え手順を拡張し、Ready ごとに SkyWay と LAN を選べるようにした。[LAN 用 Provider](../src/adapters/lan/room.ts) は独自の HTTPS/WSS サーバーを利用する。現行の「ローカル確認」と「2 画面デバッグ」は模擬試験用のまま維持する。
+[LAN 直接接続](lan/02_SPEC.md) では、以下の差し替え手順を拡張し、Ready ごとに SkyWay と LAN を選べるようにした。[LAN 用 Provider](../src/adapters/lan/room.ts) は独自の HTTPS/WSS サーバーを利用する。現行の「ローカル確認」と「2 画面デバッグ」は模擬試験用のまま維持する。
 
 1. [LiveProvider](../src/session/transport.ts) を実装し、[起動処理](../src/main.ts) の provider の import を置き換える。接続方法の識別子・表示名・認証方式を指定する。現行の [SkyWay 実装](../src/adapters/skyway/provider.ts) が構成例となる。アプリケーションキーを使わない方式では auth に `none` を指定できる。必要に応じて provider 側で認証済みのトークンを取得する。
 2. [prepare](../src/app/prepare.ts) は Ready ごとに接続方法を選択する。ローカル試験・模擬 2 画面からは外部 provider を呼び出さない。API Key と Application ID は Workspace や機器設定には渡さない。

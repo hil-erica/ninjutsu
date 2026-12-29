@@ -1,6 +1,12 @@
 # ninjutsu — 影分身の移行
 
-**[影分身 統合操作マニュアル（画面付き）](docs/USER_GUIDE.md)**　[SkyWay・LANの起動](docs/USER_GUIDE.md#start) ｜ [操作接続](docs/USER_GUIDE.md#connect) ｜ [3DViewer・視線](docs/USER_GUIDE.md#viewer) ｜ [動作登録](docs/USER_GUIDE.md#catalog) ｜ [困ったとき](docs/USER_GUIDE.md#help)
+## はじめに読む資料
+
+**[00　目的別の資料案内](docs/00_INDEX.md)**　｜　**[01　影分身 統合操作マニュアル（画面付き）](docs/01_USER_GUIDE.md)**
+
+- 初めて操作する方は [起動と入室](docs/01_USER_GUIDE.md#start) → [通話と操作接続](docs/01_USER_GUIDE.md#connect) → [3DViewer](docs/01_USER_GUIDE.md#viewer) → [動作ホイール](docs/01_USER_GUIDE.md#wheel) → [終了](docs/01_USER_GUIDE.md#stop) の順に進みます。[困ったとき](docs/01_USER_GUIDE.md#help)
+- 環境を用意する方は [02　Windowsローカル版](docs/02_LOCAL.md) ｜ [03　GitHub Pages](docs/03_PAGES.md) ｜ [LAN直接接続](docs/lan/01_RUNBOOK.md) ｜ [ROS 2との接続](docs/protocol/v2/00_INDEX.md) から構成を選びます。
+- 開発する方は [10　設計](docs/10_DESIGN.md) → [11　実装計画](docs/11_IMPLEMENTATION_PLAN.md) → [12　検証記録](docs/12_PROGRESS.md) を参照してください。
 
 Windowsローカル版とLAN版のZIPには `USER_GUIDE.html` を同梱する。単体のオフライン版はPowerShell 7で `pwsh -NoProfile -File scripts/manual/build.ps1` を実行すると `artifacts/ninjutsu-user-guide.html` に生成できる。
 
@@ -10,15 +16,15 @@ Windowsローカル版とLAN版のZIPには `USER_GUIDE.html` を同梱する。
 
 ## 最初はローカルサーバーで試す
 
-**機器の確認**　[Windows ローカル版](docs/LOCAL.md) の `start-device-preview.bat` でこの PC のカメラとマイクを確認できる。初期設定で「機器一覧を取得」を押すと、Ready の前にカメラ映像を横一列にプレビューできる。映像のドラッグまたは「左へ／右へ」で順序を変更し、使うカメラを選択する。マイクテスト後に「選択したカメラとマイクを使う」を ON にして Ready を押す。終了時は退出後に `stop-device-preview.bat` で 4175 番のサーバーを停止する。
+**機器の確認**　[Windows ローカル版](docs/02_LOCAL.md) の `start-device-preview.bat` でこの PC のカメラとマイクを確認できる。初期設定で「機器一覧を取得」を押すと、Ready の前にカメラ映像を横一列にプレビューできる。映像のドラッグまたは「左へ／右へ」で順序を変更し、使うカメラを選択する。マイクテスト後に「選択したカメラとマイクを使う」を ON にして Ready を押す。終了時は退出後に `stop-device-preview.bat` で 4175 番のサーバーを停止する。
 
 言語は初期設定（Setup）と設定（Settings）で日本語と English を切り替えられる。接続後は各映像にマウスを重ねるか Tab で歯車を選び、表示順を変更する。タッチ端末は歯車を常時表示する。マイク・再生機器は「音声」、制御 WebSocket は「通信モニター」から操作する。ドラッグでの並べ替えは初期設定のカメラ欄のみ。
 
-通話中は上部にアイコンと Say を配置する。SkyWay 接続では、Say や運転モードの既定の宛先はメインに表示した相手全員。音声のみの相手は SoundOnly 画像で扱う。相手がサブにしかいない場合は、歯車でメインへ移動してから送信する。地図アイコンで手元の平面図を表示できる。[上部のアイコンと Say](docs/LOCAL.md#上部のアイコンと-say) と [地図の操作](docs/LOCAL.md#ローカルの平面図) を参照。
+通話中は上部にアイコンと Say を配置する。SkyWay 接続では、Say や運転モードの既定の宛先はメインに表示した相手全員。音声のみの相手は SoundOnly 画像で扱う。相手がサブにしかいない場合は、歯車でメインへ移動してから送信する。地図アイコンで手元の平面図を表示できる。[上部のアイコンと Say](docs/02_LOCAL.md#上部のアイコンと-say) と [地図の操作](docs/02_LOCAL.md#ローカルの平面図) を参照。
 
-**1 台の PC で実際に SkyWay に接続する**　[Windows ローカル版](docs/LOCAL.md) を展開し、`start-skyway-debug.bat` の `APPID` と `APIKEY` を手元で設定して実行する。操作者とロボットの両画面で Ready を押す。初回の Call は自動。テスト映像と音声、またはカメラとマイクを使い、映像・音声・v1 制御を確認できる。制御 WebSocket は初期状態で未接続。両側を退出後、`stop-skyway-debug.bat` で 4174 番のサーバーを停止する。
+**1 台の PC で実際に SkyWay に接続する**　[Windows ローカル版](docs/02_LOCAL.md) を展開し、`start-skyway-debug.bat` の `APPID` と `APIKEY` を手元で設定して実行する。操作者とロボットの両画面で Ready を押す。初回の Call は自動。テスト映像と音声、またはカメラとマイクを使い、映像・音声・v1 制御を確認できる。制御 WebSocket は初期状態で未接続。両側を退出後、`stop-skyway-debug.bat` で 4174 番のサーバーを停止する。
 
-**実験時の通信経路**　SkyWay の初期値は P2P・TURN 許可。直接接続に限定するには両側で P2P を選び、Settings の「TURN中継を許可」を OFF にして接続する。通信モニターに相手ごとの経路・送受信量・速度・RTT・損失率・映像別 FPS を表示する。カメラは制御とマイクを使う場合に最大 6 台。[送信枠と計測値の見方](docs/LOCAL.md#送信枠と通信モニターの読み方) を参照。
+**実験時の通信経路**　SkyWay の初期値は P2P・TURN 許可。直接接続に限定するには両側で P2P を選び、Settings の「TURN中継を許可」を OFF にして接続する。通信モニターに相手ごとの経路・送受信量・速度・RTT・損失率・映像別 FPS を表示する。カメラは制御とマイクを使う場合に最大 6 台。[送信枠と計測値の見方](docs/02_LOCAL.md#送信枠と通信モニターの読み方) を参照。
 
 SkyWay を使わずに操作本文だけを 2 画面で試す場合は、`start-debug.bat` を実行する。
 
@@ -30,13 +36,13 @@ SkyWay を使わずに操作本文だけを 2 画面で試す場合は、`start-
 
 ## SkyWay を使わず LAN 内で通話する
 
-LAN 直接接続は新版同士で使用する。映像・音声と v2 操作は WebRTC P2P、接続管理は同梱の HTTPS/WSS サーバーが担当する。配備先の証明書を準備し、[LAN の起動手順](docs/lan/RUNBOOK.md) に従ってロボット側を起動する。操作者は表示された HTTPS URL を開き、LAN 直接接続 → Ready → 連絡先の Call → 操作設定の「接続」と進む。
+LAN 直接接続は新版同士で使用する。映像・音声と v2 操作は WebRTC P2P、接続管理は同梱の HTTPS/WSS サーバーが担当する。配備先の証明書を準備し、[LAN の起動手順](docs/lan/01_RUNBOOK.md) に従ってロボット側を起動する。操作者は表示された HTTPS URL を開き、LAN 直接接続 → Ready → 連絡先の Call → 操作設定の「接続」と進む。
 
-開発 PC での実接続試験は `npm run test:lan`。専用のローカルデバッグ環境では [N2H.reception の検証](docs/lan/VERIFICATION.md) を `npm run lan:verify` で実行できる。
+開発 PC での実接続試験は `npm run test:lan`。専用のローカルデバッグ環境では [N2H.reception の検証](docs/lan/04_VERIFICATION.md) を `npm run lan:verify` で実行できる。
 
-## 将来 GitHub Pages を使う場合
+## GitHub Pages を使う場合
 
-**Node.js は不要。** [GitHub Pages の初期設定](docs/PAGES.md) 後に [ロボット用 BAT](https://hil-erica.github.io/ninjutsu/utils/kagebunshin2launcher_robot.bat) をロボット側 PC に保存して実行する。[Setup](https://hil-erica.github.io/ninjutsu/kagebunshin.html) が Chrome で開き、SkyWay 接続が選択される。試験用 Room と認証情報を入力し、「機器一覧を取得」で送信機器を選んでから Ready を押す。最初は制御 WebSocket を閉じたまま画面の受信件数を確認できる。接続先を確認してから Connect を押す。
+**Node.js は不要。** [GitHub Pages の初期設定](docs/03_PAGES.md) 後に [ロボット用 BAT](https://hil-erica.github.io/ninjutsu/utils/kagebunshin2launcher_robot.bat) をロボット側 PC に保存して実行する。[Setup](https://hil-erica.github.io/ninjutsu/kagebunshin.html) が Chrome で開き、SkyWay 接続が選択される。試験用 Room と認証情報を入力し、「機器一覧を取得」で送信機器を選んでから Ready を押す。最初は制御 WebSocket を閉じたまま画面の受信件数を確認できる。接続先を確認してから Connect を押す。
 
 [実機検証の手順と BAT の設定](docs/ROBOT_TRIAL.md) ｜ [BAT の配布原本](public/utils/kagebunshin2launcher_robot.bat)
 
@@ -71,7 +77,7 @@ npm run dev
 | `npm run test:p8:media` | 合成機器で録画・配信を別々に試験し、ffprobe と gst-launch-1.0 で復号確認。両コマンドと VP9・Opus 用プラグインが必要 |
 | `npm run p8:receiver` | 開発 PC 上でビルドし、127.0.0.1 専用の Web サーバーと転送しない受信器を起動 |
 | `npm run p8:pack` | PowerShell 7 で [ローカル受信器](docs/LOCAL_RECEIVER.md) の ZIP と SHA-256 を `artifacts/` に生成 |
-| `npm run pages:check` / `npm run pages:stage` | [公開用ファイルの検査と gh-pages の作成](docs/PAGES.md) |
+| `npm run pages:check` / `npm run pages:stage` | [公開用ファイルの検査と gh-pages の作成](docs/03_PAGES.md) |
 
 ## 検査と配布
 
@@ -89,17 +95,7 @@ Web 公開対象は `dist/` の内容だけ。入口は `kagebunshin.html`。リ
 
 ## 資料
 
-| 資料 | 内容 |
-| --- | --- |
-| [LAN 直接接続の仕様書](docs/lan/SPEC.md) ・ [実装計画](docs/lan/IMPLEMENTATION_PLAN.md) | [配布・起動](docs/lan/RUNBOOK.md) ・ [検証記録](docs/lan/VERIFICATION.md) ・ 同一 PC の N2H.reception を確認。別 PC 間の閉域試験は未実施 |
-| [通信プロトコル v2 仕様案](docs/protocol/v2/SPEC.md) ・ [実装計画](docs/protocol/v2/IMPLEMENTATION_PLAN.md) | TeleExistence_ROS2 と共有する操作権、動作結果、映像の識別、v1 からの移行手順。[v2 の起動と模擬試験](docs/protocol/v2/RUNBOOK.md) |
-| [実装・検証記録](docs/PROGRESS.md) | P1～P8 の変更点、運用上の選択、実環境での未確認事項 |
-| [P8 移行判定](docs/P8.md) | 新旧混在時の問題、受入試験ごとの到達点、試験手順と切り戻し |
-| [P0 比較環境](docs/P0.md) | 試験の仕組み、再採取の手順、旧版での観測値と新版の合格条件、依存と資産の一覧 |
-| [移行設計](docs/DESIGN.md) | モジュールの責務、接続・切断・復旧、操作権、録画・配信の設計 |
-| [実装計画](docs/IMPLEMENTATION_PLAN.md) | P0～P8 の作業順、各段階の完了条件、実環境での判断事項、切り戻し |
-| [互換性の判定基準](docs/COMPATIBILITY.md) | 通信の比較方法、16 項目の受入試験、旧版と新版の混在試験 |
-| [通信例 49 ケース](docs/compatibility/v1-samples.json) | 現行 JS に模擬入力を与えたときの DataStream と制御 WebSocket の出力 |
+[目的別の資料案内](docs/00_INDEX.md) に操作、環境構築、開発、旧版との比較に使う資料をまとめています。
 
 クリック転送は接続中・Close 後・再 Call 後の順で、旧版の模擬試験で **1 → 1 → 1 件**、新版の模擬試験で **1 → 0 → 1 件** を確認した。実機側の受信結果は未測定。
 

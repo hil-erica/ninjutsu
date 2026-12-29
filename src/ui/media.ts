@@ -1,3 +1,4 @@
+import {bindWheel} from './actionWheel'
 import { videoScene } from './scene'
 import type { Workspace } from '../app/workspace'
 import { closeOnBackdrop, element, input, select } from './dom'
@@ -302,6 +303,12 @@ function createView(app: Workspace, { key, source, track, sender, previewIndex }
     if (sender) card.append(player)
     element('audio-tracks').append(card)
   }
+  const hub=app.v2
+  const disposeWheel=sender&&hub&&!hub.robot&&player instanceof HTMLVideoElement&&source.kind==='camera'
+    ? bindWheel(player,()=>{
+        const link=hub.links.get(sender.generation)
+        if(teleop.checked&&link&&link.peer.memberId===sender.memberId&&app.endpoint.session.accepts(sender))return {hub,link}
+      }) : undefined
   const scene = sender && app.v2 && player instanceof HTMLVideoElement && source.kind==='camera' && source.track===0
     ? videoScene(player,app.v2,sender.generation,key,()=>teleop.checked) : undefined
   const drawing = sender && player instanceof HTMLVideoElement
@@ -330,6 +337,7 @@ function createView(app: Workspace, { key, source, track, sender, previewIndex }
     },
     close() {
       unsubscribe()
+      disposeWheel?.()
       scene?.dispose()
       drawing?.dispose()
       card.dispatchEvent(new Event('dispose'))

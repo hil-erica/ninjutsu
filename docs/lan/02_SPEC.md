@@ -1,8 +1,8 @@
 # 影分身 LAN 直接接続モード 仕様書
 
-[概要](../../README.md) ｜ [実装計画](IMPLEMENTATION_PLAN.md) ｜ [通信プロトコル v2](../protocol/v2/SPEC.md) ｜ [Room 共有・視線操作](../protocol/v2/GAZE.md)
+[概要](../../README.md) ｜ [実装計画](03_IMPLEMENTATION_PLAN.md) ｜ [通信プロトコル v2](../protocol/v2/SPEC.md) ｜ [Room 共有・視線操作](../protocol/v2/GAZE.md)
 
-**状態　実装済み・別 PC での受け入れ前**　[起動手順](RUNBOOK.md) ｜ [実測結果](VERIFICATION.md)
+**状態　実装済み・別 PC での受け入れ前**　[起動手順](01_RUNBOOK.md) ｜ [実測結果](04_VERIFICATION.md)
 
 **目的**　対象は ninjutsu の新版同士。インターネットから切り離した LAN で、別々の PC をコールドスタートし、SkyWay の契約情報やロボット側での通話ごとの承認を使わずに遠隔操作する。既存の SkyWay 接続は引き続き利用できる。
 

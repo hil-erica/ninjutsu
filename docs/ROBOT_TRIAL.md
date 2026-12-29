@@ -1,12 +1,12 @@
 # 影分身 P8　ロボット側 PC からの実機検証
 
-**現在は [Windows ローカル版](LOCAL.md) を優先する。** ZIP 展開後に `start-robot-local.bat` を起動し、下記「1. 起動」の手順 3 以降で照合できる。ホストは `http://127.0.0.1:4173`。次の Pages 用 BAT とローカル用 BAT は別ファイルである。
+**現在は [Windows ローカル版](02_LOCAL.md) を優先する。** ZIP 展開後に `start-robot-local.bat` を起動し、下記「1. 起動」の手順 3 以降で照合できる。ホストは `http://127.0.0.1:4173`。次の Pages 用 BAT とローカル用 BAT は別ファイルである。
 
 ロボット側 PC では Windows 標準の PowerShell、Chrome、[ロボット用 BAT](../public/utils/kagebunshin2launcher_robot.bat) を使用する。Node.js、npm、ローカル Web サーバーのインストールは不要。ロボットを制御する段階では現場で使っている制御ブリッジが必要になる。
 
 ## 1. 起動
 
-1. [公開設定](PAGES.md) が完了したら [GitHub Pages の Setup](https://hil-erica.github.io/ninjutsu/kagebunshin.html) を開く。Settings にある「ロボット用 BAT」からダウンロードする。ファイル名は `kagebunshin2launcher_robot.bat`。旧版の BAT は切り戻し用に残す。
+1. [公開設定](03_PAGES.md) が完了したら [GitHub Pages の Setup](https://hil-erica.github.io/ninjutsu/kagebunshin.html) を開く。Settings にある「ロボット用 BAT」からダウンロードする。ファイル名は `kagebunshin2launcher_robot.bat`。旧版の BAT は切り戻し用に残す。
 2. BAT を実行し、アドレスが `https://hil-erica.github.io/ninjutsu/kagebunshin.html`、接続方法が「SkyWay 接続」になっていることを確認する。直接ページを開いた場合も「SkyWay 接続」が初期値。BAT 起動だけでは入室しない。
 3. 試験用の Room ID、Application ID と API Key を Setup に入力する。初期値は自分 `robot`、相手 `operator`。操作者 PC は旧 Ninjutsu2 を使い、同じ SkyWay アプリ、同じ試験用 Room、自分 `operator`、相手 `robot` を指定する。実運用の Room や旧版ロボットの別タブは混ぜない。
 4. 両端で制御 WebSocket の自動接続と配信を OFF にする。新版は「機器一覧を取得」後、最初のデータ試験ではすべてのカメラの選択を外し、マイク欄で「音声を送らない」を選ぶ。Ready 後、ロボット側で「通信モニター」を開き、制御 WebSocket が `closed` であることを確認する。最初の受信試験では Connect を押さない。
@@ -31,7 +31,7 @@
 2. 制御側の試験手順、停止条件、操作権、復帰方法を確認する。初回は駆動を切り離した状態で既存ブリッジを起動する。旧版と新版から同じ実機へ同時に中継しない。
 3. Settings で現場の制御先を確認する。既定は `wss://127.0.0.1:8000`。異なる場合は証明書の名前に合うホスト、ポート、パスを指定する。Chrome からローカル接続の許可を求められた場合はサイトと接続先を照合する。接続できない場合はブリッジの待受、証明書の信頼・期限・名前、ブラウザの権限を確認する。BAT は証明書エラーを無視しない。
 4. 自動接続 OFF のまま Ready、Connect の順に操作する。`open` と「中継対象」に表示される相手を確認する。Connect だけで過去の指示が流れないことを確かめる。試験用指示 1 回の受信・送信増分とブリッジ側の実測値を突き合わせる。Close 後は増分 0 件、再接続後は 1 回分だけになることを確認する。
-5. Disconnect 後の送信停止、退出時の接続解放、回線断、再入室、切り戻しを試す。実機での採用先と停止・保持は現場の手順で確認する。意図しない転送・動作・映像の取り違え・復帰状態の不明点があれば中断し、[移行と切り戻し](IMPLEMENTATION_PLAN.md) に従う。
+5. Disconnect 後の送信停止、退出時の接続解放、回線断、再入室、切り戻しを試す。実機での採用先と停止・保持は現場の手順で確認する。意図しない転送・動作・映像の取り違え・復帰状態の不明点があれば中断し、[移行と切り戻し](11_IMPLEMENTATION_PLAN.md) に従う。
 
 **複数台・配信**　全受信側を新版にして ID を分ける。旧操作者の Say とモードは全員宛て。映像操作は本文の `remotepeerid` で対象を示し、採用先は制御系で確認する。録画と配信は別々に試す。旧 VP9 入力を使う場合は Settings で「配信のみ WebM / VP9」を指定し、[ポートと形式](P8.md) を照合する。
 

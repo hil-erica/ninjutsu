@@ -96,7 +96,7 @@ test('v2 | separate browser peers, approval, nod once, Close with bridge still o
     finally { await control.close() }
   })
 
-test('v2 | save a favorite, reconnect, execute once with current ID and remove it',
+test('v2 | resolve favorites and wheel slots after reconnect, cancel or execute once',
   async ({ context, page, baseURL }) => {
     const control = await createReceiver(baseURL, '/v2/control')
     try { await verifyPair(context, page, baseURL, {...control,catalog:true}, false, true) }
@@ -291,6 +291,7 @@ async function verifyPair(context, page, baseURL, control, devices, v2 = false) 
     if (control.catalog) {
       const dialog = page.getByRole('dialog',{name:'動作の管理'})
       const play = dialog.getByRole('button',{name:'実行',exact:true})
+      await page.locator('#teleop').check()
       await btn('動作を管理 · 0').click()
       await dialog.getByPlaceholder('動作名を検索').fill('hands')
       await dialog.getByLabel('動作一覧').selectOption({index:0})
@@ -320,6 +321,41 @@ async function verifyPair(context, page, baseURL, control, devices, v2 = false) 
       await expect(panel).toBeHidden()
       expect(await stage.boundingBox()).toEqual(before)
       expect(commands.filter(c=>c==='catalog.play')).toHaveLength(1)
+      const video = page.locator('#main article.received video').first()
+      const wheel = page.getByRole('dialog',{name:'動作ホイール',exact:true})
+      const editor = page.getByRole('dialog',{name:'動作ホイールの編集'})
+      const open = async () => {
+        await video.click({button:'right'})
+        await expect(wheel).toBeVisible()
+      }
+      await open()
+      await wheel.getByText('カスタム',{exact:true}).first().click()
+      await wheel.getByRole('button',{name:'割り当てを編集'}).click()
+      await expect(editor.getByRole('button',{name:'カスタム'})).toHaveAttribute('aria-pressed','true')
+      await editor.locator('[data-slot="2"]').click()
+      await editor.getByLabel('ホイール候補の検索').fill('handsup')
+      await editor.getByLabel('ホイールの表示名').fill('挙手')
+      await editor.getByText('この方向に割り当て').click()
+      await editor.getByRole('button',{name:'保存',exact:true}).click()
+      await open()
+      await expect(wheel.locator('[data-slot="2"]')).toHaveAttribute('aria-label','右 ・ 挙手')
+      await page.keyboard.press('Escape')
+      await open()
+      await page.keyboard.press('1') // unassigned
+      await expect(wheel).toBeHidden()
+      const rect = await video.boundingBox()
+      const x = rect.x+rect.width/2, y = rect.y+rect.height/2
+      await page.mouse.move(x,y)
+      await page.mouse.down({button:'right'})
+      await page.mouse.move(x+130,y)
+      await page.mouse.move(x,y)
+      await page.mouse.up({button:'right'})
+      await expect(wheel).toBeHidden()
+      expect(commands.filter(c=>c==='catalog.play')).toHaveLength(1)
+      await page.mouse.down({button:'right'})
+      await page.mouse.move(x+130,y)
+      await page.mouse.up({button:'right'})
+      await expect.poll(()=>commands.filter(c=>c==='catalog.play').length).toBe(2)
       expect(errors).toEqual([])
       return
     }

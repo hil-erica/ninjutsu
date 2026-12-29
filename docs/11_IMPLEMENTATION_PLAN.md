@@ -1,10 +1,10 @@
 # 影分身の実装計画
 
-[概要](../README.md) ｜ [設計](DESIGN.md) ｜ [互換性と試験](COMPATIBILITY.md) ｜ [問題一覧](current/findings.md)
+[概要](../README.md) ｜ [設計](10_DESIGN.md) ｜ [互換性と試験](COMPATIBILITY.md) ｜ [問題一覧](current/findings.md)
 
-**LAN 直接接続**　[仕様書](lan/SPEC.md) と [LAN-0〜LAN-7](lan/IMPLEMENTATION_PLAN.md) に、SkyWay から切り替えて利用できる閉域向けの通信方式、v2 結合、配布・検証の手順をまとめた。[検証記録](lan/VERIFICATION.md) には別 PC での未確認事項も記載した。以下の P0〜P8 は既存の移行作業を扱う。
+**LAN 直接接続**　[仕様書](lan/02_SPEC.md) と [LAN-0〜LAN-7](lan/03_IMPLEMENTATION_PLAN.md) に、SkyWay から切り替えて利用できる閉域向けの通信方式、v2 結合、配布・検証の手順をまとめた。[検証記録](lan/04_VERIFICATION.md) には別 PC での未確認事項も記載した。以下の P0〜P8 は既存の移行作業を扱う。
 
-**現在地**　[P0 比較基準](P0.md)、[P1～P7 の実装](PROGRESS.md) に続き、[P8 のローカル結合試験](P8.md) と検証キットの準備を完了。次は [旧操作者と新版ロボット側 PC の端末試験](ROBOT_TRIAL.md)。実環境への移行は保留中。
+**現在地**　[P0 比較基準](P0.md)、[P1～P7 の実装](12_PROGRESS.md) に続き、[P8 のローカル結合試験](P8.md) と検証キットの準備を完了。次は [旧操作者と新版ロボット側 PC の端末試験](ROBOT_TRIAL.md)。実環境への移行は保留中。
 
 **最初の到達点**　ロボットをつながずに「入室 → Call → 映像クリック → 模擬 WebSocket で受信 → Close → 再 Call」を自動で確認できる状態にする。クリック 1 回で本文 1 件、Close 後は旧接続から 0 件、再 Call 後に再び 1 件になることが判定基準。
 
