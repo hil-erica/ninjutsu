@@ -91,7 +91,7 @@ Humble上で仮想JointState，実際のTF・CameraInfo配信，受信側の座�
 
 2Dは `camera.tf` で右・下・前の光学座標へ移し，正の奥行きZに対して `u=fx X/Z+cx`，`v=fy Y/Z+cy` とする．3Dは同じ対象の座標から描画し，2Dの画角外も選べる．重なりはクリック範囲内で手前を優先する．描画した印から対象IDを取り，ROS 2が最新の位置を解決する．深度の分からない空白から任意の3D点は生成しない．従来のカメラ画像に対する `kind=image` と領域指定は独立している．
 
-## V2-15　N2H.receptionへの指令
+## V2-15　人物の追従と座標指定による視線制御
 
 **Unity での人物追従**　`v2_scene.world` と `v2_human_tracking` を有効にし，MiracleHuman が ROS-TCP-Endpoint 経由で `/integrated_human_data` を購読する．Controller 方式で目・頭または目・頭・体を動かす場合，有効な顔（頭の中心）・左手・右手について，選択時に `maintargetname` と `playthismotion` を送る．その後の追従は Unity が行う．[TeleExistence_ROS2 の設定と対象の条件](https://github.com/hil-erica/TeleExistence_ROS2/blob/main/docs/protocol/v2/GAZE.md)を参照する．
 

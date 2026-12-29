@@ -6,7 +6,7 @@
 操作者は受信映像や 3DViewer で視線の対象を選び，動作ホイールから表情や身振りを送れる．
 現在は検証版であり，[旧版を含む実環境への切替](docs/P8.md)は保留中である．
 
-![N2H.reception の 3DViewer で人物を選び，動作ホイールの外周から基本姿勢を選択する画面](docs/manual/images/wheel-viewer.png)
+![3DViewer で人物を選び，動作ホイールの外周から基本姿勢を選択する画面](docs/manual/images/wheel-viewer.png)
 
 ## Architecture
 
