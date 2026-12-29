@@ -178,7 +178,11 @@ export class Session {
     return this.active.subs.call(peer)
   }
 
-  async close(id: string) { await this.active?.subs.close(id) }
+  async close(id: string) {
+    const active = this.active
+    active?.room.hangup?.(id)
+    await active?.subs.close(id)
+  }
 
   write(line: string) {
     if (!this.active || this.phase !== 'ready') throw new Error('Session unavailable')
@@ -196,6 +200,7 @@ export class Session {
   }
 
   async leave() {
+    this.adapter.cancel?.()
     const generation = ++this.epoch
     this.starting = undefined
     this.transition('leaving')

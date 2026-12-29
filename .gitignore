@@ -5,6 +5,10 @@ playwright-report/
 test-results/
 artifacts/
 *.local.bat
+/lan.private.json
+/lan.*.pem
+/lan.stop
+/lan.running
 .env
 .env.*
 !.env.example

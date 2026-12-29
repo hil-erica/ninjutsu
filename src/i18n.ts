@@ -1,6 +1,9 @@
 // Keys are authored UI labels. Only static markup and explicit application
 // messages are translated. User text, v1 payloads and device names stay intact.
 const english = {
+  'LAN 直接接続': 'Direct LAN',
+  'LAN 内で映像・音声と操作を直接送受信します。Room Key は設定された場合のみ入力します。': 'Use direct video, audio and control on this LAN. Enter a room key only if configured.',
+  'LAN に接続できません（{code}）': 'LAN connection failed ({code})',
   'Ready で MiracleHuman のウィンドウだけを映像として配信します。カメラ・マイク・システム音声は使用しません。': 'Ready shares only the MiracleHuman window. No camera, microphone or system audio is captured.',
   'MiracleHuman のウィンドウを確認できません。配布版を表示してランチャーから再起動してください。': 'Cannot verify the MiracleHuman window. Show the player and restart the launcher.',
   '強制退出しました。': 'You have been signed out remotely.',

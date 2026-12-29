@@ -24,6 +24,12 @@ SkyWay を使わずに操作本文だけを 2 画面で試す場合は、`start-
 
 未設定の展開先に対し `node scripts/local/check-skyway.mjs 展開先` で、4174 番のサーバーを使った BAT 設定の受け渡しを検証できる。`npm run test:e2e` に含まれる 2 画面の WebRTC 試験は入室とシグナリングを模擬する。実 SkyWay への認証・入室と物理機器は別途確認する。
 
+## SkyWay を使わず LAN 内で通話する
+
+LAN 直接接続は新版同士で使用する。映像・音声と v2 操作は WebRTC P2P、接続管理は同梱の HTTPS/WSS サーバーが担当する。配備先の証明書を準備し、[LAN の起動手順](docs/lan/RUNBOOK.md) に従ってロボット側を起動する。操作者は表示された HTTPS URL を開き、LAN 直接接続 → Ready → 連絡先の Call → 操作設定の「接続」と進む。
+
+開発 PC での実接続試験は `npm run test:lan`。専用のローカルデバッグ環境では [N2H.reception の検証](docs/lan/VERIFICATION.md) を `npm run lan:verify` で実行できる。
+
 ## 将来 GitHub Pages を使う場合
 
 **Node.js は不要。** [GitHub Pages の初期設定](docs/PAGES.md) 後に [ロボット用 BAT](https://hil-erica.github.io/ninjutsu/utils/kagebunshin2launcher_robot.bat) をロボット側 PC に保存して実行する。[Setup](https://hil-erica.github.io/ninjutsu/kagebunshin.html) が Chrome で開き、SkyWay 接続が選択される。試験用 Room と認証情報を入力し、「機器一覧を取得」で送信機器を選んでから Ready を押す。最初は制御 WebSocket を閉じたまま画面の受信件数を確認できる。接続先を確認してから Connect を押す。
@@ -81,6 +87,7 @@ Web 公開対象は `dist/` の内容だけ。入口は `kagebunshin.html`。リ
 
 | 資料 | 内容 |
 | --- | --- |
+| [LAN 直接接続の仕様書](docs/lan/SPEC.md) ・ [実装計画](docs/lan/IMPLEMENTATION_PLAN.md) | [配布・起動](docs/lan/RUNBOOK.md) ・ [検証記録](docs/lan/VERIFICATION.md) ・ 同一 PC の N2H.reception を確認。別 PC 間の閉域試験は未実施 |
 | [通信プロトコル v2 仕様案](docs/protocol/v2/SPEC.md) ・ [実装計画](docs/protocol/v2/IMPLEMENTATION_PLAN.md) | TeleExistence_ROS2 と共有する操作権、動作結果、映像の識別、v1 からの移行手順。[v2 の起動と模擬試験](docs/protocol/v2/RUNBOOK.md) |
 | [実装・検証記録](docs/PROGRESS.md) | P1～P8 の変更点、運用上の選択、実環境での未確認事項 |
 | [P8 移行判定](docs/P8.md) | 新旧混在時の問題、受入試験ごとの到達点、試験手順と切り戻し |

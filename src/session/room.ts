@@ -23,6 +23,7 @@ export interface Connection {
   metrics?: () => Promise<Traffic[]>
   peers(): Peer[]
   publications(): Publication[]
+  hangup?(memberId: string): void
   incomingData?(memberId: string): string[]
   subscribe(publication: Publication): Promise<Subscription>
   observe(callback: (event: RoomEvent) => void): () => void
@@ -33,6 +34,7 @@ export interface Connection {
 }
 
 export interface RoomAdapter {
+  cancel?(): void
   join(identity: Identity, token: string): Promise<Connection>
 }
 export type TokenProvider = (identity: Identity) => Promise<string>

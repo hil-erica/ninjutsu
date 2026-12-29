@@ -14,7 +14,7 @@ const credentials = ['appid', 'apikey', 'skywaykey']
 export function debugRole(host: string, hash: string): DebugRole | undefined {
   if (host !== '127.0.0.1') return
   if (hash.startsWith('#skyway-operator?')) return 'operator'
-  if (hash.startsWith('#skyway-robot?')) return 'robot'
+  if (hash.startsWith('#skyway-robot?') || hash.startsWith('#lan-robot?')) return 'robot'
 }
 
 export function readLaunch(search: string, preferences: Preferences, hash = '', debugSide?: DebugRole) {
@@ -22,7 +22,10 @@ export function readLaunch(search: string, preferences: Preferences, hash = '', 
   // Never mix a robot launch with query parameters left on a copied URL.
   const robot = hash.startsWith('#robot?') || !!debugSide
   if (robot) search = hash.slice(hash.indexOf('?') + 1)
+  const lanRobot = debugSide === 'robot' && hash.startsWith('#lan-robot?')
+  const lan = lanRobot || (!robot && new URLSearchParams(search).get('mode') === 'lan')
   const setup = {
+    lan,
     controlProtocol: 'v1' as 'v1'|'v2', mediaProtocol: 'v1' as 'v1'|'v2',
     robotId: '', robots: new Map<string,string>(), operators: new Set<string>(),
     cameraIds: [] as string[], invalidProtocol: false,
@@ -125,6 +128,18 @@ export function readLaunch(search: string, preferences: Preferences, hash = '', 
         else invalid.add(key)
         break
       // ROS, videomutemode and vcodec are intentionally inactive.
+    }
+  }
+  if (lan) {
+    if (protocols.has('controlProtocol') && setup.controlProtocol !== 'v2' ||
+        protocols.has('mediaProtocol') && setup.mediaProtocol !== 'v2') setup.invalidProtocol = true
+    setup.controlProtocol = setup.mediaProtocol = 'v2'
+    setup.appId = setup.apiKey = ''
+    setup.testMedia = false
+    if (!lanRobot) {
+      setup.robotId = ''
+      setup.teleop = true
+      setup.autoConnect = setup.streaming = false
     }
   }
   if (setup.unityWindowId && setup.controlProtocol !== 'v2') {

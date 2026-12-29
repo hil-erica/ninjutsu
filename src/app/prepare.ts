@@ -14,6 +14,8 @@ export interface Prepared {
 export function prepare(setup: Setup, provider: LiveProvider): Prepared {
   const { appId, apiKey, ...settings } = setup
   if (settings.live && settings.paired) throw new Error('Conflicting connection modes')
+  if (settings.lan && (!settings.live || provider.id !== 'lan' || settings.controlProtocol !== 'v2' ||
+      settings.mediaProtocol !== 'v2' || settings.invalidProtocol)) throw new Error('Invalid LAN config')
   if (settings.live) {
     const auth = provider.auth === 'app-key' ? { appId, apiKey } : { appId: '', apiKey: '' }
     const transport = provider.prepare({ topology: settings.topology, allowTurn: settings.allowTurn, ...auth })

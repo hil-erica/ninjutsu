@@ -15,7 +15,7 @@ export type LiveSettings = Pick<Setup, 'answer' | 'autoConnect' | 'controlUrl' |
 
 export function bindSetup(
   initial: Setup, provider: LiveProvider, activeCamera: ActiveCamera,
-  apply: (settings: LiveSettings) => void, onReady: (setup: Setup, previews?: Map<string, MediaStreamTrack>) => Promise<void>,
+  apply: (settings: LiveSettings) => void, onReady: (setup: Setup, previews?: Map<string, MediaStreamTrack>, key?: string) => Promise<void>,
 ) {
   const modal = element<HTMLDialogElement>('setupModal')
   const form = element<HTMLFormElement>('setup')
@@ -96,13 +96,17 @@ export function bindSetup(
   const notice = element('notice')
   const liveMode = new Option('', provider.id)
   mode.add(liveMode)
+  const lanMode = new Option('', 'lan')
+  if (!initial.debugSide || initial.lan) mode.add(lanMode)
+  input('lan-server').value = location.host
+  if (initial.debugSide && initial.lan) mode.disabled = true
   if (provider.auth === 'none') {
     for (const id of ['appId', 'apiKey', 'show-key']) input(id).closest('label')!.hidden = true
   }
   element('test-provider').textContent = provider.label
   const pairMode = new Option('', 'pair')
   if (initial.paired) mode.add(pairMode)
-  mode.value = initial.live ? provider.id : initial.paired ? 'pair' : 'local'
+  mode.value = initial.lan ? 'lan' : initial.live ? provider.id : initial.paired ? 'pair' : 'local'
   const testMedia = input('test-media')
   const physical = input('use-devices')
   let settingsOnly = false
@@ -129,6 +133,13 @@ export function bindSetup(
   const service = provider.label
   function updateNotice() {
     updateReady()
+    const lan = mode.value === 'lan'
+    lanMode.text = t('LAN 直接接続')
+    for (const id of ['appId', 'apiKey', 'show-key', 'allow-turn', 'webrtc_topology']) {
+      element(id).closest('label')!.hidden = lan || provider.auth === 'none'
+    }
+    input('lan-key').closest('label')!.hidden = !lan || !!initial.debugSide
+    input('lan-server').closest('label')!.hidden = !lan
     if (settingsOnly) {
       element('setupModalLabel').textContent = t('Settings')
       start.textContent = t('通話を維持して適用')
@@ -141,7 +152,7 @@ export function bindSetup(
     if (initial.unityWindowId) {
       mode.disabled = true
       element('device-settings').hidden = true
-      element('setupModalLabel').textContent = 'MiracleHuman ｜ ' + provider.label
+      element('setupModalLabel').textContent = 'MiracleHuman ｜ ' + (lan ? lanMode.text : provider.label)
       notice.textContent = t('Ready で MiracleHuman のウィンドウだけを映像として配信します。カメラ・マイク・システム音声は使用しません。')
       return
     }
@@ -154,7 +165,8 @@ export function bindSetup(
       return
     }
     element('setupModalLabel').textContent = t('Setup')
-    notice.textContent = mode.value === 'pair'
+    notice.textContent = lan ? t('LAN 内で映像・音声と操作を直接送受信します。Room Key は設定された場合のみ入力します。')
+      : mode.value === 'pair'
       ? t('同じ PC のもう一方の画面と操作データを交換します。{service}・制御 WebSocket は未接続です。', { service })
       : mode.value === provider.id
       ? t('Ready で実際の Room に参加します。自動接続が ON の場合は制御 WebSocket も開始します。試験用の接続先を確認してください。')
@@ -188,12 +200,13 @@ export function bindSetup(
     event.preventDefault()
     if (start.disabled) return
     if (settingsOnly) { apply(liveSettings()); modal.close(); return }
-    const live = mode.value === provider.id
-    if (live && provider.auth === 'app-key' && (!input('appId').value.trim() || !input('apiKey').value.trim())) {
+    const lan = mode.value === 'lan'
+    const live = lan || mode.value === provider.id
+    if (!lan && live && provider.auth === 'app-key' && (!input('appId').value.trim() || !input('apiKey').value.trim())) {
       feedback('{service} 接続には Application ID と API Key が必要です。', { service })
       return
     }
-    const topology = select('webrtc_topology').value
+    const topology = lan ? 'p2p' : select('webrtc_topology').value
     const resolution = select('camera_resolution').value
     if ((topology !== 'sfu' && topology !== 'p2p') || !isResolution(resolution)) return
     const user = input('myuserid').value.trim()
@@ -203,9 +216,9 @@ export function bindSetup(
       feedback('機器一覧の取得が完了してから Ready を押してください。')
       return
     }
-    const debugSide = live ? initial.debugSide : undefined
+    const debugSide = live && (!lan || initial.lan) ? initial.debugSide : undefined
     const contacts = parseContacts(input('remoteuserid').value)
-    if (debugSide && (contacts.length !== 1 || contacts[0] === user || contacts[0] === '*')) {
+    if (debugSide && !lan && (contacts.length !== 1 || contacts[0] === user || contacts[0] === '*')) {
       feedback('2画面の User ID は別々にし、相手の ID を 1 つ指定してください。')
       return
     }
@@ -220,7 +233,7 @@ export function bindSetup(
     if (run !== generation || !modal.open) return
     const selected = devices.selection()
     const setup: Setup = {
-      controlProtocol: initial.controlProtocol, mediaProtocol: initial.mediaProtocol,
+      lan, controlProtocol: lan ? 'v2' : initial.controlProtocol, mediaProtocol: lan ? 'v2' : initial.mediaProtocol,
       robotId: initial.robotId, robots: initial.robots, operators: initial.operators,
       cameraIds: initial.cameraIds, invalidProtocol: initial.invalidProtocol,
       ...selected, live, paired: mode.value === 'pair', topology, resolution, user, room, contacts,
@@ -230,11 +243,20 @@ export function bindSetup(
       micId: select('mic_list').value || 'default', speakerId: select('speaker_list').value || 'default',
       echo: echo.read(), noise: input('noisesuppressionchkbox').checked,
       autoGain: input('autogainchkbox').checked, gain: input('micvolumeslider').valueAsNumber,
-      appId: input('appId').value, apiKey: input('apiKey').value, delay: input('micdelayinput').valueAsNumber,
+      appId: lan ? '' : input('appId').value, apiKey: lan ? '' : input('apiKey').value, delay: input('micdelayinput').valueAsNumber,
       teleop: input('teleopemodecheckbox').checked, micOn: input('mutecheckbox').checked,
       ...liveSettings(),
     }
-    const limit = provider.publicationLimit
+    if (lan) {
+      setup.allowTurn = false
+      setup.robots = new Map()
+      if (!initial.debugSide) {
+        setup.robotId = ''
+        setup.streaming = setup.autoConnect = false
+        setup.teleop = true
+      }
+    }
+    const limit = lan ? undefined : provider.publicationLimit
     const count = initialPublications(setup)
     if (live && limit !== undefined && count > limit) {
       controls.inert = busy = false
@@ -250,13 +272,15 @@ export function bindSetup(
     element('stage').append(external)
     feedback(live ? '入室中…' : undefined)
     try {
-      await onReady(setup, previews)
+      await onReady(setup, previews, lan ? input('lan-key').value : undefined)
+      input('lan-key').value = ''
       if (run === generation) modal.close()
     } catch (error) {
       if (run !== generation) return
       resume.hidden = true
       start.textContent = 'Ready'
-      if (error instanceof UnityCaptureError) feedback('MiracleHuman のウィンドウを確認できません。配布版を表示してランチャーから再起動してください。')
+      if (lan && error instanceof Error && /^LAN_[A-Z_]+$/.test(error.message)) feedback('LAN に接続できません（{code}）', {code: error.message})
+      else if (error instanceof UnityCaptureError) feedback('MiracleHuman のウィンドウを確認できません。配布版を表示してランチャーから再起動してください。')
       else feedback('開始できませんでした。機器の選択・権限、認証情報と通信環境を確認してください。')
     } finally {
       previews?.forEach(track => track.stop())

@@ -18,6 +18,10 @@
     "test:e2e": "npm run build && playwright test",
     "test:p8": "npm run build && playwright test robot.spec.mjs",
     "test:p8:media": "npm run build && playwright test robot.spec.mjs -g T12 && node scripts/p8/decode.mjs",
+    "lan:pack": "npm run build && node scripts/lan/pack.mjs",
+    "lan:start": "node scripts/lan/run.mjs both",
+    "lan:verify": "node scripts/lan/verify-reception.mjs",
+    "test:lan": "npm run build && playwright test lan.spec.mjs",
     "local:pack": "npm run build && pwsh -NoProfile -File scripts/local/pack.ps1",
     "p8:receiver": "npm run build && node scripts/p8/stand.mjs",
     "p8:pack": "npm run build && pwsh -NoProfile -File scripts/p8/pack.ps1",
@@ -32,14 +36,14 @@
     "@types/three": "0.180.0",
     "tsx": "4.23.16",
     "typescript": "5.9.3",
-    "vite": "8.4.6",
-    "ws": "8.23.4"
+    "vite": "8.4.6"
   },
   "dependencies": {
     "@skyway-sdk/room": "2.5.2",
     "@skyway-sdk/token": "2.1.6",
     "ajv": "8.20.0",
     "bootstrap": "5.0.2",
-    "three": "0.180.0"
+    "three": "0.180.0",
+    "ws": "8.23.4"
   }
 }

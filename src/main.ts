@@ -14,6 +14,7 @@ import { bindCapture } from './ui/capture'
 import { bindRequests } from './ui/requests'
 import { Workspace } from './app/workspace'
 import { prepare } from './app/prepare'
+import { lanProvider } from './adapters/lan/room'
 import { skyway as provider } from './adapters/skyway/provider'
 
 function browserStorage() {
@@ -39,6 +40,7 @@ if (paired) {
 if (cleanSearch !== null) {
   history.replaceState(null, '', location.pathname + (cleanSearch ? '?' + cleanSearch : '') + cleanHash)
 }
+let lanLaunch: {server: string; token: string} | undefined
 let app: Workspace | undefined
 const media = bindMedia(() => app)
 const panels = bindPanels(() => app, media.share)
@@ -84,7 +86,7 @@ function refresh() {
   const relay = element('relay-indicator')
   const forwarding = app?.settings.live && app.socketState === 'open' && app.recipients.length > 0
   relay.hidden = !forwarding
-  element('bridge').hidden = !app?.settings.live
+  element('bridge').hidden = !app?.settings.live || (app.settings.lan && !app.settings.robotId)
   if (!app) return
   const { settings, socketState, notices, endpoint } = app
   element('mode-label').textContent = label(app.label)
@@ -171,14 +173,23 @@ const { open, feedback, closeExternal } = bindSetup(setup, provider, activeCamer
   if (!changes.streaming && app.settings.streaming) capture.stopStreaming()
   Object.assign(app.settings, changes)
   if (app.settings.live) {
+    if (app.settings.lan && !app.settings.robotId) { app.settings.streaming = app.settings.autoConnect = false; return }
     if (reconnect) app.socket.disconnect()
     if (changes.autoConnect && (autoChanged || reconnect) && app.socketState === 'closed' &&
         app.endpoint.session.state === 'ready') app.socket.schedule(changes.controlUrl)
     else app.socket.setRetry(changes.autoConnect)
   }
   refresh()
-}, async (settings, previews) => {
-  const prepared = prepare(settings, provider)
+}, async (settings, previews, key) => {
+  if (settings.lan && ((settings.robotId && !lanLaunch) || (!settings.robotId && location.protocol !== 'https:'))) {
+    throw Error('LAN_CHECK_LAUNCH')
+  }
+  let failure = ''
+  const prepared = prepare(settings, settings.lan ? lanProvider({
+    server:lanLaunch?.server ?? 'wss://' + location.host + '/lan/v1',
+    robotId: settings.robotId, robots: settings.robots, key:lanLaunch?.token ?? key ?? '',
+    error: code=>{failure=code; element('activity').textContent=code},
+  }) : provider)
   await leave()
   const next = new Workspace(prepared, refresh, renderCounts)
   app = next
@@ -186,7 +197,7 @@ const { open, feedback, closeExternal } = bindSetup(setup, provider, activeCamer
     if (app === next) void exitToSetup(true)
   }
   try { await next.start(previews) }
-  catch (error) { await leave(); throw error }
+  catch (error) { await leave(); throw failure ? Error(failure) : error }
   const saved = settings.paired || savePreferences(storage, settings, side)
   refresh()
   if (!saved) element('activity').textContent = t('機器設定を保存できませんでした。')
@@ -203,10 +214,17 @@ if (ticket && side) {
   const button = element<HTMLButtonElement>('step_button')
   button.disabled = true
   feedback('BAT の設定を読み込み中…')
-  void fetch('/launch', { method: 'POST', headers: { 'X-Ninjutsu-Launch': ticket },
+  void fetch(setup.lan ? '/lan-launch' : '/launch', { method: 'POST', headers: { 'X-Ninjutsu-Launch': ticket },
     cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(8000) })
     .then(async response => {
       if (!response.ok) throw new Error('Launcher expired')
+      if (setup.lan) {
+        const {server, token} = await response.json()
+        lanLaunch = {server,token}
+        element<HTMLInputElement>('lan-server').value = new URL(server).host
+        feedback()
+        return
+      }
       const fields = new URLSearchParams(await response.text())
       for (const id of ['appId', 'apiKey']) {
         const input = element<HTMLInputElement>(id)

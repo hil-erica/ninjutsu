@@ -70,7 +70,7 @@ export class Workspace {
     if (settings.invalidProtocol) throw new Error('Invalid protocol setting')
     if (settings.controlProtocol === 'v2') {
       const robot = settings.robotId
-      if (robot ? !settings.operators.size : !settings.robots.size) throw new Error('Missing v2 route')
+      if (robot ? !settings.operators.size : !settings.lan && !settings.robots.size) throw new Error('Missing v2 route')
       this.socket.protocol = controlProtocol
       this.v2 = new V2Client(user, room, robot, settings.robots, settings.operators, {
         id: () => this.endpoint.session.selfId,
