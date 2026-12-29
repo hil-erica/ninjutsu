@@ -80,8 +80,9 @@ export class Favorites {
   items: Favorite[] = []
   warning = ''
 
+  static readonly prefix = 'ninjutsu.v2.favorites.'
   static keyFor(robot: string, environment: string) {
-    return 'ninjutsu.v2.favorites.' + JSON.stringify([robot,environment])
+    return Favorites.prefix + JSON.stringify([robot,environment])
   }
 
   constructor(robot: string, environment: string) {

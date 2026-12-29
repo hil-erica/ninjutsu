@@ -13,7 +13,8 @@ const faces = [
   ['fullsmile','笑顔'],['eye-open','開眼'],['eye-halfclose','半目'],['eye-close','閉眼'],['MoodBasedFACS','感情連動'],
 ] as const
 export const groups = {motion:'モーション',action:'アクション',face:'表情',preset:'プリセット',set:'保存セット'}
-export const keyFor = (robot:string,env:string)=>'ninjutsu.wheel.v1.'+JSON.stringify([robot,env])
+export const wheelPrefix='ninjutsu.wheel.v1.'
+export const keyFor = (robot:string,env:string)=>wheelPrefix+JSON.stringify([robot,env])
 export const refKey = (r:Ref)=>r.kind+':'+r.label
 const motion = (label:string,alias:string):Slot=>({kind:'motion',label,alias})
 const action = (label:string,alias:string):Slot=>({kind:'action',label,alias})
@@ -56,7 +57,7 @@ export function canSend({hub,link:l}:Active,page:Page){
   return !hub.robot&&hub.links.get(l.peer.generation)===l&&l.catalog.current===page&&
     !!l.ready&&!!l.control&&!l.dryRun&&!l.playback&&Date.now()<Math.min(l.until,l.expires)
 }
-export function choices({hub,link:l}:Active,page:Page){
+export function choices({hub,link:l}:Active,page:Page,saved=readActionSets(l.robot,page.environment)){
   const map=new Map<string,Choice>()
   function add(c:Choice){map.set(refKey(c),c)}
   const play=l.commands.includes('catalog.play')
@@ -69,7 +70,7 @@ export function choices({hub,link:l}:Active,page:Page){
       ()=>hub.command(l,'face.play',{face:label,speed:1,intensity:1}):undefined})
   }
   for(const kind of ['preset','set'] as const){
-    const data=kind==='preset'?manualPresets(page):readActionSets(l.robot,page.environment)
+    const data=kind==='preset'?manualPresets(page):saved
     for(const s of data){
       const payload=resolveSteps(page,s.steps)
       const ready=play&&payload&&l.commands.includes('catalog.combine')

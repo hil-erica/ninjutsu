@@ -5,6 +5,7 @@
 **[00　目的別の資料案内](docs/00_INDEX.md)**　｜　**[01　影分身 統合操作マニュアル（画面付き）](docs/01_USER_GUIDE.md)**
 
 - 初めて操作する方は [起動と入室](docs/01_USER_GUIDE.md#start) → [通話と操作接続](docs/01_USER_GUIDE.md#connect) → [3DViewer](docs/01_USER_GUIDE.md#viewer) → [動作ホイール](docs/01_USER_GUIDE.md#wheel) → [終了](docs/01_USER_GUIDE.md#stop) の順に進みます。[困ったとき](docs/01_USER_GUIDE.md#help)
+- 別PCやGitHub Pages・LAN版の間で設定を移すには [動作設定のJSON](docs/01_USER_GUIDE.md#profiles) を参照してください。
 - 環境を用意する方は [02　Windowsローカル版](docs/02_LOCAL.md) ｜ [03　GitHub Pages](docs/03_PAGES.md) ｜ [LAN直接接続](docs/lan/01_RUNBOOK.md) ｜ [ROS 2との接続](docs/protocol/v2/00_INDEX.md) から構成を選びます。
 - 開発する方は [10　設計](docs/10_DESIGN.md) → [11　実装計画](docs/11_IMPLEMENTATION_PLAN.md) → [12　検証記録](docs/12_PROGRESS.md) を参照してください。
 

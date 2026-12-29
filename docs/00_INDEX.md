@@ -12,6 +12,8 @@
 | 4 | [動作一覧](01_USER_GUIDE.md#catalog) → [動作ホイール](01_USER_GUIDE.md#wheel) → [表情と動作セット](01_USER_GUIDE.md#performance) | よく使う動作と戻す動作を保存した |
 | 5 | [発話・共有・録画](01_USER_GUIDE.md#tools) → [終了手順](01_USER_GUIDE.md#stop) | 操作を止めて退出した |
 
+**別PCやGitHub PagesとLANの間で設定を移す**　[10章　動作設定のJSON](01_USER_GUIDE.md#profiles) で、ホイール・登録済み動作・動作セットをまとめて移せます。
+
 途中で困ったら、[症状別の確認表](01_USER_GUIDE.md#help) を開きます。
 
 ## 環境を準備する

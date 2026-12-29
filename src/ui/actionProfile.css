@@ -1,0 +1,34 @@
+.action-profile {
+  width: min(540px,96vw); max-height: 92dvh; overflow: auto; padding: 22px;
+  background: #fff; color: #152e43; border: 0; border-radius: 15px;
+  font: 14px/1.55 system-ui,sans-serif; overflow-wrap: anywhere;
+}
+.action-profile[open] { display: grid; gap: 14px; }
+.action-profile::backdrop { background: #081f38ad; }
+.action-profile h2 { margin: 0; font-size: 20px; font-weight: 700; }
+.action-profile p { color: #455e70; margin: 0; }
+.action-profile section { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.action-profile [hidden] { display: none; }
+.action-profile section:last-child { border-top: 1px solid #d8e5e9; padding-top: 14px; justify-content: flex-end; }
+.action-profile select { width: 100%; min-width: 0; padding: 8px; border: 1px solid #a7bac5; border-radius: 8px; }
+.action-profile strong { color: #106052; font-size: 16px; }
+.action-profile table { width: 100%; border-collapse: collapse; }
+.action-profile :is(th,td) { padding: 7px 10px; border-bottom: 1px solid #d8e5e9; text-align: right; }
+.action-profile :is(th,td):first-child { text-align: left; }
+.action-profile th { background: #edf5f6; }
+.action-profile summary { font-weight: 600; color: #126656; cursor: pointer; }
+.action-profile pre {
+  margin: 8px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit;
+  max-height: 24vh; overflow: auto; padding: 10px; border-radius: 8px; background: #f2f6f8;
+}
+.action-profile p[role=status] { padding: 10px; background: #f1f7f4; color: #125349; border-radius: 8px; }
+.action-profile p.profile-error { background: #fff0e9; color: #943c1d; }
+.action-profile button, .movement-picker button.action-transfer {
+  background: #edf3f6; color: #16465c; border-radius: 8px; border: none;
+  padding: 8px 12px; font: inherit; font-weight: 600;
+}
+.action-profile .profile-apply { background: #126656; color: white; }
+.action-profile button:disabled { opacity: .55; }
+.action-profile button:hover:enabled, .movement-picker button.action-transfer:hover { filter: brightness(.93); }
+.movement-picker .action-heading { justify-content: space-between; }
+.movement-picker .action-heading h2 { flex: 1 1 60%; }

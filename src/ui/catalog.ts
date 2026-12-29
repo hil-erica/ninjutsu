@@ -1,3 +1,7 @@
+import {actionProfileDialog} from './actionProfileDialog'
+import type {Scope} from './actionProfile'
+import {refreshActionSets} from './actionSets'
+import {element} from './dom'
 import {editWheel,checkEditor} from './wheelEditor'
 import {performanceControls} from './sceneTools'
 import type { Link, V2Client } from '../protocol/v2/client'
@@ -36,7 +40,7 @@ export function catalogUI(redraw: () => void) {
   dialog.className = 'movement-picker'
   dialog.setAttribute('aria-label','動作の管理')
   document.body.append(dialog)
-  const stores = new WeakMap<Link,Favorites>()
+  let stores = new WeakMap<Link,Favorites>()
   const header = document.createElement('h2')
   const counts = document.createElement('div')
   const filters = document.createElement('div')
@@ -72,7 +76,26 @@ export function catalogUI(redraw: () => void) {
   const close = button('閉じる',()=>dialog.close())
   play.className = 'movement-play'
   filters.append(kind,search,reload)
-  dialog.append(header,counts,filters,list)
+  let transfer:ReturnType<typeof actionProfileDialog>|undefined
+  function imported({robot,environment}:Scope){
+    refreshActionSets(robot,environment)
+    stores=new WeakMap()
+    if(active&&active.link.robot===robot&&active.link.catalog.current?.environment===environment){
+      active.saved=new Favorites(robot,environment)
+      stores.set(active.link,active.saved)
+      fill(false)
+    }
+    redraw()
+  }
+  element('action-profiles').onclick=()=>actionProfileDialog(imported)
+  const heading=document.createElement('div')
+  heading.className='action-heading'
+  const json=button('動作設定のJSON',()=>{
+    if(active?.link.catalog.current)transfer=actionProfileDialog(imported,active)
+  })
+  json.className='action-transfer'
+  heading.append(header,json)
+  dialog.append(heading,counts,filters,list)
   const manual=performanceControls(dialog,()=>active)
   footer.append(save,play,manual.stop,button('ホイールを編集',()=>{if(active)editWheel(active)}),close)
   dialog.append(info,footer)
@@ -93,6 +116,7 @@ export function catalogUI(redraw: () => void) {
     save.textContent = item && saved.items.some(i=>sameItem(i,item)) ? '登録解除' : '登録'
     play.disabled = !canPlay(link,entry)
     reload.disabled = !!link.catalog.pending
+    json.disabled = !link.catalog.current
     const reason = item && !entry ? '現在の一覧にありません' : entry ? states[entry.availability] : ''
     info.textContent = [saved.warning,reason,link.dryRun?'DRY RUN':!link.control?'閲覧のみ':'',link.command]
       .filter(Boolean).join(' · ')
@@ -126,6 +150,10 @@ export function catalogUI(redraw: () => void) {
   return {
     sync(hub?: V2Client) {
       checkEditor()
+      if(transfer&&(!transfer.valid()||!dialog.open||hub!==active?.hub)){
+        transfer.dialog.close()
+        transfer=undefined
+      }
       if (!active || !dialog.open) return
       const {link} = active
       if (hub !== active.hub || hub.links.get(link.peer.generation) !== link ||

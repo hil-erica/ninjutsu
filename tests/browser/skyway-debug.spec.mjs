@@ -143,7 +143,8 @@ function simulateGateway(control, commands) {
           }
           reply('session.ready')
           const caps = trace.find(t=>t.type==='robot.capabilities').payload
-          reply('robot.capabilities', {...caps, modes:['manual','semi-auto','auto']}, false)
+          const advertised=control.catalog?[...caps.commands,'catalog.combine']:caps.commands
+          reply('robot.capabilities', {...caps, commands:advertised, modes:['manual','semi-auto','auto']}, false)
           break
         case 'session.heartbeat': reply('session.alive',{}); break
         case 'control.acquire': case 'control.renew': reply('control.granted'); break
@@ -152,7 +153,11 @@ function simulateGateway(control, commands) {
           reply('catalog.page',pages[p.payload.offset ?? 0])
           break
         case 'catalog.play':
-          expect(p.payload).toEqual({catalogId:pages[1].catalogId,kind:'action',entryId:pages[1].entries[0].entryId})
+          if(p.payload.additional){
+            expect(p.payload).toEqual({catalogId:pages[0].catalogId,kind:'motion',entryId:pages[0].entries[0].entryId,
+              speed:1,intensity:.9,delayMs:0,additional:[{kind:'action',entryId:pages[1].entries[0].entryId,
+                speed:1.2,intensity:.8,delayMs:400}]})
+          }else expect(p.payload).toEqual({catalogId:pages[1].catalogId,kind:'action',entryId:pages[1].entries[0].entryId})
           for (const r of trace.filter(t=>t.type==='command.result').slice(0,2)) reply(r.type,r.payload)
           break
         case 'gesture.play':
@@ -293,6 +298,30 @@ async function verifyPair(context, page, baseURL, control, devices, v2 = false) 
       const play = dialog.getByRole('button',{name:'実行',exact:true})
       await page.locator('#teleop').check()
       await btn('動作を管理 · 0').click()
+      const transfer=page.getByRole('dialog',{name:'動作設定のJSON'})
+      await dialog.getByText('動作設定のJSON').click()
+      const profile={format:'ninjutsu.actions',version:1,robot:'MH1',environment:'N2H.reception',
+        wheel:Array(32).fill(null),sets:[],favorites:[{kind:'action',label:'handsup'}]}
+      const upload=async data=>transfer.locator('input[type=file]').setInputFiles({
+        name:'actions.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))
+      })
+      profile.sets.push({name:'受付',steps:[
+        {kind:'motion',label:'nod',speed:1,intensity:.9,delayMs:0},
+        {kind:'action',label:'handsup',speed:1.2,intensity:.8,delayMs:400}
+      ]})
+      profile.wheel[28]={kind:'set',label:'受付',alias:'挨拶'}
+      await upload({...profile,environment:'N2H.hall'})
+      await expect(transfer.getByRole('status')).toContainText('環境が異なります')
+      await upload(profile)
+      await transfer.getByText('この環境に取り込む',{exact:true}).click()
+      await transfer.getByText('閉じる',{exact:true}).click()
+      await expect(dialog).toContainText('登録 1件')
+      await dialog.getByLabel('動作の種類').selectOption('saved')
+      await expect(dialog.getByLabel('動作一覧')).toContainText('handsup')
+      await dialog.getByLabel('動作一覧').selectOption({index:0})
+      await dialog.getByRole('button',{name:'登録解除'}).click()
+      await dialog.getByLabel('動作の種類').selectOption('all')
+      expect(commands).not.toContain('catalog.play')
       await dialog.getByPlaceholder('動作名を検索').fill('hands')
       await dialog.getByLabel('動作一覧').selectOption({index:0})
       await expect(dialog.getByRole('button',{name:'実行'})).toBeDisabled()
@@ -356,6 +385,12 @@ async function verifyPair(context, page, baseURL, control, devices, v2 = false) 
       await page.mouse.move(x+130,y)
       await page.mouse.up({button:'right'})
       await expect.poll(()=>commands.filter(c=>c==='catalog.play').length).toBe(2)
+      await open()
+      await expect(wheel.locator('[data-slot="4"]')).toHaveAttribute('aria-label','下 ・ 挨拶')
+      await expect(wheel.locator('[data-slot="4"]')).toHaveAttribute('aria-disabled','false')
+      await page.keyboard.press('5')
+      await expect.poll(()=>commands.filter(c=>c==='catalog.play').length).toBe(3)
+      await expect(panel).toContainText('nod · sent / OK')
       expect(errors).toEqual([])
       return
     }

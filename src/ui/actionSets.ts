@@ -1,8 +1,8 @@
 import type {Link,V2Client} from '../protocol/v2/client'
 import type {Favorite,Page} from '../protocol/v2/catalog'
 
-type Step=Favorite & {speed:number;intensity:number;delayMs:number}
-type SetData={name:string;steps:Step[]}
+export type Step=Favorite & {speed:number;intensity:number;delayMs:number}
+export type SetData={name:string;steps:Step[]}
 type Active={link:Link;hub:V2Client}
 
 // Settings used by the FPPAction teleoperation profile. Only offer a set
@@ -34,20 +34,30 @@ export function manualPresets(page:Page){
   return presets
 }
 
+export function validTiming(s:Step){
+  return Number.isInteger(s.delayMs)&&s.delayMs>=0&&s.delayMs<=10000&&
+    Number.isFinite(s.speed)&&s.speed>=.1&&s.speed<=3&&
+    Number.isFinite(s.intensity)&&s.intensity>=0&&s.intensity<=1
+}
+
 export function resolveSteps(page:Page,steps:Step[]){
   if(!steps.length||steps.length>8)return
   const refs=[]
   for(const s of steps){
     const item=page.entries.find(e=>e.kind===s.kind && e.label===s.label && e.availability==='ready')
-    if(!item || !Number.isInteger(s.delayMs)||s.delayMs<0||s.delayMs>10000||
-        !Number.isFinite(s.speed)||s.speed<.1||s.speed>3||
-        !Number.isFinite(s.intensity)||s.intensity<0||s.intensity>1)return
+    if(!item || !validTiming(s))return
     refs.push({entryId:item.entryId,kind:item.kind,speed:s.speed,intensity:s.intensity,delayMs:s.delayMs})
   }
   return {catalogId:page.catalogId,...refs[0]!,additional:refs.slice(1)}
 }
 
-function setsKey(robot:string,env:string){return 'ninjutsu.combinations.v1.'+JSON.stringify([robot,env])}
+export const setsPrefix='ninjutsu.combinations.v1.'
+export function setsKey(robot:string,env:string){return setsPrefix+JSON.stringify([robot,env])}
+const imported=new Map<string,number>()
+export function refreshActionSets(robot:string,env:string){
+  const key=setsKey(robot,env)
+  imported.set(key,(imported.get(key)??0)+1)
+}
 export function readActionSets(robot:string,env:string):SetData[]{
   try{
     const data=JSON.parse(localStorage.getItem(setsKey(robot,env))??'[]')
@@ -69,6 +79,7 @@ export function actionSets(host:HTMLElement,current:()=>Active|undefined,selecte
   delay.type='number';delay.min='0';delay.max='10000';delay.step='1';delay.value='0'
   row.append('開始遅延 (ms)',delay)
   let sets:SetData[]=[],steps:Step[]=[],key='',revision='',presets:SetData[]=[]
+  let loadedVersion=0
   const preset=document.createElement('select')
   preset.setAttribute('aria-label','手動操作プリセット')
   preset.onchange=()=>{
@@ -150,8 +161,9 @@ export function actionSets(host:HTMLElement,current:()=>Active|undefined,selecte
       preset.replaceChildren(new Option('手動操作プリセット',''),...presets.map(s=>new Option(s.name,s.name)))
       preset.hidden=!presets.length
     }
-    if(key!==next){
-      key=next;steps=[];sets=[];name.value=''
+    const version=imported.get(next)??0
+    if(key!==next||loadedVersion!==version){
+      key=next;loadedVersion=version;steps=[];name.value='';preset.selectedIndex=0
       sets=readActionSets(link.robot,p.environment)
       options();refresh()
     }
