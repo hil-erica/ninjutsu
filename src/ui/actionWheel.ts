@@ -1,6 +1,6 @@
 import {button,dial} from './wheelDial'
 import {editWheel} from './wheelEditor'
-import {canSend,choices,direction,keyFor,loadLayout,pages,refKey,type Active} from './wheelModel'
+import {canSend,choices,dialSize,directions,hitSlot,keyFor,loadLayout,pages,refKey,slotIndex,slotName,type Active} from './wheelModel'
 import './wheel.css'
 
 type Point={x:number;y:number}
@@ -59,11 +59,11 @@ function show(surface:HTMLElement,current:()=>Active|undefined,at:Point,press?:P
   }
   function draw(){
     menu.draw(tab,hover,caption,press?'離して決定':'中央で取消')
-    const slot=hover<0?null:slots[tab*8+hover]
+    const slot=hover<0?null:slots[slotIndex(tab,hover)]
     const item=slot&&items.get(refKey(slot))
     info.textContent=warning||(link.dryRun?'DRY RUN · 実行できません':
-      slot?(slot.alias?slot.alias+' · ':'')+slot.label+(item?.run?'':' · 使用不可'):
-      'ホイールで切替　1〜8 で選択　Esc で取消')
+      hover>=0?slotName(hover)+'　'+(slot?(slot.alias?slot.alias+' · ':'')+slot.label+(item?.run?'':' · 使用不可'):'未割当'):
+      '内周 1〜8　外周 Shift＋1〜8　ホイールで切替　Esc で取消')
   }
   function setPage(n:number){
     tab=(n+pages.length)%pages.length
@@ -73,12 +73,12 @@ function show(surface:HTMLElement,current:()=>Active|undefined,at:Point,press?:P
   }
   function commit(i:number){
     if(events.signal.aborted)return
-    const slot=i>=0&&slots[tab*8+i]
+    const slot=i>=0&&slots[slotIndex(tab,i)]
     const item=slot&&items.get(refKey(slot))
     const ok=page&&valid()&&canSend({hub,link},page)
     close()
     if(i<0)return
-    if(!slot||!item||!item.run)return notify(parent,'この方向は使用できません')
+    if(!slot||!item||!item.run)return notify(parent,'この枠は使用できません')
     if(!ok||!item.run())return notify(parent,'送信できません。接続と選択対象を確認してください')
     notify(parent,link.robot+'　→　'+(slot.alias||item.title)+' を送信')
   }
@@ -92,10 +92,11 @@ function show(surface:HTMLElement,current:()=>Active|undefined,at:Point,press?:P
   const circle=menu.ring.getBoundingClientRect()
   const center={x:circle.x+circle.width/2,y:circle.y+circle.height/2}
   function highlight(e:PointerEvent){
-    const origin=press??center
-    const x=e.clientX-origin.x,y=e.clientY-origin.y
-    const r=Math.hypot(x,y)/circle.width
-    const next=r<.21||(!press&&r>.49)?-1:direction(x,y)
+    // The panel may shift at screen edges. Always target the visible sectors,
+    // but a stationary click must only open the menu, even over a shifted ring.
+    if(press&&!moved&&Math.hypot(e.clientX-press.x,e.clientY-press.y)<8)return
+    const scale=dialSize/circle.width
+    const next=hitSlot((e.clientX-center.x)*scale,(e.clientY-center.y)*scale)
     if(press&&next!==-1)moved=true
     if(hover!==next){hover=next;draw()}
   }
@@ -116,10 +117,11 @@ function show(surface:HTMLElement,current:()=>Active|undefined,at:Point,press?:P
   window.addEventListener('resize',close,opts)
   document.addEventListener('visibilitychange',close,opts)
   window.addEventListener('keydown',e=>{
-    if(e.key!=='Escape'&&!/^[1-8]$/.test(e.key))return
-    if(e.ctrlKey||e.altKey||e.metaKey)return
+    if(e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return
+    const digit=/^[1-8]$/.test(e.key)?e.key:/^Digit([1-8])$/.exec(e.code)?.[1]
+    if(e.key!=='Escape'&&!digit)return
     e.preventDefault();e.stopPropagation()
-    if(!e.repeat)commit(e.key==='Escape'?-1:Number(e.key)-1)
+    if(!e.repeat)commit(e.key==='Escape'?-1:Number(digit)-1+(e.shiftKey?directions.length:0))
   },opts)
   let last=-Infinity
   box.onwheel=e=>{

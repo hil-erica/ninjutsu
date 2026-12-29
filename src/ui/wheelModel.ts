@@ -5,6 +5,13 @@ import {manualPresets,readActionSets,resolveSteps} from './actionSets'
 export type Active = {hub:V2Client;link:Link}
 export const pages = ['会話','案内','表情','カスタム']
 export const directions = ['上','右上','右','右下','下','左下','左','左上']
+// Stored ring-major. The first 32 positions are exactly the four original pages.
+export const ringSize=directions.length*pages.length
+export const pageSize=directions.length*2
+export const slotIndex=(page:number,i:number)=>
+  page*directions.length+i%directions.length+(i>=directions.length?ringSize:0)
+export const slotName=(i:number)=>(i<directions.length?'内周 ':'外周 ')+directions[i%directions.length]
+export const shortcut=(i:number)=>(i<directions.length?'':'⇧')+(i%directions.length+1)
 export type Ref = {kind:Kind|'preset'|'set'|'face';label:string}
 export type Slot = Ref & {alias?:string}
 export type Layout = (Slot|null)[]
@@ -29,15 +36,25 @@ export function defaults():Layout {
     base,preset('左手を差し出す'),preset('左指差し'),preset('左側に手を出す'),
     nod,face('fullsmile'),face('eye-open'),face('eye-halfclose'),
     base,face('eye-close'),face('MoodBasedFACS'),null,
-    ...Array(8).fill(null),
+    ...Array(directions.length+ringSize).fill(null),
   ]
 }
 
+// Preserve the original 32-slot format when no outer slots are assigned.
+export function compactLayout(slots:Layout):Layout {
+  return slots.slice(ringSize).some(Boolean)?slots:slots.slice(0,ringSize)
+}
+export function resetPage(slots:Layout,page:number){
+  const initial=defaults()
+  for(let i=0;i<pageSize;i++){
+    const j=slotIndex(page,i)
+    slots[j]=initial[j]!
+  }
+}
+
 // Never persist wire IDs, permissions, executable commands or a serialized catalogue.
-export function decodeLayout(text:string|null):Layout {
-  if(text===null)return defaults()
-  const data:unknown=JSON.parse(text)
-  if(!Array.isArray(data)||data.length!==32)throw Error('Invalid layout')
+export function decodeSlots(data:unknown):Layout {
+  if(!Array.isArray(data)||(data.length!==ringSize&&data.length!==2*ringSize))throw Error('Invalid layout')
   return data.map(s=>{
     if(s===null)return null
     if(!s||typeof s.kind!=='string'||!Object.hasOwn(groups,s.kind)||
@@ -46,12 +63,32 @@ export function decodeLayout(text:string|null):Layout {
     return {kind:s.kind,label:s.label,...(s.alias?{alias:s.alias}:{})}
   })
 }
+export function decodeLayout(text:string|null):Layout {
+  if(text===null)return defaults()
+  const slots=decodeSlots(JSON.parse(text))
+  if(slots.length===ringSize)slots.push(...Array(ringSize).fill(null))
+  return slots
+}
 export function loadLayout(key:string){
   try{return {slots:decodeLayout(localStorage.getItem(key)),warning:''}}
-  catch{return {slots:Array<Slot|null>(32).fill(null),warning:'割り当てを読み込めません。編集で初期配置に戻せます。'}}
+  catch{return {slots:Array<Slot|null>(2*ringSize).fill(null),warning:'割り当てを読み込めません。編集で初期配置に戻せます。'}}
 }
+export const sectorAngle=2*Math.PI/directions.length
+export const halfSector=sectorAngle/2-.012
 export function direction(dx:number,dy:number){
-  return (Math.round(Math.atan2(dx,-dy)*4/Math.PI)+8)%8
+  const position=Math.atan2(dx,-dy)/sectorAngle
+  const index=Math.round(position)
+  if(Math.abs(position-index)*sectorAngle>halfSector)return -1
+  return (index+directions.length)%directions.length
+}
+// SVG coordinates, relative to the centre. Leave the gap between rings neutral.
+export const dialSize=480
+export const radii=[{inside:72,outside:155},{inside:161,outside:236}] as const
+export function hitSlot(dx:number,dy:number){
+  const r=Math.hypot(dx,dy)
+  const ring=radii.findIndex(({inside,outside})=>r>=inside&&r<=outside)
+  const dir=direction(dx,dy)
+  return ring<0||dir<0?-1:dir+ring*directions.length
 }
 export function canSend({hub,link:l}:Active,page:Page){
   return !hub.robot&&hub.links.get(l.peer.generation)===l&&l.catalog.current===page&&

@@ -1,5 +1,5 @@
 import {fromSnapshot,maxProfileBytes,parseProfile,replaceProfile,savedScopes,snapshot,type Profile,type Scope} from './actionProfile'
-import {choices,directions,groups,pages,refKey,type Active} from './wheelModel'
+import {choices,groups,pages,pageSize,refKey,slotIndex,slotName,type Active} from './wheelModel'
 import {button} from './wheelDial'
 import './actionProfile.css'
 
@@ -18,9 +18,12 @@ function describe(p:Profile,active?:Active){
     }
     return text
   }
-  for(const [i,slot] of p.wheel.entries()){
-    if(i%8===0)lines.push('【'+pages[i/8]+'】')
-    if(slot)lines.push(directions[i%8]+'　'+(slot.alias?slot.alias+' → ':'')+name(slot))
+  for(const [tab,title] of pages.entries()){
+    lines.push('【'+title+'】')
+    for(let i=0;i<pageSize;i++){
+      const slot=p.wheel[slotIndex(tab,i)]
+      if(slot)lines.push(slotName(i)+'　'+(slot.alias?slot.alias+' → ':'')+name(slot))
+    }
   }
   lines.push('【登録済みの動作】',...p.favorites.map(name),'【動作セット】')
   for(const set of p.sets){

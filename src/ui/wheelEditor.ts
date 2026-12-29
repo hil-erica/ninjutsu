@@ -1,5 +1,5 @@
 import {button,dial} from './wheelDial'
-import {choices,defaults,directions,favoriteKeys,groups,keyFor,loadLayout,refKey,type Active} from './wheelModel'
+import {choices,compactLayout,favoriteKeys,groups,keyFor,loadLayout,refKey,resetPage,shortcut,slotIndex,slotName,type Active} from './wheelModel'
 
 let editing:{dialog:HTMLDialogElement;valid:()=>boolean}|undefined
 export function checkEditor(){
@@ -46,11 +46,11 @@ export function editWheel(active:Active,initialPage=0){
     const item=items.get(list.value)
     if(!item?.run)return
     const name=alias.value.trim()
-    slots[tab*8+index]={kind:item.kind,label:item.label,...(name?{alias:name}:{})}
+    slots[slotIndex(tab,index)]={kind:item.kind,label:item.label,...(name?{alias:name}:{})}
     change()
   })
   assign.className='wheel-primary'
-  const clear=button('割り当て解除',()=>{slots[tab*8+index]=null;change()})
+  const clear=button('割り当て解除',()=>{slots[slotIndex(tab,index)]=null;change()})
   const actions=document.createElement('div')
   actions.append(clear,assign)
   const preview=dial(items,slots,i=>{index=i;selectSlot()},i=>{tab=i;selectSlot()},true)
@@ -74,9 +74,9 @@ export function editWheel(active:Active,initialPage=0){
     assign.disabled=!items.get(list.value)?.run
   }
   function selectSlot(){
-    const slot=slots[tab*8+index]
-    preview.draw(tab,index,'編集中','方向を選択')
-    heading.textContent=(index+1)+'　'+directions[index]
+    const slot=slots[slotIndex(tab,index)]
+    preview.draw(tab,index,'編集中','枠を選択')
+    heading.textContent=slotName(index)+'　'+shortcut(index).replace('⇧','Shift + ')
     info.textContent=slot?groups[slot.kind]+' · '+slot.label:'未割当'
     clear.disabled=!slot
     filter.value=query.value=''
@@ -87,12 +87,12 @@ export function editWheel(active:Active,initialPage=0){
   list.onchange=()=>{alias.value='';assign.disabled=!items.get(list.value)?.run}
   const footer=document.createElement('footer')
   const reset=button('このページを初期化',()=>{
-    slots.splice(tab*8,8,...defaults().slice(tab*8,tab*8+8))
+    resetPage(slots,tab)
     change()
   })
   const save=button('保存',()=>{
     if(!valid())return dialog.close()
-    try{localStorage.setItem(key,JSON.stringify(slots))}
+    try{localStorage.setItem(key,JSON.stringify(compactLayout(slots)))}
     catch{notice('保存できません。ブラウザの保存設定を確認してください。');return}
     dirty=false
     dialog.close()
@@ -105,7 +105,7 @@ export function editWheel(active:Active,initialPage=0){
   body.append(left,right)
   dialog.append(title,env,body,footer)
   selectSlot()
-  notice(warning||'配置の変更だけでは実行されません')
+  notice(warning||'内周と外周に各8枠。編集では実行されません')
   dialog.onclose=()=>{editing=undefined;dialog.remove()}
   dialog.oncancel=e=>{
     if(dirty){e.preventDefault();notice('変更を破棄するには「キャンセル」を押します')}

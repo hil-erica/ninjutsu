@@ -1,12 +1,12 @@
 import {Favorites,type Favorite} from '../protocol/v2/catalog'
 import {setsKey,setsPrefix,validTiming,type SetData} from './actionSets'
-import {decodeLayout,defaults,keyFor,refKey,wheelPrefix,type Layout} from './wheelModel'
+import {compactLayout,decodeSlots,defaults,keyFor,refKey,ringSize,wheelPrefix,type Layout} from './wheelModel'
 
 const format='ninjutsu.actions'
 export const maxProfileBytes=3*1024*1024
 export type Scope={robot:string;environment:string}
 export type Profile=Scope & {
-  format:typeof format;version:1;wheel:Layout;favorites:Favorite[];sets:SetData[]
+  format:typeof format;version:1|2;wheel:Layout;favorites:Favorite[];sets:SetData[]
 }
 type Store=Pick<Storage,'getItem'|'setItem'|'removeItem'>
 type Snapshot=Array<string|null>
@@ -53,10 +53,10 @@ function readSets(data:unknown):SetData[]{
 // Reconstruct each record from allowed fields. No session, URL, wire ID or command payload travels.
 function validate(data:unknown):Profile{
   object(data,['format','version','robot','environment','wheel','favorites','sets'])
-  const {robot,environment,wheel,favorites}=data
-  check(data.format===format&&data.version===1,'影分身の動作設定 JSON（バージョン1）を選んでください。')
+  const {robot,environment,wheel,favorites,version}=data
+  check(data.format===format&&(version===1||version===2),'影分身の動作設定 JSON（バージョン1・2）を選んでください。')
   check(token(robot)&&token(environment),'機体名または環境名が不正です。')
-  check(Array.isArray(wheel)&&wheel.length===32,'ホイールは4ページ、合計32方向が必要です。')
+  check(Array.isArray(wheel)&&wheel.length===ringSize*version,'ホイールの枠数がバージョンと一致しません。')
   for(const s of wheel){
     if(s===null)continue
     object(s,['kind','label','alias'])
@@ -64,7 +64,7 @@ function validate(data:unknown):Profile{
     check(text(s.label)&&(s.alias===undefined||text(s.alias)),'ホイールの名前が正しくありません。')
   }
   let slots:Layout
-  try{slots=decodeLayout(JSON.stringify(wheel))}catch{throw Error('ホイールの種類または名前の長さが不正です。')}
+  try{slots=decodeSlots(wheel)}catch{throw Error('ホイールの種類または名前の長さが不正です。')}
   check(Array.isArray(favorites)&&favorites.length<=4096,'登録済み動作は4096件までです。')
   const seen=new Set<string>()
   const saved=favorites.map((f:unknown)=>{
@@ -74,7 +74,7 @@ function validate(data:unknown):Profile{
     seen.add(key)
     return entry
   })
-  return {format,version:1,robot,environment,wheel:slots,favorites:saved,sets:readSets(data.sets)}
+  return {format,version,robot,environment,wheel:slots,favorites:saved,sets:readSets(data.sets)}
 }
 
 export function parseProfile(raw:string,scope?:Scope){
@@ -113,9 +113,13 @@ export function snapshot(storage:Store,scope:Scope):Snapshot{
 }
 
 export function fromSnapshot({robot,environment}:Scope,[wheel,favorites,sets]:Snapshot):Profile{
-  return validate({format,version:1,robot,environment,
-    wheel:wheel==null?defaults():JSON.parse(wheel),
+  const layout:unknown=wheel==null?defaults():JSON.parse(wheel)
+  const version=Array.isArray(layout)&&layout.length===ringSize?1:2
+  const profile=validate({format,version,robot,environment,wheel:layout,
     favorites:favorites==null?[]:JSON.parse(favorites),sets:sets==null?[]:JSON.parse(sets)})
+  const slots=compactLayout(profile.wheel)
+  if(slots.length===ringSize)return {...profile,version:1 as const,wheel:slots}
+  return profile
 }
 
 // The three existing stores are independent. Shrink first and undo completed writes

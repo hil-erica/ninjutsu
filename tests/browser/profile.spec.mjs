@@ -21,11 +21,11 @@ async function open(p){
   await p.locator('#action-profiles').click()
   return p.getByRole('dialog',{name:'動作設定のJSON'})
 }
-async function download(p,dialog){
+async function download(p,dialog,expected=profile){
   const [file]=await Promise.all([p.waitForEvent('download'),button(dialog,'エクスポート').click()])
   expect(file.suggestedFilename()).toBe('ninjutsu-actions-N2H-N2H.reception.json')
   const buffer=readFileSync(await file.path())
-  expect(JSON.parse(buffer.toString())).toEqual(profile)
+  expect(JSON.parse(buffer.toString())).toEqual(expected)
   return {name:file.suggestedFilename(),mimeType:'application/json',buffer}
 }
 
@@ -75,6 +75,19 @@ test('SkyWay and HTTPS LAN exchange offline profiles across isolated browsers wi
     await restored.locator('input[type=file]').setInputFiles(file)
     await expect(button(restored,'この環境を上書き')).toBeEnabled()
     await button(restored,'キャンセル').click()
+    const expanded={...profile,version:2,wheel:[...wheel,...Array(32).fill(null)]}
+    expanded.wheel[56]={kind:'motion',label:'nod',alias:'うなずく'}
+    await page.evaluate(({key,wheel})=>localStorage.setItem(key,JSON.stringify(wheel)),
+      {key:keys[0],wheel:expanded.wheel})
+    await button(source,'閉じる').click()
+    const updated=await download(page,await open(page),expanded)
+    await restored.locator('input[type=file]').setInputFiles(updated)
+    await restored.locator('summary').click()
+    await expect(restored.locator('pre')).toContainText('内周 上　挨拶')
+    await expect(restored.locator('pre')).toContainText('外周 上　うなずく')
+    await button(restored,'この環境を上書き').click()
+    await lan.reload()
+    await download(lan,await open(lan),expanded)
     expect(errors).toEqual([])
     expect(sockets).toEqual([])
   }finally{
