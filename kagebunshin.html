@@ -6,85 +6,179 @@
   <meta name="referrer" content="no-referrer">
   <title>影分身 | Ninjutsu</title>
   <link rel="icon" href="./pics/ninja.ico">
-  <script type="module" crossorigin src="./assets/kagebunshin-CfeNEgz1.js"></script>
-  <link rel="modulepreload" crossorigin href="./assets/dom-ClPqwnB3.js">
-  <link rel="stylesheet" crossorigin href="./assets/kagebunshin-CLCARnol.css">
+  <script type="module" crossorigin src="./assets/kagebunshin-CQUCS_m7.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/dom-DXMWepoA.js">
+  <link rel="stylesheet" crossorigin href="./assets/kagebunshin-B8-qAFsZ.css">
 </head>
 <body>
   <header id="navbar">
-    <button id="lock" aria-label="画面ロック" title="画面ロック"><img src="./pics/kurima-folder.png" width="32" alt=""></button>
-    <strong>影分身</strong>
+    <button id="lock" aria-label="画面ロック" title="画面ロック"><img src="./pics/ninja.ico" width="28" height="28" alt=""></button>
     <nav aria-label="操作">
-      <button data-panel="contact">Contact / Chat</button>
-      <button id="edit">Device</button>
-      <button data-panel="option">Option</button>
-      <button data-panel="share">Screen</button>
-      <button id="settings">Settings</button>
-      <button data-panel="information" id="infoicon">Information</button>
+      <button type="button" id="contact-toggle" class="tool-icon" title="Contact / Chat" aria-label="Contact / Chat" data-panel="contact">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H10l-6 4v-4.3a2 2 0 0 1-1-1.7V6a2 2 0 0 1 2-2Z"/><path d="M7 9h10m-10 4h6"/></svg>
+      </button>
+      <button type="button" id="edit" class="tool-icon" title="Device" aria-label="Device" aria-haspopup="dialog">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="13" height="13" rx="2"/><path d="m15.5 10 6-3.6v11.2l-6-3.6Z"/></svg>
+      </button>
+      <button type="button" id="audio-toggle" class="tool-icon" title="音声" aria-label="音声" hidden>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 15v-3a9 9 0 0 1 18 0v3"/><rect x="3" y="12" width="4.5" height="8" rx="2"/><rect x="16.5" y="12" width="4.5" height="8" rx="2"/></svg>
+      </button>
+      <button type="button" id="capture-toggle" class="tool-icon" title="録画・配信" aria-label="録画・配信">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/></svg><span id="record-badge" class="flag" hidden>録画中</span><span id="stream-badge" class="flag" hidden>配信中</span>
+      </button>
+      <span class="tool-separator"></span>
+      <button type="button" id="control-toggle" class="tool-icon" title="操作設定" aria-label="操作設定">
+        <span id="command-badge" hidden aria-hidden="true"></span>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 7h8c3 0 4 2.5 4.5 5l1 5a2.7 2.7 0 0 1-4.5 2l-3-3h-4l-3 3a2.7 2.7 0 0 1-4.5-2l1-5C4 9.5 5 7 8 7Z"/><path d="M6 11.7h4m-2-2v4m7-1h.15m2.2-2.2h.15M12 7V4"/></svg>
+      </button>
+      <button type="button" id="option-toggle" class="tool-icon" title="Option" aria-label="Option" data-panel="option">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 17.5h7m-3.5-3.5v7"/></svg>
+      </button>
+      <button type="button" id="share-screen" class="tool-icon" title="画面共有" aria-label="画面共有" data-panel="share">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2.5" y="3.5" width="19" height="14" rx="2"/><path d="M12 18v3m-4 0h8m-4-7V7m-3 3 3-3 3 3"/></svg>
+      </button>
+      <span class="tool-separator"></span>
+      <button type="button" id="map-toggle" class="tool-icon" title="地図" aria-label="地図">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2ZM9 3v16m6-14v16"/></svg>
+      </button>
+      <button type="button" id="settings" class="tool-icon" title="Settings" aria-label="Settings" aria-haspopup="dialog">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h9m4 0h5M3 12h3m4 0h11M3 19h11m4 0h3"/><circle cx="14" cy="5" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="19" r="2"/></svg>
+      </button>
+      <button type="button" id="infoicon" class="tool-icon" title="Information" aria-label="Information" data-panel="information">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 16v-5m0-4v.3"/></svg>
+      </button>
+      <button type="button" id="debug-toggle" class="tool-icon" title="通信モニター" aria-label="通信モニター">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg><span id="relay-indicator" class="flag" hidden>中継中</span>
+      </button>
     </nav>
-    <span class="local" id="mode-label">ローカル確認</span>
+    <div id="connected-tools" hidden>
+      <select id="recipient" class="form-select" aria-label="発話・運転モード・Option の送信先"></select>
+      <form id="speech" class="input-group">
+        <textarea id="saytext" rows="1" class="form-control" placeholder="Speech Text" aria-label="Speech Text" title="Enter で送信、Shift + Enter で改行"></textarea>
+        <button class="btn btn-primary">Say</button>
+      </form>
+    </div>
+    <button type="button" id="leave" class="tool-icon" title="退出" aria-label="退出">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5m-1-9h12m-5-5 5 5-5 5"/></svg>
+      </button>
   </header>
 
   <main id="workspace">
-    <div id="main">
-      <img src="./pics/kagebunshin-in.svg" width="142" alt="">
-      <h1 id="identity">影分身</h1>
-      <p id="status" role="status">Setup で利用する端末を設定してください。</p>
-      <button class="btn btn-primary" data-panel="contact">Contact を開く</button>
-      <button id="leave" class="btn btn-outline-secondary">退出</button>
-      <div id="bridge" class="tools" hidden>
-        <button id="websocketbutton" class="btn btn-outline-primary"></button>
-        <span id="socket-status"></span>
-        <span id="relay-status" role="status"></span>
-        <span id="relay-counts" title="入室後に受理した相手からの本文と、制御 WebSocket に送信した件数です。実機での受理は確認できません。"></span>
-      </div>
-      <p class="mt-2" role="status" id="activity"></p>
-      <div class="tools" id="media-tools">
-        <label class="check"><input id="teleop" type="checkbox"> 映像操作</label>
-        <select id="hand" class="form-select" aria-label="手形">
-          <option value="palmup">palm up</option><option value="pointing">pointing</option>
-          <option value="palmside">palm side</option><option value="raisehand">raise hand</option>
-        </select>
-        <select id="face" class="form-select" aria-label="表情">
-          <option value="">表情</option><option value="auto">自動</option>
-          <option value="positive">ポジティブ</option><option value="negative">ネガティブ</option>
-        </select>
-        <button class="btn btn-outline-primary" id="share-screen">画面共有</button>
-      </div>
-      <div id="capture" class="tools" hidden>
-        <button id="record" class="btn btn-outline-primary">録画開始</button>
-        <button id="stream" class="btn btn-outline-primary" hidden>Start Streaming</button>
-        <div id="stream-options" class="tools"></div>
-        <span role="status" id="capture-status"></span>
-      </div>
-      <div class="tools" id="downloads"></div>
-      <div id="tracks"></div>
-      <section id="operation" hidden>
-        <div class="switches">
-          <label for="target">映像の対象</label>
-          <select id="target" class="form-select" aria-label="対象映像"></select>
-          <button id="call" class="btn btn-outline-primary" type="button">Call</button>
-          <button id="simulate-request" class="btn btn-outline-secondary" disabled>模擬要求</button>
+    <div id="stage">
+      <section id="device-panel" hidden>
+        <div class="tool-body">
+          <div id="outgoing-cameras"></div>
+          <p id="no-cameras">送信カメラはありません。</p>
+          <button id="reconfigure" type="button" class="btn btn-outline-primary btn-sm">接続設定を変更</button>
         </div>
-        <canvas id="preview" width="640" height="360" aria-label="模擬映像"></canvas>
-        <div id="count" aria-live="polite"></div>
       </section>
-      <div id="connected-tools" hidden>
-        <label class="d-block text-start my-2">発話・運転モード・Option の送信先
-          <select id="recipient" class="form-select"></select>
-        </label>
-        <form id="speech" class="input-group">
-          <input id="saytext" class="form-control" placeholder="Speech Text" aria-label="Speech Text">
-          <button class="btn btn-primary">Say</button>
-        </form>
-        <div class="tools">
-          <button class="btn btn-outline-primary" data-mode="manual">手動</button>
-          <button class="btn btn-outline-primary" data-mode="auto">自律</button>
-          <span id="sent" role="status"></span>
-        </div>
+      <section id="external-panel" class="frame-panel" hidden></section>
+      <div id="messages">
+        <span id="sent" role="status"></span>
+        <span id="activity" role="status"></span>
       </div>
+      <section id="map-panel" hidden></section>
+      <section id="control-panel" hidden>
+        <div class="tool-body">
+          <label class="check"><input id="teleop" type="checkbox"> 映像操作</label>
+          <label class="control-field"><span>手形</span>
+            <select id="hand" class="form-select">
+              <option value="palmup">palm up</option><option value="pointing">pointing</option>
+              <option value="palmside">palm side</option><option value="raisehand">raise hand</option>
+            </select>
+          </label>
+          <label class="control-field"><span>表情</span>
+            <select id="face" class="form-select">
+              <option value="">表情</option><option value="auto">自動</option>
+              <option value="positive">ポジティブ</option><option value="negative">ネガティブ</option>
+            </select>
+          </label>
+          <div id="drive-tools" hidden>
+            <label class="control-field"><span>送信先</span><select id="drive-recipient" class="form-select"></select></label>
+            <div class="tools">
+              <span>運転モード</span>
+              <button class="btn btn-outline-primary btn-sm" data-mode="manual">手動</button>
+              <button class="btn btn-outline-primary btn-sm" data-mode="auto">自律</button>
+            </div>
+            <section id="command-status" aria-live="polite" hidden>
+              <strong>最終送信・実機状態未確認</strong>
+              <div id="command-details"></div>
+            </section>
+          </div>
+        </div>
+      </section>
+      <section id="capture-panel" hidden>
+        <div class="tool-body">
+          <div id="capture" class="tools" hidden>
+            <button id="record" class="btn btn-outline-primary">録画開始</button>
+            <button id="stream" class="btn btn-outline-primary" hidden>Start Streaming</button>
+            <div id="stream-options" class="tools"></div>
+            <span role="status" id="capture-status"></span>
+          </div>
+          <div id="capture-empty">録画できる映像・音声がありません。</div>
+          <div class="tools" id="downloads"></div>
+        </div>
+      </section>
+      <div id="tracks">
+        <div id="idle"><img src="./pics/kagebunshin-in.svg" width="142" alt=""></div>
+        <section id="operation" hidden>
+          <div class="switches">
+            <label for="target">映像の対象</label>
+            <select id="target" class="form-select" aria-label="対象映像"></select>
+            <button id="call" class="btn btn-outline-primary" type="button">Call</button>
+            <button id="simulate-request" class="btn btn-outline-secondary" disabled>模擬要求</button>
+          </div>
+          <canvas id="preview" width="640" height="360" aria-label="模擬映像"></canvas>
+          <div id="count" aria-live="polite"></div>
+        </section>
+        <div id="video-grid">
+          <section id="main" class="video-pane" aria-label="メイン映像"></section>
+          <div id="splitter" role="separator" tabindex="0" aria-label="メインとサブの境界" aria-controls="main sub"
+            aria-orientation="horizontal" aria-valuemin="15" aria-valuemax="85" aria-valuenow="66"></div>
+          <section id="sub" class="video-pane" aria-label="サブ映像"></section>
+        </div>
+        <section id="audio-panel" hidden>
+          <div class="tool-body">
+            <div id="mic-change" hidden>
+              <label>マイク<select id="live-mic" class="form-select"></select></label>
+              <label>エコー抑制<select id="live-echo" class="form-select"></select></label>
+              <button type="button" class="btn btn-primary" id="apply-mic">適用</button>
+              <span id="mic-result" role="status"></span>
+            </div>
+            <div id="audio-tracks"></div>
+          </div>
+        </section>
+      </div>
+      <aside id="debug-monitor" hidden>
+        <div class="tool-body">
+          <div class="session-details">
+            <span id="mode-label">ローカル確認</span>
+            <strong id="identity"></strong>
+            <span id="status" role="status"></span>
+          </div>
+          <div id="debug-connection" hidden>
+            <strong id="debug-peer"></strong>
+            <button type="button" class="btn btn-outline-primary btn-sm" id="debug-call">Call</button>
+          </div>
+          <div class="section-head">
+            <span id="debug-count"></span>
+            <button class="btn btn-outline-secondary btn-sm" id="debug-clear" type="button">クリア</button>
+          </div>
+          <div id="bridge" class="tools" hidden>
+            <button id="websocketbutton" class="btn btn-outline-primary"></button>
+            <span id="socket-status"></span>
+            <span id="relay-status" role="status"></span>
+            <span id="relay-counts" title="入室後に受理した相手からの本文と、制御 WebSocket に送信した件数です。実機での受理は確認できません。"></span>
+          </div>
+          <div id="skyway-debug-tools" class="tools" hidden>
+            <button type="button" class="btn btn-outline-primary btn-sm" id="debug-tone">テスト音を送る</button>
+            <span id="debug-streams"></span>
+          </div>
+          <div id="network-stats" hidden></div>
+          <pre id="debug-trace"></pre>
+        </div>
+      </aside>
     </div>
-    <div id="sub"></div>
   </main>
 
   <dialog id="setupModal" aria-labelledby="setupModalLabel" open>
@@ -93,14 +187,17 @@
         <img src="./pics/ninja.ico" width="38" height="38" alt="">
         <div><div class="overline">影分身 &nbsp; / &nbsp; NINJUTSU</div>
         <h1 id="setupModalLabel">Setup</h1></div>
+        <select id="language" aria-label="表示言語" class="form-select">
+          <option value="ja" lang="ja">日本語</option>
+          <option value="en" lang="en">English</option>
+        </select>
         <select id="connection-mode" aria-label="接続方法" class="form-select">
           <option value="local">ローカル確認</option>
-          <option value="skyway">SkyWay 接続</option>
         </select>
       </div>
       <div class="sheet-body">
         <p class="notice" role="status" id="notice">Remote user ID を指定して模擬端末と接続できます。外部には送信しません。</p>
-        <section>
+        <section id="identity-settings">
           <h2>ユーザー設定</h2>
           <div class="fields">
             <label>User ID<input class="form-control" id="myuserid" placeholder="操作者またはロボットの ID" required></label>
@@ -109,19 +206,23 @@
             <label>WebRTC
               <select class="form-select" id="webrtc_topology"><option value="p2p">P2P</option><option value="sfu">SFU</option></select>
             </label>
+            <label hidden>LAN Server<input id="lan-server" class="form-control" readonly></label>
+            <label hidden>Room Key<input id="lan-key" class="form-control" type="password" autocomplete="off"></label>
             <label>Application ID<input class="form-control" id="appId" type="password" autocomplete="off"></label>
             <label>API Key<input class="form-control" id="apiKey" type="password" autocomplete="off"></label>
           </div>
           <label class="check"><input type="checkbox" id="show-key"> 認証情報を表示</label>
         </section>
-        <section>
+        <section id="device-settings">
           <div class="section-head">
             <h2>機器設定</h2>
             <button type="button" class="btn btn-outline-primary btn-sm" id="devices_button">get devices</button>
           </div>
-          <div id="device-status" role="status">機器一覧はボタンを押すと取得します。</div>
-          <label class="check"><input type="checkbox" id="use-devices"> 選択したカメラとマイクを使う</label>
+          <div id="device-status" role="status">機器一覧を取得すると、この PC 内でカメラをプレビューします。</div>
+          <label class="check" id="test-media-row" hidden><input type="checkbox" id="test-media"><span>テスト映像と音声を <span id="test-provider"></span> に送信する</span></label>
+          <label class="check" id="device-choice"><input type="checkbox" id="use-devices"> 選択したカメラとマイクを使う</label>
           <button type="button" class="btn btn-link btn-sm" id="permissions">カメラ・マイクの許可を求めて機器名を取得</button>
+          <div id="local_cameras" role="group" aria-label="カメラの順序"></div>
           <div class="fields">
             <label>Microphone<select class="form-select" id="mic_list"></select></label>
             <label>Speaker<select class="form-select" id="speaker_list"></select></label>
@@ -134,12 +235,11 @@
             <meter id="mic_bar" aria-label="マイク入力" min="0" max="1" hidden></meter>
             <span id="mic_db"></span><strong id="mic_clip" class="text-danger" hidden>CLIP</strong>
           </div>
-          <div id="local_cameras"></div>
           <details>
             <summary>マイクの音声処理</summary>
             <label class="my-2">録画用の音量<input class="form-range" type="range" min="0" max="3.4" step="0.01" value="1" id="micvolumeslider"></label>
             <div class="switches">
-              <label class="check"><input id="echocancelselector" type="checkbox">エコー抑制</label>
+              <label>エコー抑制<select class="form-select" id="echocancelselector"></select></label>
               <label class="check"><input id="noisesuppressionchkbox" type="checkbox">ノイズ抑制</label>
               <label class="check"><input id="autogainchkbox" type="checkbox">自動ゲイン</label>
             </div>
@@ -147,12 +247,16 @@
           <div class="switches">
             <label class="check"><input type="checkbox" id="mutecheckbox"> マイク ON</label>
             <label class="check"><input type="checkbox" id="teleopemodecheckbox"> 映像操作</label>
-            <label class="check"><input type="checkbox" id="answerRequestBehavorSelect"> 要求を表示</label>
-            <label class="check"><input type="checkbox" id="streaming2local"> ローカル配信を有効にする</label>
           </div>
         </section>
+        <div class="switches">
+          <label class="check"><input type="checkbox" id="answerRequestBehavorSelect"> 要求を表示</label>
+          <label class="check"><input type="checkbox" id="streaming2local"> ローカル配信を有効にする</label>
+        </div>
         <details id="settingModal">
-          <summary>Settings ｜ WebSocket・外部画面</summary>
+          <summary>Settings ｜ TURN・WebSocket・外部画面</summary>
+          <label class="check"><input id="allow-turn" type="checkbox" checked> TURN中継を許可</label>
+          <div class="notice">接続時に適用します。直接接続に限定するには両端で P2P を選び、TURN をオフにします。</div>
           <div class="fields">
             <label>制御 WebSocket<input id="socket_url" class="form-control" required></label>
             <label class="check"><input type="checkbox" id="wsockautoconnect"> 自動接続</label>
@@ -182,7 +286,14 @@
   </dialog>
   <dialog id="request" aria-labelledby="request-title">
     <h2 id="request-title"></h2>
+    <p id="request-queue" hidden></p>
     <form id="response"></form>
+    <div id="request-failures" aria-live="polite"></div>
+  </dialog>
+  <dialog id="request-alert" role="alertdialog" aria-labelledby="request-alert-title" aria-describedby="request-alert-text">
+    <h2 id="request-alert-title">追加の操作要求</h2>
+    <p id="request-alert-text"></p>
+    <form method="dialog"><button class="btn btn-primary">OK</button></form>
   </dialog>
   <dialog id="screen-lock" aria-label="画面ロック">
     <button id="unlock" aria-label="ロック解除"><video id="lockscreenvideo" src="./videos/teleoperation.mp4" muted playsinline loop preload="none"></video><span>タップして解除</span></button>
