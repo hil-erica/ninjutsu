@@ -19,6 +19,24 @@
 - 終了は操作を止め、Close、退出の順に行う。ロボットタブも終了し stop-lan.bat でこのフォルダーのサーバーを停止する。ROS 2 や Unity の起動・停止は配備側で行う。SkyWay に戻す場合は既存の起動手順を使う。
 - この Zip は影分身とシグナリング用。N2H.reception の人物再生、Unity の投影行列取得、動作カタログ等は別途既存の ROS 2 配備設定を使う。
 
+## N2H.reception の視線追従を別 PC から確認する
+
+専用の Windows ローカルデバッグ環境用。実機への出力は行わない。試験用スクリプトはリポジトリの `scripts/lan` 内にあり、通常の LAN 配布 ZIP には含まれない。
+
+1. **ロボット PC** で `npm ci`、`npm run build` を初回または更新時に実行する。既存の N2H.reception ランチャーと ROS 2 の人物再生、[視線追従設定](https://github.com/hil-erica/TeleExistence_ROS2/blob/main/docs/protocol/v2/GAZE.md)が必要。既定は `D:\Workspace\N2H-reception`、WSL の `WorldTracker-22.04`、ユーザー `erica`、ROS ドメイン 187。制御設定は `v2_human_tracking`、`v2_scene.world` を有効にする。
+2. 両 PC を同じ LAN に置き、時刻を合わせる。TCP 8443 と端末間 WebRTC の疎通が必要。[Start-Gaze.cmd](../../scripts/lan/Start-Gaze.cmd) をロボット PC で起動する。通常の N2H SkyWay セッションがあれば試験中だけ停止する。複数の LAN がある場合や接続元を絞る場合は、リポジトリ直下で下記を実行する。アドレスは例。
+3. コンソールの `Operator launcher` に表示された **今回の N2H-Operator.cmd だけ** を、信頼できる方法で操作者 PC に渡す。起動後最長 30 分間有効な参加情報を含むため、共有場所への公開や Git 登録はしない。TLS 秘密鍵とロボットの登録トークンは含まれない。
+4. **操作者 PC** でこのファイルを開く。Chrome または Edge の専用プロファイルで今回のサーバー公開鍵だけを指定する。OS の証明書ストアは変更しない。LAN 入室、通話、映像受信、操作設定、3DViewer、顔・左手・右手の選択と解除が自動で進む。結果表示まで約 1 分、手動操作や最小化は避ける。人物消失時は別人に切り替えず中断する。
+5. 操作者のウィンドウを閉じる。終了後は渡したファイルを破棄する。ロボット側の `artifacts/lan-gaze-<時刻>/` に `events.log`、`ros.log`、`poses.json`、完走時の `result.json` が残る。試験中止時はロボット PC のこのフォルダーに `stop.flag` を作る。終了または 30 分経過で試験サーバーが停止し、起動時に一時停止した SkyWay セッションは新しい Room で起動し直す。
+
+```powershell
+.\scripts\lan\start-gaze.ps1 -Address 192.168.10.20 -OperatorIP 192.168.10.21
+```
+
+同一 PC の予行演習には `.\scripts\lan\start-gaze.ps1 -Rehearse` を使う。専用の操作者ブラウザもこの PC で自動起動して終了する。通常の別 PC 試験ではホスト自身のアドレスからは参加できない。`differentHost` は接続元アドレスの判定なので、物理的に別の PC を使ったかは試験構成と合わせて記録する。
+
+`ok` は試験用の目安。直接接続の ICE 候補、データチャネル、受信映像の更新、3 部位の開始・解除各 1 回と各 4 行の送信結果、左右眼の角度差を確認する。各眼について選択後 1.3 秒から解除までに 50 標本以上で中央値 1° 以下、解除後 0.55～2.61 秒に 15 標本以上で中央値が 0.25° 超増加することを求める。解除後も人が同方向にいる場合は判定が保留になることがある。実機の精度保証や LAN-7 全体の合格基準ではない。
+
 ## 複数機体と障害時
 
 - サーバーを独立配置する場合は start-lan-server.bat と各機体の start-lan-robot.bat を使う。サーバー側の robots に各機体の user、robotId と固有の token を登録する。各機体の lan.private.json には対応する robot セクションだけを配り、robot.server に共通の wss://接続先:8443/lan/v1 を指定する。他の機体の登録情報は配布しない。
