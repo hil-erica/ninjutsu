@@ -26,6 +26,8 @@ copy(process.execPath,'node.exe')
 copy(license,'licenses/Node-'+process.version+'.txt')
 copy('docs/lan/RUNBOOK.md','README.txt')
 copy('docs/THREE_VIEWER.md','THREE_VIEWER.md')
+execFileSync('pwsh',['-NoProfile','-NonInteractive','-File',join(root,'scripts/manual/build.ps1'),
+  '-OutputPath',join(target,'USER_GUIDE.html')],{windowsHide:true})
 for(const lib of ['three','ajv','bootstrap','ws','@skyway-sdk/room','@skyway-sdk/token']){
   const file=['LICENSE','LICENSE.md','LICENSE.txt'].map(f=>join('node_modules',lib,f)).find(f=>existsSync(f))
   if(file)copy(file,'licenses/'+lib.replace('/','-')+'.txt')

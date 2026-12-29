@@ -1,5 +1,9 @@
 # ninjutsu — 影分身の移行
 
+**[影分身 統合操作マニュアル（画面付き）](docs/USER_GUIDE.md)**　[SkyWay・LANの起動](docs/USER_GUIDE.md#start) ｜ [操作接続](docs/USER_GUIDE.md#connect) ｜ [3DViewer・視線](docs/USER_GUIDE.md#viewer) ｜ [動作登録](docs/USER_GUIDE.md#catalog) ｜ [困ったとき](docs/USER_GUIDE.md#help)
+
+Windowsローカル版とLAN版のZIPには `USER_GUIDE.html` を同梱する。単体のオフライン版はPowerShell 7で `pwsh -NoProfile -File scripts/manual/build.ps1` を実行すると `artifacts/ninjutsu-user-guide.html` に生成できる。
+
 [現行の影分身（Ninjutsu2）](https://github.com/hil-erica/hil-erica.github.io/tree/8be35133c8da162b84dd8341180b3b80a2ed9683/Ninjutsu2) の機能とロボット側の通信仕様を維持し、SkyWay を使った遠隔操作サイトを段階的に整理する。
 
 **開発中の検証版です。** 通常 URL と旧 BAT の初期選択は SkyWay。ローカル確認には `?mode=local` または `start-local.bat` を使用する。旧サイトの作業ディレクトリ、実ルーム、ロボットを使わずに起動できる。実環境への切替は未実施。

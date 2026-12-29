@@ -1,5 +1,7 @@
 # LAN 直接接続の起動手順
 
+[影分身 統合操作マニュアル（画面付き）](../USER_GUIDE.md)　配布ZIPでは、展開先の `USER_GUIDE.html` を開くとオフラインでも読めます。
+
 ## 閉域 LAN に持ち込む前
 
 1. 配布 PC で npm ci を実行する。Windows の Node.js 22.13 以降、PowerShell 7 が必要。使う Node.js と同じ版の公式 LICENSE のパスを環境変数 NODE_LICENSE_FILE に指定し、npm run lan:pack を実行する。artifacts に Zip と SHA-256 が出力される。

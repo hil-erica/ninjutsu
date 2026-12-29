@@ -1,5 +1,9 @@
 # 影分身の3DViewerと映像投影
 
+[統合操作マニュアルの3DViewer操作例](USER_GUIDE.md#viewer) ｜ [画角と映像投影](USER_GUIDE.md#camera) ｜ [表情と動作セット](USER_GUIDE.md#performance)
+
+配布ZIPでは、展開先の `USER_GUIDE.html` を開くとオフラインでも読めます。
+
 ## 3DViewerと手動操作
 
 「操作設定」→「2D・3DViewer」で開きます。ロボットは青、人物は緑、選択した人物はオレンジ、仮想物体はWorldTrackerに登録した色で表示します。映像投影は初期状態でオフです。

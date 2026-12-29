@@ -1,5 +1,9 @@
 # ninjutsu の GitHub Pages 設定
 
+[操作者向けの起動URLと入室手順](USER_GUIDE.md#start) ｜ [通話から3DViewerまで](USER_GUIDE.md#connect)
+
+**公開前の確認**　`main` を更新しても公開用の `gh-pages` は自動更新されない。`git log -1 --format=%s origin/gh-pages` の `Publish ninjutsu` に続くコミットを確認する。v2と3DViewerを使うには対応ビルドと操作者用の起動設定が必要。公開URL、HTML、BATには実際の認証情報を含めない。Room共有では入室して通話した参加者が操作できる。
+
 [ロボット側 PC の手順](ROBOT_TRIAL.md) ｜ [P8 検証記録](P8.md)
 
 ## 最初の公開時
