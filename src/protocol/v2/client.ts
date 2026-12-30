@@ -1,3 +1,4 @@
+import {sceneFrame,type ScenePayload} from './sceneCodec'
 import type { Sender } from '../../control/route'
 import type { Operation } from '../v1/operations'
 import { decode, encode, fresh, type Packet, type Stream, type Region } from './wire'
@@ -307,8 +308,10 @@ export class V2Client {
         l.catalog.receive(p,payload => this.write(l,'catalog.get',payload))
         break
       case 'scene.update':
-        if (l.sceneRequested && l.control && data.frame === l.robot)
-          l.scene = {...(data as Omit<Scene,'until'>),until:now+p.ttlMs-age}
+        if (l.sceneRequested && l.control && data.frame === l.robot){
+          const scene=sceneFrame(l.scene,data as ScenePayload,now+p.ttlMs-age,now)
+          if(scene)l.scene=scene
+        }
         break
       case 'state.snapshot':
         l.selected = data.selected as Link['selected']
@@ -353,7 +356,10 @@ export class V2Client {
     if (!l.commands.includes('scene.subscribe')) {
       l.scene = l.sceneRequested = undefined
     } else if (l.control && !l.sceneRequested) {
-      l.sceneRequested = !!this.write(l,'scene.subscribe',l.commands.includes('scene.world')?{world:true}:{},true)
+      l.sceneRequested = !!this.write(l,'scene.subscribe',{
+        ...(l.commands.includes('scene.world')?{world:true}:{}),
+        ...(l.commands.includes('scene.compact')?{compact:true}:{}),
+      },true)
     }
   }
 

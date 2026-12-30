@@ -8,7 +8,7 @@ export interface RobotPose {id:string; parts:{name:string;pose:number[]}[]}
 export type Item = {target:Exclude<Target,{kind:'image'}>; point:Vec; bones:number[]; visual?:Visual}
 export type Camera = {frame:string;size:[number,number];k:[number,number,number,number];tf:number[];estimated:boolean}
 export type View = {publicationId:string;size:[number,number];matrix:number[];stamp:number}
-export type Scene = {revision:number;frame:string;sampledAt:number;items:Item[];robots?:RobotPose[];camera:Camera|null;view:View|null;until:number}
+export type Scene = {revision:number;baseRevision?:number;objectRevision?:number;frame:string;sampledAt:number;items:Item[];robots?:RobotPose[];camera:Camera|null;view:View|null;until:number}
 export type Project = (p:Vec)=>Vec|undefined
 export function same(a:Item['target'],b?:Item['target']|null) {
   return a.kind===b?.kind && a.id===b.id && (a.kind==='object' || (b.kind==='human' && a.trackEpoch===b.trackEpoch))

@@ -1,3 +1,4 @@
+import {SceneMotion} from './sceneMotion'
 import {
   AmbientLight, BufferGeometry, Color, CylinderGeometry, DirectionalLight, DoubleSide, Float32BufferAttribute,
   GridHelper, InstancedMesh, LineBasicMaterial, LineSegments, Matrix4, Mesh, MeshBasicMaterial,
@@ -6,7 +7,7 @@ import {
 } from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { capsules } from '../protocol/v2/body'
-import { same, type Scene as Snapshot, type Item, type View } from '../protocol/v2/scene'
+import { same, type Scene as Snapshot, type Item, type View, type Vec } from '../protocol/v2/scene'
 import { frustum } from './projection'
 import {cameraMatrix} from '../protocol/v2/scene'
 import {defaults, displayName, selectable, type Settings} from '../protocol/v2/viewModel'
@@ -58,7 +59,13 @@ export function createViewer(host:HTMLElement, feed:()=>Feed|undefined, select:(
   const shafts=new InstancedMesh(new CylinderGeometry(1,1,1,12,1,true),surface,MAX_ITEMS*20)
   const ends=new InstancedMesh(new SphereGeometry(1,12,8),surface,MAX_ITEMS*40)
   const marks=new InstancedMesh(new OctahedronGeometry(.115),surface,MAX_ITEMS)
+  // At crowd scale, joint caps occupy only a few pixels. Keep full detail
+  // for smaller scenes and use fewer triangles per instance for crowds.
+  const normal=[shafts.geometry,ends.geometry] as const
+  const crowd=[new CylinderGeometry(1,1,1,8,1,true),new SphereGeometry(1,8,5)] as const
   const batches:InstancedMesh[]=[shafts,ends,marks]
+  for(const mesh of batches)mesh.frustumCulled=false
+  const caps=new Map<Vec,number>()
   const owners=new Map(batches.map(mesh=>[mesh,[] as Item[]]))
   world.add(...batches)
   const m=new Matrix4(),q=new Quaternion(),pos=new Vector3(),size=new Vector3()
@@ -70,6 +77,9 @@ export function createViewer(host:HTMLElement, feed:()=>Feed|undefined, select:(
     owners.get(mesh)![i]=item
   }
   function populate(scene:Snapshot,selected?:Target) {
+    const shape=scene.items.length>=20?crowd:normal
+    shafts.geometry=shape[0]
+    ends.geometry=shape[1]
     for(const mesh of batches){mesh.count=0;owners.get(mesh)!.length=0}
     for(const item of scene.items.slice(0,MAX_ITEMS)){
       if(item.visual)continue
@@ -79,6 +89,7 @@ export function createViewer(host:HTMLElement, feed:()=>Feed|undefined, select:(
         put(marks,item,color)
         continue
       }
+      caps.clear()
       for(const part of capsules(item)){
         a.fromArray(part.a);b.fromArray(part.b)
         const length=axis.subVectors(b,a).length(),r=part.radius
@@ -86,16 +97,22 @@ export function createViewer(host:HTMLElement, feed:()=>Feed|undefined, select:(
           m.compose(pos.lerpVectors(a,b,.5),q.setFromUnitVectors(up,axis.normalize()),size.set(r,length,r))
           put(shafts,item,color)
         }
-        m.makeScale(r,r,r).setPosition(a)
+        // Adjacent limbs share their joint array and the larger cap
+        // encloses the smaller one. Emit that joint only once.
+        caps.set(part.a,Math.max(r,caps.get(part.a)??0))
+        if(length>.001)caps.set(part.b,Math.max(r,caps.get(part.b)??0))
+      }
+      for(const [point,r] of caps){
+        m.makeScale(r,r,r).setPosition(pos.fromArray(point))
         put(ends,item,color)
-        if(length>.001){m.setPosition(b);put(ends,item,color)}
       }
     }
     environment.update(scene,selected,options)
     for(const mesh of batches){
       mesh.instanceMatrix.needsUpdate=true
       if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true
-      mesh.computeBoundingSphere()
+      // Raycaster computes the current bounds lazily on a pointer hit.
+      mesh.boundingSphere=null
     }
   }
   const panel=new Mesh(new PlaneGeometry(),new MeshBasicMaterial({
@@ -142,7 +159,9 @@ export function createViewer(host:HTMLElement, feed:()=>Feed|undefined, select:(
   let projection=false,locked=false,distance=8,layout='',serial=-1,dirty=true
   let camera=observer,texture:VideoTexture|undefined
   let current:Snapshot|undefined,selected:Target|undefined
-  let width=0,height=0,frame=0
+  const motion=new SceneMotion()
+  let width=0,height=0,frame=0,lastRender=-Infinity,lastLabels=-Infinity
+  let geometryDirty=false
 
   function clearTexture(){
     texture?.dispose()
@@ -304,10 +323,18 @@ export function createViewer(host:HTMLElement, feed:()=>Feed|undefined, select:(
     if(!source){if(texture)clearTexture()}
     else projectVideo(source)
     if(current.until<=Date.now()){hide();return}
-    if(!dirty)return
-    if(!locked)showSensor(current)
+    const now=performance.now()
+    if(!dirty && (!motion.moving || now-lastRender<15))return
+    lastRender=now
+    const moving=motion.moving
+    const displayed=motion.sample(now)??current
+    if(moving||geometryDirty){
+      populate(displayed,selected)
+      geometryDirty=false
+    }
+    if(!locked && dirty)showSensor(current)
     if(focus && camera===observer){
-      const item=current.items.find(i=>same(i.target,selected))
+      const item=displayed.items.find(i=>same(i.target,selected))
       if(item){
         const offset=pos.fromArray(item.point).sub(controls.target)
         observer.position.add(offset);controls.target.add(offset)
@@ -322,12 +349,13 @@ export function createViewer(host:HTMLElement, feed:()=>Feed|undefined, select:(
       observer.updateProjectionMatrix()
     }
     camera.updateMatrixWorld()
-    labels(current)
+    if(dirty||now-lastLabels>=65||!motion.moving){labels(displayed);lastLabels=now}
     renderer.render(world,camera)
     dirty=false
   }
   function hide(){
     if(!current)return
+    motion.reset()
     current=press=undefined
     clearTexture()
     renderer.clear()
@@ -346,8 +374,13 @@ export function createViewer(host:HTMLElement, feed:()=>Feed|undefined, select:(
       if(observer.fov!==opt.freeFov){observer.fov=opt.freeFov;observer.updateProjectionMatrix()}
       sensorLines.visible=false
       if(s!==current || !sameSelection(selected,target)){
+        if(s.revision!==current?.revision||s.frame!==current.frame)motion.push(s,performance.now())
+        else if(s.items.length!==current.items.length||s.items.some((item,i)=>item!==current?.items[i])){
+          motion.reset()
+          motion.push(s,performance.now())
+        }
         current=s;selected=target
-        populate(s,target);dirty=true
+        geometryDirty=dirty=true
       }
       projection=show && !sensor;locked=align;distance=metres;dirty=true
     },
@@ -357,7 +390,8 @@ export function createViewer(host:HTMLElement, feed:()=>Feed|undefined, select:(
       cancelAnimationFrame(frame);resize.disconnect()
       controls.dispose();clearTexture();environment.dispose()
       sensorLines.geometry.dispose();sensorLines.material.dispose()
-      for(const mesh of batches){mesh.geometry.dispose();mesh.dispose()}
+      for(const mesh of batches)mesh.dispose()
+      for(const geometry of [...normal,...crowd,marks.geometry])geometry.dispose()
       surface.dispose()
       for(const obj of [grid,origin,robot,panel,rays]){obj.geometry.dispose();obj.material.dispose()}
       renderer.dispose();renderer.forceContextLoss()

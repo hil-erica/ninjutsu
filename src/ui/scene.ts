@@ -1,6 +1,7 @@
+import {preferenceKeys,settingsReader} from '../protocol/v2/viewSettings'
 import {bindWheel} from './actionWheel'
 import {sceneTools} from './sceneTools'
-import {control,defaults,displayName,enabled,field,pointAt,preferences,selectable,sensor,type Settings} from '../protocol/v2/viewModel'
+import {control,defaults,displayName,enabled,field,pointAt,selectable,sensor,type Settings} from '../protocol/v2/viewModel'
 import type { V2Client, Link } from '../protocol/v2/client'
 import { capsules } from '../protocol/v2/body'
 import { cameraMatrix, cameraView, pick, pinhole, same, unity, type Vec, type Project, type Spot, type Item, type Scene } from '../protocol/v2/scene'
@@ -311,7 +312,8 @@ export function videoScene(video:HTMLVideoElement,hub:V2Client,generation:number
     const view=cameraView(s,link.streams,pub,video.videoWidth,video.videoHeight,atTime,timed)
     if(view)return {scene:s,view:!s.view && s.camera ? cameraMatrix(sensor(s.camera,prefs),pub,view.stamp):view}
   }
-  let prefs={...defaults},lastPref='',serial=0
+  const readSettings=settingsReader()
+  let prefs={...defaults},serial=0
   const registry=feeds.get(hub)??new Map<number,Source>()
   feeds.set(hub,registry)
   const source:Source=()=>{
@@ -323,13 +325,9 @@ export function videoScene(video:HTMLVideoElement,hub:V2Client,generation:number
     const next=hub.links.get(generation)
     if(link!==next)start=undefined
     link=next
+    if(link)prefs=readSettings(preferenceKeys(link.robot,link.catalog.current?.environment,link.scene?.camera?.frame))
     const s=valid()
     if(!s)start=undefined
-    const key=link?'ninjutsu.world.v1.'+JSON.stringify([link.robot,link.catalog.current?.environment??'',link.scene?.camera?.frame??'']):''
-    try{
-      const raw=localStorage.getItem(key)??''
-      if(raw!==lastPref){lastPref=raw;prefs=preferences(raw)}
-    }catch{}
     canvas.hidden=!s||!prefs.overlay
     spots=s && link && prefs.overlay?paint(canvas,link,s.scene,unity(s.view),prefs):[]
   }

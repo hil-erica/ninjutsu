@@ -1,3 +1,4 @@
+import {preferenceKeys,saveSettings,settingsReader} from '../protocol/v2/viewSettings'
 import {actionSets} from './actionSets'
 import type {Link,V2Client} from '../protocol/v2/client'
 import {defaults,limits,preferences,type Settings} from '../protocol/v2/viewModel'
@@ -9,7 +10,8 @@ export function sceneTools(host:HTMLElement,current:()=>Active|undefined,redraw:
   menu.className='world-tools'
   menu.hidden=true
   const fields=new Map<keyof Settings,HTMLSelectElement|HTMLInputElement>()
-  let key=''
+  let keys:ReturnType<typeof preferenceKeys>|undefined
+  const readSettings=settingsReader()
   const title=document.createElement('strong')
   title.textContent='空間と視線'
   const dismiss=document.createElement('button')
@@ -20,7 +22,7 @@ export function sceneTools(host:HTMLElement,current:()=>Active|undefined,redraw:
   menu.append(head)
   host.append(menu)
   function save(){
-    try{localStorage.setItem(key,JSON.stringify(options))}catch{}
+    if(keys)saveSettings(keys,options)
     redraw()
   }
   function group(text:string,open=false){
@@ -106,10 +108,10 @@ export function sceneTools(host:HTMLElement,current:()=>Active|undefined,redraw:
   }
   function load(link:Link){
     if(!link.scene)return
-    const next='ninjutsu.world.v1.'+JSON.stringify([link.robot,link.catalog.current?.environment??'',link.scene?.camera?.frame??''])
-    if(key!==next){
-      key=next
-      try{Object.assign(options,preferences(localStorage.getItem(key)))}catch{Object.assign(options,defaults)}
+    const next=preferenceKeys(link.robot,link.catalog.current?.environment,link.scene.camera?.frame)
+    if(keys?.sensor!==next.sensor){
+      keys=next
+      Object.assign(options,readSettings(keys))
       sync()
     }
     gaze.hidden=!link.commands.includes('scene.world')

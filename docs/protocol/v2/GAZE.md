@@ -83,11 +83,32 @@ Humble上で仮想JointState，実際のTF・CameraInfo配信，受信側の座�
 
 | v2の型 | 内容 |
 | --- | --- |
-| `robot.capabilities` | シーン対応時に `scene.subscribe` を広告する |
-| `scene.subscribe` | 接続ごとに1回，`controlId` を付けて空のpayloadで要求する |
-| `scene.update` | 約10 Hz，TTL 550 ms，最大24対象．連番revision，基準機体frame，標本時刻sampledAt，items，camera，viewを送る．各itemはtarget，point，bones．bonesは関節番号とx・y・zの繰り返し |
+| `robot.capabilities` | シーン対応時に `scene.subscribe`，優先更新に対応するときは `scene.compact` も広告する |
+| `scene.subscribe` | 接続ごとに1回，`controlId` と対応するオプション（`world`，`compact`）を付ける |
+| `scene.update` | 全体更新はTTL 550 ms，通常24対象，worldは最大64対象．連番revision，基準機体frame，標本時刻sampledAt，items，camera，viewを送る |
 | `gaze.select` | 人物は `kind=human, id, trackEpoch`，物体は `kind=object, id`．再生が途切れた世代はSTALE_TARGETで拒否する |
 | `gaze.clear` | 視線追従の選択を解除する |
+
+### 全体更新と優先更新
+
+```mermaid
+sequenceDiagram
+    participant R as TeleExistence_ROS2
+    participant B as 影分身
+    R->>B: robot.capabilities（scene.compact）
+    B->>R: scene.subscribe（world, compact）
+    R->>B: 全体 revision 1（物体を含む）
+    R->>B: 優先 revision 2（baseRevision 1）
+    R->>B: 全体 revision 3（objectRevision 1）
+    R->>B: 優先 revision 4（baseRevision 3）
+```
+
+全体は約10 Hz，選択人物とロボットはその間にも送信し，合計約20 Hzを目標にする．接続ごとに `compact: true` を明示した場合のみ有効．ロボット側のブラウザも共通スキーマに対応する版を使う．旧購読は独立した全体データのみを受け取る．
+
+- **人物**　`packedBones` があるとき `bones` は空配列．1関節7バイトを連結してBase64化する．先頭は関節番号（0～31），続く3値は同じ人物の `point` からの差（mm，符号付き16ビット，リトルエンディアン）．範囲外なら数値配列に戻す．過去の骨格には依存しない．
+- **優先更新**　`baseRevision` が直前の全体更新と一致するときだけ適用する．TTLは250 ms．選択人物のIDと世代が一致しない場合は差し替えない．他の人物，カメラ，投影行列，全体の期限を保持する．全体を逃した場合は次の全体まで古い基準の差分を破棄する．
+- **仮想物体**　`objectRevision` が現在の全体の連番なら表示形状を含む物体一覧を置き換える．同じ物体一覧の再送は通常省略し，変更・消滅時および約800 msごとに再送する．一致する一覧を保持していないときは復旧まで表示しない．
+- **上限**　外側のヘッダー用領域を残し，本文の目安を30,500バイトとする．混雑時は追加ロボットや非選択人物の骨格から削減する．
 
 2Dは `camera.tf` で右・下・前の光学座標へ移し，正の奥行きZに対して `u=fx X/Z+cx`，`v=fy Y/Z+cy` とする．3Dは同じ対象の座標から描画し，2Dの画角外も選べる．重なりはクリック範囲内で手前を優先する．描画した印から対象IDを取り，ROS 2が最新の位置を解決する．深度の分からない空白から任意の3D点は生成しない．従来のカメラ画像に対する `kind=image` と領域指定は独立している．
 
