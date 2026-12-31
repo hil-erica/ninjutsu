@@ -35,6 +35,7 @@ flowchart TD
 | Windows 配布版 | [02　展開と起動](02_LOCAL.md) | [機器の確認](02_LOCAL.md#まずカメラとマイクをこの-pc-内で確認する) ・ [通信モニター](02_LOCAL.md#送信枠と通信モニターの読み方) |
 | GitHub Pages | [03　公開設定と更新](03_PAGES.md) | [ロボット側 PC の接続試験](ROBOT_TRIAL.md) |
 | 閉域 LAN | [LAN 01　配布と起動](lan/01_RUNBOOK.md) | [別 PC で視線を試す](lan/01_RUNBOOK.md#gaze-test) ・ [LAN 04　検証済みの範囲](lan/04_VERIFICATION.md) |
+| 専用起動環境の移行 | [公開スクリプトの配置と非公開設定の移行](RECEPTION.md) | [起動 BAT のサンプル](../scripts/reception/start-skyway-debug.example.bat) ・ [動作設定の JSON](01_USER_GUIDE.md#profiles) |
 | ROS 2 と Unity | [通信 v2 の読み方](protocol/v2/00_INDEX.md) | [起動と検証](protocol/v2/RUNBOOK.md) → [人物再生と視線追従](protocol/v2/GAZE.md) |
 
 ## 開発・検証する

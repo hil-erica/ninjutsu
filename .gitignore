@@ -13,3 +13,6 @@ artifacts/
 .env.*
 !.env.example
 *.log
+
+# Private launchers must never be staged.
+private/

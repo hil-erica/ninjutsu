@@ -19,6 +19,8 @@ ZIP を新しいフォルダーにすべて展開する．Windows 10 / 11 の .N
 
 ## 1 台の PC で SkyWay に接続して試す
 
+以下は通常の ZIP だけで試す場合の手順である．リポジトリ内の BAT には鍵を書かない．N2H.reception の専用環境では ninjutsu の `docs/RECEPTION.md` に従い，`private` の BAT に集約する．
+
 1. ZIP を展開したフォルダーで start-skyway-debug.bat を右クリックし，メモ帳で開く．次の 2 行の = の右に手元の値を入れ，二重引用符を残して保存する．% は %% と書く．
 
    ```bat

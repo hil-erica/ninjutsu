@@ -44,6 +44,7 @@ npm run dev -- --host 127.0.0.1 --port 5173 --strictPort
 - [資料一覧](docs/README.md) ・ [00 初回のチェックリスト](docs/00_INDEX.md) → [01 画像付き操作マニュアル](docs/01_USER_GUIDE.md)
 - [3DViewer](docs/01_USER_GUIDE.md#viewer) ・ [二重動作ホイール](docs/01_USER_GUIDE.md#wheel) ・ [設定の JSON 移行](docs/01_USER_GUIDE.md#profiles)
 - [Windows ローカル版](docs/02_LOCAL.md) ・ [GitHub Pages](docs/03_PAGES.md) ・ [LAN 直接接続](docs/lan/01_RUNBOOK.md) ・ [ROS 2 と通信 v2](docs/protocol/v2/00_INDEX.md)
+- [Unity 連携の起動設定を別 PC へ移す](docs/RECEPTION.md) ・ [起動スクリプトと設定サンプル](scripts/reception/)
 - [開発・配布と回帰試験](docs/DEVELOPMENT.md) ・ [開発指針](AGENTS.md)
 
 ## License
