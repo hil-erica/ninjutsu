@@ -2,7 +2,7 @@
 
 [ドキュメント一覧](README.md) ｜ [画面付き操作マニュアル](01_USER_GUIDE.md) ｜ [困ったとき](01_USER_GUIDE.md#help)
 
-初めて使うときは，実機をつながずに [README の模擬操作](../README.md#quick-start)で[画面下の転送件数](01_USER_GUIDE.md#local-check)を確認する．ここで確認できるのは画面操作と模擬相手への転送までである．以下では，シーンを配信する通信 v2 の環境に進む．
+新しい開発 PC では [Git，Node.js，npm を導入してビルドする](00_WINDOWS_SETUP.md)．初めて使うときは，実機をつながずに [README の模擬操作](../README.md#quick-start)で[画面下の転送件数](01_USER_GUIDE.md#local-check)を確認する．ここで確認できるのは画面操作と模擬相手への転送までである．以下では，シーンを配信する通信 v2 の環境に進む．
 
 ## 環境を準備する
 

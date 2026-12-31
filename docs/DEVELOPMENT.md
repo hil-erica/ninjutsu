@@ -2,7 +2,7 @@
 
 [ドキュメント一覧](README.md) ｜ [模擬操作の起動](../README.md#quick-start) ｜ [実装・検証記録](12_PROGRESS.md)
 
-コマンドは Windows の PowerShell で，`ninjutsu` のリポジトリ直下から実行する．Node.js 22.13 以上と npm を使い，初回と依存関係の更新時に `npm ci` を実行する．定義は [package.json](../package.json) にある．
+コマンドは Windows の PowerShell で，`ninjutsu` のリポジトリ直下から実行する．[別 PC の環境構築手順](00_WINDOWS_SETUP.md) に従い，Node.js 22.13 以上と npm を用意する．初回と依存関係の更新時には `npm.cmd ci` を実行する．以下の `npm` は PowerShell で `npm.cmd` と書いてもよい．定義は [package.json](../package.json) にある．
 
 ## 模擬操作を広げる
 

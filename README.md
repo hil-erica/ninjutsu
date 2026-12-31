@@ -24,11 +24,13 @@ flowchart LR
 
 ## Quick Start
 
-Windows 10 / 11，Chrome，Node.js 22.13 以上と npm を使う．最初は実機や制御ブリッジに接続せず，SkyWay の鍵も不要な模擬操作を試す．リポジトリ直下で実行する．
+Windows 10 / 11，Chrome，Node.js 22.13 以上と npm を使う．**初めての PC は [Git，Node.js と npm の導入から起動まで](docs/00_WINDOWS_SETUP.md)** を参照する．[npm が認識されないとき](docs/00_WINDOWS_SETUP.md#npm-path)もここで確認できる．
+
+最初は実機や制御ブリッジに接続せず，SkyWay の鍵も不要な模擬操作を試す．リポジトリ直下で実行する．
 
 ```powershell
-npm ci
-npm run dev -- --host 127.0.0.1 --port 5173 --strictPort
+npm.cmd ci
+npm.cmd run dev -- --host 127.0.0.1 --port 5173 --strictPort
 ```
 
 開発サーバーが自動で開く画面では入室せず，次の模擬操作用リンクを使う．**ローカル確認は 1 台の PC で画面と転送を試すモード**である．LAN 内の相手と通話するときは [LAN 直接接続版](docs/lan/01_RUNBOOK.md) を使う．

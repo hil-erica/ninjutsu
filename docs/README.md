@@ -2,6 +2,8 @@
 
 [プロジェクト概要と模擬操作](../README.md) ｜ [初回の操作チェックリスト](00_INDEX.md) ｜ [症状から探す](01_USER_GUIDE.md#help)
 
+新しい Windows PC で開発する場合は [00　Git・Node.js・npm の導入から模擬操作まで](00_WINDOWS_SETUP.md) → [Unity 連携の配置・起動](RECEPTION.md#install) の順に進む．[npm が見つからない場合](00_WINDOWS_SETUP.md#npm-path)は，クローン済みのソースをそのまま使える．
+
 ## 操作する
 
 初めてなら [模擬操作](../README.md#quick-start)で[転送結果](01_USER_GUIDE.md#local-check)を確認し，[開始と終了の順序](00_INDEX.md#操作する)を見てから [01　統合操作マニュアル](01_USER_GUIDE.md) に進む．接続済みなら現在の画面から読み進める．
