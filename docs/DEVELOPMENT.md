@@ -12,6 +12,31 @@
 - **要求と行動**　「模擬要求」に回答し，映像下の「人」から「挨拶」を選ぶ．映像クリックと行動選択は，操作した相手を `remotepeerid` に設定し，v1 の `direct` で送る．
 - **機器と録画**　[機器の確認](02_LOCAL.md#まずカメラとマイクをこの-pc-内で確認する)を行う．録画を停止して WebM を保存し，タブを閉じる前にファイルを確認する．
 
+<a id="regression"></a>
+
+## 変更別の回帰試験
+
+最初に `npm run typecheck` で型を確認し，変更した機能に対応する行を実行する．次の試験は SkyWay の鍵や ROS 2 を使わずに実行できる．
+
+```powershell
+# 人物の受信・補間と映像への投影
+node --import tsx --test tests/scene-motion.test.ts tests/scene-codec.test.ts tests/projected-view.test.ts
+# 動作一覧・ホイールと設定の保存
+node --import tsx --test tests/action-profile.test.ts tests/wheel.test.ts tests/v2-catalog.test.ts
+# 通信 v2 の状態遷移とメッセージ
+node --import tsx --test tests/v2-client.test.ts tests/v2-wire.test.ts
+```
+
+全単体試験は `npm run test:unit` で実行する．画面変更では次の観点も確認する．
+
+| 変更箇所 | 期待する結果 | 追加の確認先 |
+| --- | --- | --- |
+| 人物と視線 | 顔・左右の手を選び分けられる．同じ ID の別人へ選択が引き継がれない | [3DViewer の評価条件](THREE_VIEWER.md#evaluation) |
+| 動作の登録・移行 | [設定の読込](01_USER_GUIDE.md#profiles)だけでは送信されない．機体・環境ごとに登録，動作セット，[内周と外周](01_USER_GUIDE.md#wheel)が復元される | [ブラウザを分けた JSON 交換試験](../tests/browser/profile.spec.mjs) |
+| 接続と切断 | 通話相手と機体が一致し，切断後に古い操作が再送されない．Room 共有と手動承認で操作開始の条件が異なる | [通信 v2 の試験](protocol/v2/RUNBOOK.md) |
+
+模擬試験と実際の SkyWay への接続は別々に記録する．LAN では [同一 PC での再生試験](lan/04_VERIFICATION.md) と別 PC 間の試験を区別し，別 PC を用意できなかった場合はその項目を未検証とする．
+
 ## 変更を検査する
 
 | コマンド | 対象と確認方法 |

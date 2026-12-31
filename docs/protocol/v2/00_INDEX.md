@@ -2,6 +2,14 @@
 
 [全体の資料案内](../../README.md) ｜ [影分身の操作手順](../../01_USER_GUIDE.md#connect)
 
+## 配備先の設定を選ぶ
+
+| 確認項目 | 選択と注意点 |
+| --- | --- |
+| ブラウザ | [起動パラメータ](../../../src/config/launch.ts)では LAN が制御・映像とも v2．通常の SkyWay 起動では使用する経路に v2 を指定する |
+| ROS 2 | `receivers.launch.py` の一括起動は v2．[個別起動](RUNBOOK.md#individual) は制御と映像で別々に版を指定する |
+| 操作方式 | [Room 共有](GAZE.md) と [手動承認](RUNBOOK.md#manual) を区別する．操作可能でも DRY RUN のときは機体へ指令が届かない |
+
 ## 通話と機体への接続を確かめる
 
 1. [起動と検証](RUNBOOK.md) でロボット側ブラウザと TeleExistence_ROS2 の接続，操作者側の設定を確認する．

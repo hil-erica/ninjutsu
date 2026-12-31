@@ -10,7 +10,7 @@
 
 ## Architecture
 
-通信 v2 の構成例を示す．SkyWay または LAN 直接接続を選び，ロボット側のブラウザを ROS 2 につなぐ．
+通信 v2 では，操作者とロボット側のブラウザを SkyWay または LAN 直接接続で結ぶ．ロボット側から ROS 2 に送る制御と映像は別接続である．
 
 ```mermaid
 flowchart LR
@@ -31,19 +31,20 @@ npm ci
 npm run dev -- --host 127.0.0.1 --port 5173 --strictPort
 ```
 
-開発サーバーが自動で開く画面では入室せず，次のリンクから模擬操作を始める．
+開発サーバーが自動で開く画面では入室せず，次の模擬操作用リンクを使う．**ローカル確認は 1 台の PC で画面と転送を試すモード**である．LAN 内の相手と通話するときは [LAN 直接接続版](docs/lan/01_RUNBOOK.md) を使う．
 
 1. [ローカル確認を開く](http://127.0.0.1:5173/kagebunshin.html?mode=local&myuserid=operator&myroomid=demo&remoteuserid=robot&teleopemode=true)．「ローカル確認」，相手 `robot`，映像操作オンを確認して **Ready** を押す．
-2. **Call** を押し，模擬映像を 1 回クリックする．[画面下の表示例](docs/01_USER_GUIDE.md#local-check)のように `robot` の件数が 1 件増えれば成功．
+2. 入室後に **Call** を押し，模擬映像を 1 回クリックする．[画面下の表示例](docs/01_USER_GUIDE.md#local-check)のように `robot` の件数が 1 件増えれば成功．
 3. **Close** → **退出** の順に操作し，ターミナルで **Ctrl+C** を押してサーバーを止める．
 
 **実機を使う前に** [接続前の確認](docs/ROBOT_TRIAL.md)を行い，操作対象と現場の停止方法を確認する．Room 共有時は通話した参加者全員が操作できる．[追従解除・動作停止・切断](docs/01_USER_GUIDE.md#stop)は実機の非常停止を保証しない．
 
 ## Documentation
 
-- [ドキュメント一覧と推奨順序](docs/README.md)
-- [画面付き操作マニュアル](docs/01_USER_GUIDE.md) ・ [3DViewer](docs/01_USER_GUIDE.md#viewer) ・ [動作ホイール](docs/01_USER_GUIDE.md#wheel)
+- [資料一覧](docs/README.md) ・ [00 初回のチェックリスト](docs/00_INDEX.md) → [01 画像付き操作マニュアル](docs/01_USER_GUIDE.md)
+- [3DViewer](docs/01_USER_GUIDE.md#viewer) ・ [二重動作ホイール](docs/01_USER_GUIDE.md#wheel) ・ [設定の JSON 移行](docs/01_USER_GUIDE.md#profiles)
 - [Windows ローカル版](docs/02_LOCAL.md) ・ [GitHub Pages](docs/03_PAGES.md) ・ [LAN 直接接続](docs/lan/01_RUNBOOK.md) ・ [ROS 2 と通信 v2](docs/protocol/v2/00_INDEX.md)
+- [開発・配布と回帰試験](docs/DEVELOPMENT.md) ・ [開発指針](AGENTS.md)
 
 ## License
 

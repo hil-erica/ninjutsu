@@ -2,11 +2,18 @@
 
 [共通仕様](SPEC.md) ・ [実装計画と受入項目](IMPLEMENTATION_PLAN.md#tests)
 
-**V2-12〜16　Room共有・人物再生・視線操作**　[設定・通信・検証結果](GAZE.md#plan)．N2H.receptionの再生環境では，Room参加者全員が承認なしで操作できる．以降の承認・更新・返却の手順は従来の `v2_access: manual` 用．
+**V2-12〜16　Room共有・人物再生・視線操作**　[設定・通信・検証結果](GAZE.md#plan)．ROS 2 で `v2_access: room`，ロボット側ブラウザで `operators=*` を指定すると，同じ Room で通話した全員が申請なしで操作できる．この構成では第 2 節の手動承認は不要．
 
 ## 基本構成
 
-両リポジトリの既定は制御・映像とも v1．v2 は明示選択で，接続失敗時の自動降格や操作の再送は行わない．ROS 2 は `dry_run:=true`，操作権なし，カメラ未確認で起動する．WorldTracker は既存のインストール済みパッケージを利用する．画像はブラウザから TLS で C++ 受信器へ直接渡し，GStreamer で復号する．
+| 起動方法 | 既定と v2 で接続するための指定 |
+| --- | --- |
+| [通常の SkyWay](../../../src/config/launch.ts) | 制御・映像とも v1．制御する両端で `controlProtocol=v2`，映像を ROS 2 に送る側で `mediaProtocol=v2` を指定する |
+| [LAN 直接接続](../../lan/01_RUNBOOK.md) | 制御・映像とも v2．v1 は指定できない |
+| ROS 2 の一括起動 | `receivers.launch.py` は v2．設定の検査と待受の開始を分ける |
+| ROS 2 の個別起動 | 制御・映像とも v1．[第 1 節](#individual)の例で経路ごとに v2 を指定する |
+
+接続失敗時の自動降格や操作の再送は行わない．WorldTracker は既存のインストール済みパッケージを利用する．画像はブラウザから TLS で C++ 受信器へ直接渡し，GStreamer で復号する．
 
 ### 接続後に「操作可能」になるまで
 
@@ -38,9 +45,21 @@ WSS は制御用の WebSocket を指す．「接続中」のままなら，ロ�
 | V2-5 | 能力に応じた操作，人物世代・映像の照合，対話 ID，手とドラッグ，感情・興味度，発話の経路を実装．追跡 ID 3 の選択，人物入替え，古い枠・回答，余白と画面外の終了を試験．実機ごとの手形・姿勢・発話機器は未検証． |
 | V2-6 | この段階ではローカルの模擬受入まで．その後の SkyWay と Unity の確認は[視線操作の検証記録](GAZE.md#plan)を参照する．実機への出力，実機2台の同時操作，長時間負荷と遅延分布，配備先での切り戻しは未実施． |
 
+<a id="individual"></a>
+
 ## 1. ROS 2 の設定
 
-Humble で既存の WorldTracker を読み込んだ独立ワークスペースに TeleExistence_ROS2 を置く．`docs/RUNBOOK.md` の依存に `python3-jsonschema` と `libjsoncpp-dev` が含まれる．`teleexistence_interfaces` はリポジトリ直下の `docs/protocol/v2/schema.json` をインストールするため，4パッケージを同じリポジトリからビルドする．
+ROS 2 の環境を読み込み済みなら，一括起動の設定だけを次のコマンドで確認できる．待受を開始せず，機体 ID，ポート，`dry_run` を表示して終了する．
+
+```bash
+ros2 launch teleexistence_bringup receivers.launch.py check_only:=true
+```
+
+一括起動の設定方法は TeleExistence_ROS2 の `docs/protocol/v2/RUNBOOK.md` を参照する．以下は個別起動での手動承認試験である．同じポートで一括起動と併用しない．`dry_run:=true` では待受を開始し，機体への指令送信を抑止する．
+
+### 個別起動の準備
+
+Humble で既存の WorldTracker を読み込んだ独立ワークスペースに TeleExistence_ROS2 を置く．TeleExistence_ROS2 の `docs/01_installation.md` に示す依存に `python3-jsonschema` と `libjsoncpp-dev` が含まれる．`teleexistence_interfaces` はリポジトリ直下の `docs/protocol/v2/schema.json` をインストールするため，4パッケージを同じリポジトリからビルドする．
 
 ```bash
 source /opt/ros/humble/setup.bash
@@ -69,7 +88,11 @@ ros2 launch browser_media_bridge video.launch.py media_protocol:=v2 \
 
 人物認識も使う場合は2行目の映像起動を `ros2 launch teleexistence_bringup teleoperation_vision.launch.py media_protocol:=v2 config:="$CFG" cameras:="$CAMERAS" cert:="$CERT" key:="$KEY" recognizer:=external` に置き換える．画像発行元を二重に起動しない．
 
+<a id="manual"></a>
+
 ## 2. ブラウザとローカル承認
+
+この例では `v2_access: manual` と `operators=operator` を使う．Room 共有で人物を選ぶ場合は[接続・視線操作の手順](GAZE.md)に進む．
 
 ninjutsu で `npm ci`，`npm run build`．試験用ページの URL 末尾は次のように指定する．API キーを URL に含めない．左側の `robot` は通話相手名，`TEST_MH` は ROS 2 機体 ID．複数の場合は `robots=robot%3DTEST_MH;robot2%3DMH2` とする．
 
@@ -85,10 +108,9 @@ kagebunshin.html#robot?myroomid=demo&myuserid=robot&remoteuserid=operator&contro
 ros2 topic echo /TEST_MH/teleexistence/v2/pending --once
 ros2 service call /TEST_MH/teleexistence/authorize_control teleexistence_interfaces/srv/AuthorizeControl \
   "{session_id: '<session_id>', operator_id: 'operator', member_id: '<member_id>', acquire_id: '<acquire_id>', allow: true, max_duration_ms: 30000}"
-ros2 service call /TEST_MH/teleexistence/set_enabled std_srvs/srv/SetBool "{data: false}"
 ```
 
-3. 最後の `set_enabled(false)` は試験後のローカル解除用．`true` で v2 の承認を迂回できない．`nod` の結果は既定の模擬設定では `rejected / DRY_RUN`，模擬 TCP に送信できた場合は `sent / OK`．`sent` は TCP 書込み成功まで．`applied` はモード変更や時間指定の感情変化の登録等，ローカルに適用した結果．既に送信した動作の終了・取消や機体の非常停止を保証しない．
+3. `set_enabled(true)` で v2 の承認を迂回できない．`nod` の結果は既定の模擬設定では `rejected / DRY_RUN`，模擬 TCP に送信できた場合は `sent / OK`．`sent` は TCP 書込み成功まで．`applied` はモード変更や時間指定の感情変化の登録等，ローカルに適用した結果．既に送信した動作の終了・取消や機体の非常停止を保証しない．
 4. 「Start Streaming」で選択カメラを送る．映像 WSS は `/v2/media`．`cameraIds=front;left` は公開トラック番号0，1の順で，ポートはローカル開始番号＋トラック番号．映像の表示順とは独立．配信を再開したら診断の `publicationId`，`streamId`，カメラと実際の画像を再照合する．
 
 ```bash
@@ -98,6 +120,16 @@ ros2 service call /TEST_MH/teleexistence/confirm_camera_v2 teleexistence_interfa
 ```
 
 選択は公開 ID・配信 ID・有効な枠が一致した映像で行う．現状の座標変換は通常の縦横比維持表示に対応する．別途鏡像・回転・切り抜きを加えた映像での選択は未検証．配信が止まった場合は新しい ID で再開する．
+
+### 手動承認の試験を終える
+
+[追従と動作を止めて配信を終了](../../01_USER_GUIDE.md#stop)し，操作権を返却する．次のコマンドは試験用機体の許可をローカルで解除するために使う．送信済み動作の停止は別に確認する．
+
+```bash
+ros2 service call /TEST_MH/teleexistence/set_enabled std_srvs/srv/SetBool "{data: false}"
+```
+
+操作接続を切断し，通話を終了して退出する．この試験で起動した ROS 2 の各端末で **Ctrl+C** を押し，プロセスが終了したことを確認する．
 
 ## 3. 模擬試験を再現する
 
